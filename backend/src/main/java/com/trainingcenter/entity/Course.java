@@ -2,10 +2,9 @@ package com.trainingcenter.entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.HashSet;
-import java.util.Set;
 
 @Entity
 @Table(name = "courses")
@@ -36,7 +35,7 @@ public class Course {
     private Integer durationHours;
 
     @Column(name = "price_mad", precision = 12, scale = 2)
-    private Double priceMad;
+    private BigDecimal priceMad;
 
     @Column(name = "capacity")
     private Integer capacity;
@@ -48,8 +47,12 @@ public class Course {
     @Enumerated(EnumType.STRING)
     private CourseStatus status = CourseStatus.ACTIVE;
 
-    @Column(name = "trainer_id")
+    @Column(name = "trainer_id", insertable = false, updatable = false)
     private Long trainerId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "trainer_id")
+    private Trainer assignedTrainer;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -57,11 +60,8 @@ public class Course {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private Set<Group> groups = new HashSet<>();
-
-    @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private Set<Enrollment> enrollments = new HashSet<>();
+    // Note: groups and enrollments relationships are managed via CourseId foreign keys
+    // in Group and Enrollment entities to maintain simpler schema
 
     @PrePersist
     protected void onCreate() {
@@ -94,8 +94,8 @@ public class Course {
     public void setDurationWeeks(Integer durationWeeks) { this.durationWeeks = durationWeeks; }
     public Integer getDurationHours() { return durationHours; }
     public void setDurationHours(Integer durationHours) { this.durationHours = durationHours; }
-    public Double getPriceMad() { return priceMad; }
-    public void setPriceMad(Double priceMad) { this.priceMad = priceMad; }
+    public BigDecimal getPriceMad() { return priceMad; }
+    public void setPriceMad(BigDecimal priceMad) { this.priceMad = priceMad; }
     public Integer getCapacity() { return capacity; }
     public void setCapacity(Integer capacity) { this.capacity = capacity; }
     public Integer getCurrentEnrollment() { return currentEnrollment; }
@@ -108,8 +108,4 @@ public class Course {
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
-    public Set<Group> getGroups() { return groups; }
-    public void setGroups(Set<Group> groups) { this.groups = groups; }
-    public Set<Enrollment> getEnrollments() { return enrollments; }
-    public void setEnrollments(Set<Enrollment> enrollments) { this.enrollments = enrollments; }
 }

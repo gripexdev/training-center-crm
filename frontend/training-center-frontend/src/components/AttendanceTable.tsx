@@ -1,12 +1,5 @@
 import React from 'react'
-import {
-  Users, UserPlus, UserCheck, Loader2, XCircle,
-  Search, Edit, Trash, Star, CheckCircle,
-  Calendar, Clock, FileText, FileMinus, Shield,
-  Filter, Menu, Map, Folder, FolderOpen,
-  Location, Phone as PhoneIcon, Mail, ExternalLink,
-  Info, MoreHorizontal, Export, Save, RefreshCcw
-} from 'lucide-react'
+import { UserPlus } from 'lucide-react'
 
 export const AttendanceTable: React.FC = () => {
   const mockAttendance = [

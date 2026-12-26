@@ -2,7 +2,6 @@ package com.trainingcenter.entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
@@ -52,17 +51,8 @@ public class User {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private Set<Student> students = new HashSet<>();
-
     @OneToMany(mappedBy = "createdBy", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private Set<Lead> createdLeads = new HashSet<>();
-
-    @OneToMany(mappedBy = "assignedTrainer", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private Set<Group> assignedGroups = new HashSet<>();
-
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private Set<Task> assignedTasks = new HashSet<>();
+    private Set<Lead> leadsCreated = new HashSet<>();
 
     @PrePersist
     protected void onCreate() {
@@ -110,12 +100,6 @@ public class User {
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
-    public Set<Student> getStudents() { return students; }
-    public void setStudents(Set<Student> students) { this.students = students; }
-    public Set<Lead> getCreatedLeads() { return createdLeads; }
-    public void setCreatedLeads(Set<Lead> createdLeads) { this.createdLeads = createdLeads; }
-    public Set<Group> getAssignedGroups() { return assignedGroups; }
-    public void setAssignedGroups(Set<Group> assignedGroups) { this.assignedGroups = assignedGroups; }
-    public Set<Task> getAssignedTasks() { return assignedTasks; }
-    public void setAssignedTasks(Set<Task> assignedTasks) { this.assignedTasks = assignedTasks; }
+    public Set<Lead> getLeadsCreated() { return leadsCreated; }
+    public void setLeadsCreated(Set<Lead> leadsCreated) { this.leadsCreated = leadsCreated; }
 }

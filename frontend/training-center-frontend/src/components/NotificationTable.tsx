@@ -1,12 +1,5 @@
 import React from 'react'
-import {
-  Layout, Settings, Folder, FolderOpen, Calendar,
-  Users, UserPlus, UserCheck, Search, Edit, Trash,
-  Heart, Shield, CalendarDays, Mail, MailOpen,
-  Users as Users2,
-  Package, FileText, RefreshCcw, MoreHorizontal,
-  CheckCircle, XCircle, Star, Clock,
-} from 'lucide-react'
+import { UserPlus } from 'lucide-react'
 
 export const NotificationTable: React.FC = () => {
   const mockNotifications = [

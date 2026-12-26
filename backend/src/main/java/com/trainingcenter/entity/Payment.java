@@ -20,6 +20,10 @@ public class Payment {
     @Column(name = "student_id", nullable = false)
     private Long studentId;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "student_id", insertable = false, updatable = false)
+    private Student student;
+
     @Column(name = "lead_id")
     private Long leadId;
 
@@ -119,4 +123,6 @@ public class Payment {
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
     public Set<Installment> getInstallments() { return installments; }
     public void setInstallments(Set<Installment> installments) { this.installments = installments; }
+    public Student getStudent() { return student; }
+    public void setStudent(Student student) { this.student = student; }
 }

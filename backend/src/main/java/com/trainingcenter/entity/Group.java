@@ -26,8 +26,12 @@ public class Group {
     @Column(name = "course_id")
     private Long courseId;
 
-    @Column(name = "trainer_id")
+    @Column(name = "trainer_id", insertable = false, updatable = false)
     private Long trainerId;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "trainer_id")
+    private Trainer assignedTrainer;
 
     @Column(name = "start_date", nullable = false)
     private LocalDate startDate;

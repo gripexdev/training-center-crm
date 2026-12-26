@@ -1,12 +1,5 @@
 import React from 'react'
-import {
-  Users, UserPlus, UserCheck, Loader2, XCircle,
-  Search, Edit, Trash, Star, CheckCircle,
-  Calendar, Clock, FileText, FileMinus, Shield,
-  Filter, Menu, Map, Folder, FolderOpen,
-  Location, Phone as PhoneIcon, Mail, ExternalLink,
-  Info, MoreHorizontal, Export, Save, RefreshCcw
-} from 'lucide-react'
+import { UserPlus } from 'lucide-react'
 
 export const StudentTable: React.FC = () => {
   const mockStudents = [
@@ -35,12 +28,12 @@ export const StudentTable: React.FC = () => {
         <table className="w-full">
           <thead>
             <tr className="border-b border-border/50">
-              <th className="className="text-left text-xs font-medium text-muted uppercase tracking-wider"">Name</th>
-              <th className="text-left text-xs font-medium text-muted uppercase tracking-wider"">Email</th>
-              <th className="text-left text-xs font-medium text-muted uppercase tracking-wider"">Phone</th>
-              <th className="text-left text-xs font-medium text-muted uppercase tracking-wider"">Level</th>
-              <th className="text-left text-xs font-medium text-muted uppercase tracking-wider"">Status</th>
-              <th className="text-right text-xs font-medium text-muted uppercase tracking-wider"">Actions</th>
+              <th className="text-left text-xs font-medium text-muted uppercase tracking-wider">Name</th>
+              <th className="text-left text-xs font-medium text-muted uppercase tracking-wider">Email</th>
+              <th className="text-left text-xs font-medium text-muted uppercase tracking-wider">Phone</th>
+              <th className="text-left text-xs font-medium text-muted uppercase tracking-wider">Level</th>
+              <th className="text-left text-xs font-medium text-muted uppercase tracking-wider">Status</th>
+              <th className="text-right text-xs font-medium text-muted uppercase tracking-wider">Actions</th>
             </tr>
           </thead>
           <tbody>

@@ -46,6 +46,10 @@ public class Task {
     @Column(name = "entity_id")
     private Long entityId;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "entity_id", insertable = false, updatable = false)
+    private Student student;
+
     @Column(name = "created_by")
     private Long createdBy;
 
@@ -106,4 +110,6 @@ public class Task {
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
     public Set<TaskNote> getNotes() { return notes; }
     public void setNotes(Set<TaskNote> notes) { this.notes = notes; }
+    public Student getStudent() { return student; }
+    public void setStudent(Student student) { this.student = student; }
 }

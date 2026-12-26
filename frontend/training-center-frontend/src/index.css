@@ -1,4 +1,51 @@
-/** Tailwind CSS Base Styles */
+/** Tailwind CSS Base Styles with custom CSS variables */
+
+:root {
+  --background: #FAFAF8;
+  --foreground: #111111;
+  --card: #FFFFFF;
+  --border: #EAEAEA;
+  --accent: #A4E45B;
+  --muted: #858585;
+  --muted-hover: #B0A8BC;
+  --success: #10B981;
+  --warning: #F59E0B;
+  --error: #EF4444;
+  --info: #3B82F6;
+  --cta: #1A1A1A;
+  --surface: #F5F5F0;
+  --primary: #111111;
+  --secondary: #858585;
+  --accent-bg: #E8F4E0;
+  --accent-border: #716A5D;
+  --text-h: #0f172a;
+  --social-bg: #e2e8f0;
+  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+[data-theme="dark"] {
+  --background: #16171d;
+  --foreground: #F3F4F6;
+  --card: #1E2127;
+  --border: #2D303A;
+  --accent: #C084FC;
+  --muted: #71717A;
+  --muted-hover: #9CA3AF;
+  --success: #34D399;
+  --warning: #FBBF24;
+  --error: #F87171;
+  --info: #60A5FA;
+  --cta: #1A1A1A;
+  --surface: #1F2937;
+  --primary: #CBD5E1;
+  --secondary: #94A3B8;
+  --accent-bg: #58168C;
+  --accent-border: #A78BFA;
+  --text-h: #E2E8F0;
+  --social-bg: #334155;
+  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

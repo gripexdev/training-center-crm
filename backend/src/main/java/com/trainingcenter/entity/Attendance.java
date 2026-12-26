@@ -45,6 +45,10 @@ public class Attendance {
     @JoinColumn(name = "student_id", insertable = false, updatable = false)
     private Student student;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "group_id", insertable = false, updatable = false)
+    private Group group;
+
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();
@@ -76,4 +80,6 @@ public class Attendance {
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
     public Student getStudent() { return student; }
     public void setStudent(Student student) { this.student = student; }
+    public Group getGroup() { return group; }
+    public void setGroup(Group group) { this.group = group; }
 }

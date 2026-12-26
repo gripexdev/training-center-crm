@@ -1,6 +1,6 @@
 import React from 'react'
 import {
-  Star, AlertCircle, CheckCircle, XCircle, Mail as MailIcon
+  Star, AlertCircle, CheckCircle, Mail as MailIcon
 } from 'lucide-react'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from 'recharts'
 
@@ -91,8 +91,7 @@ export const Dashboard: React.FC = () => {
                 tick={{ fontSize: 10, fill: '#858585' }}
               />
               <Tooltip
-                content={({ active, payload }) => active ? `<span className="text-primary">${payload[0].value}</span>` : null}
-                className="recharts-tooltip"
+                content={({ active, payload }) => active && payload && payload.length ? <span className="text-primary">{payload[0].value}</span> : null}
               />
               <Legend
                 verticalAlign="bottom"
@@ -129,8 +128,7 @@ export const Dashboard: React.FC = () => {
                 tick={{ fontSize: 10, fill: '#858585' }}
               />
               <Tooltip
-                content={({ active, payload }) => active ? `<span>₪ ${payload[0].payload.revenue.toLocaleString()} MAD</span>` : null}
-                className="recharts-tooltip"
+                content={({ active, payload }) => active && payload && payload.length ? <span>₪ {payload[0].payload.revenue.toLocaleString()} MAD</span> : null}
               />
               <Legend
                 verticalAlign="bottom"

@@ -97,12 +97,6 @@ public class Student {
     @OneToMany(mappedBy = "student", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private Set<Payment> payments = new HashSet<>();
 
-    @OneToMany(mappedBy = "student", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private Set<Task> relatedTasks = new HashSet<>();
-
-    @OneToMany(mappedBy = "student", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    private Set<Notification> notifications = new HashSet<>();
-
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();
@@ -172,8 +166,4 @@ public class Student {
     public void setAttendanceRecords(Set<Attendance> attendanceRecords) { this.attendanceRecords = attendanceRecords; }
     public Set<Payment> getPayments() { return payments; }
     public void setPayments(Set<Payment> payments) { this.payments = payments; }
-    public Set<Task> getRelatedTasks() { return relatedTasks; }
-    public void setRelatedTasks(Set<Task> relatedTasks) { this.relatedTasks = relatedTasks; }
-    public Set<Notification> getNotifications() { return notifications; }
-    public void setNotifications(Set<Notification> notifications) { this.notifications = notifications; }
 }

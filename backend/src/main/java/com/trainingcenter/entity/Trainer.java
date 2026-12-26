@@ -2,6 +2,7 @@ package com.trainingcenter.entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashSet;
@@ -53,7 +54,7 @@ public class Trainer {
     private String workingSchedule; // JSON format
 
     @Column(name = "salary_mad", precision = 12, scale = 2)
-    private Double salaryMad;
+    private BigDecimal salaryMad;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -61,10 +62,10 @@ public class Trainer {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    @OneToMany(mappedBy = "trainer", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "assignedTrainer", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private Set<Course> assignedCourses = new HashSet<>();
 
-    @OneToMany(mappedBy = "trainer", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "assignedTrainer", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private Set<Group> assignedGroups = new HashSet<>();
 
     @PrePersist
@@ -103,8 +104,8 @@ public class Trainer {
     public void setStatus(TrainerStatus status) { this.status = status; }
     public String getWorkingSchedule() { return workingSchedule; }
     public void setWorkingSchedule(String workingSchedule) { this.workingSchedule = workingSchedule; }
-    public Double getSalaryMad() { return salaryMad; }
-    public void setSalaryMad(Double salaryMad) { this.salaryMad = salaryMad; }
+    public BigDecimal getSalaryMad() { return salaryMad; }
+    public void setSalaryMad(BigDecimal salaryMad) { this.salaryMad = salaryMad; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }

@@ -1,10 +1,7 @@
 package com.trainingcenter.services;
 
 import com.trainingcenter.dtos.TaskDTO;
-import com.trainingcenter.entities.Task;
-import com.trainingcenter.repositories.TaskRepository;
 import java.util.List;
-import java.util.Optional;
 
 public interface TaskService {
 
