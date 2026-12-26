@@ -1,0 +1,111 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# Language: Java
+*.class
+*.jar
+*.war
+*.sar
+*.ear
+
+# Files for the maven build system
+/target
+/.mvnw
+/mvnw
+
+# IDE specific files
+.idea/
+*.ipr
+*.iws
+*.iml
+
+# Code specific
+.vscode/
+.crashdump
+
+# Log files
+*.log
+
+# Environment variables
+*.env
+
+# Flyway
+flyway.conf
+
+# Docker
+.dockerinit
+docker-compose*.yml
+*.dockerconfig.json
+
+# PostgreSQL data (container volumes)
+postgres_data/
+
+# Node.js
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Production builds
+/build/
+/dist/
+/*.tsbuildinfo
+
+# Localization files
+*.pot
+*.po
+*.mo
+
+# JWT tokens and secrets (never commit these!)
+jjwt-*.key
+*.pem
+*.key
+
+# Claude Code
+.claude/settings.local.json
+
+# Windows specific
+Thumbs.db
+Desktop.ini
+
+# macOS
+.DS_Store
+
+# History databases
+*.db
+*.sqlite
+
+# Backup files
+*.bak
+*.backup
+
+# Temporary files
+*.tmp
+
+# Maven repository (local)
+/.m2/
+
+# Spring Boot
+spring-boot-configuration-metadata-annotation-processing
+
+# Recharts/Chart data
+*.json (if they contain sensitive data)
+
+# Vite/Vue/React specific
+/.vitest/
+/.hoc-scope/
+/#__testing_#
+
+# Test reports
+/surefire-reports
+/failsafe-reports
+
+# PITest mutation testing
+/pit-reports
+
+# Code coverage
+/coverage/
+
+# ESLint/Prettier
+.eslintcache
+
+# Docker volumes
+volumes/

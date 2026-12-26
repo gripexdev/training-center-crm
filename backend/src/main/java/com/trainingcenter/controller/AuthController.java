@@ -1,0 +1,131 @@
+package com.trainingcenter.controller;
+
+import com.trainingcenter.exception.JwtAuthenticationEntryPoint;
+import com.trainingcenter.service.CustomUserDetailsService;
+import com.trainingcenter.util.JwtTokenProvider;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@RestController
+@RequestMapping("/api/auth")
+public class AuthController {
+
+    @Autowired
+    private AuthenticationManager authenticationManager;
+
+    @Autowired
+    private CustomUserDetailsService customUserDetailsService;
+
+    @Autowired
+    private JwtTokenProvider jwtTokenProvider;
+
+    @Autowired
+    private JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
+
+    @PostMapping("/login")
+    public ResponseEntity<?> login(@RequestBody LoginRequest loginRequest, HttpServletResponse response) {
+        try {
+            Authentication authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(
+                            loginRequest.getUsername(),
+                            loginRequest.getPassword()
+                    )
+            );
+
+            UserDetails userDetails = customUserDetailsService.loadUserByUsername(loginRequest.getUsername());
+            String token = jwtTokenProvider.generateToken(userDetails);
+
+            return ResponseEntity.ok(new AuthResponse(token));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(new AuthResponse(null, "Invalid credentials"));
+        }
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<?> getCurrentUser(HttpServletRequest request) {
+        String token = request.getHeader("Authorization");
+        if (token != null && token.startsWith("Bearer ")) {
+            String jwt = token.substring(7);
+            String username = jwtTokenProvider.getUsernameFromToken(jwt);
+            UserDetails userDetails = customUserDetailsService.loadUserByUsername(username);
+            return ResponseEntity.ok(new UserInfo(
+                    userDetails.getUsername(),
+                    userDetails.getAuthorities().stream()
+                            .map(a -> a.getAuthority())
+                            .collect(Collectors.toList()),
+                    userDetails.isEnabled()
+            ));
+        }
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("No token provided");
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<?> logout(HttpServletRequest request, HttpServletResponse response) {
+        // In a stateless JWT app, logout is handled client-side by removing the token
+        return ResponseEntity.ok("Logged out successfully");
+    }
+
+    // DTOs
+    public static class LoginRequest {
+        private String username;
+        private String password;
+
+        public String getUsername() { return username; }
+        public void setUsername(String username) { this.username = username; }
+        public String getPassword() { return password; }
+        public void setPassword(String password) { this.password = password; }
+    }
+
+    public static class AuthResponse {
+        private String token;
+        private String error;
+
+        public AuthResponse(String token) {
+            this.token = token;
+            this.error = null;
+        }
+
+        public AuthResponse(String token, String error) {
+            this.token = token;
+            this.error = error;
+        }
+
+        public String getToken() { return token; }
+        public void setToken(String token) { this.token = token; }
+        public String getError() { return error; }
+        public void setError(String error) { this.error = error; }
+    }
+
+    public static class UserInfo {
+        private String username;
+        private List<String> roles;
+        private boolean enabled;
+
+        public UserInfo(String username, List<String> roles, boolean enabled) {
+            this.username = username;
+            this.roles = roles;
+            this.enabled = enabled;
+        }
+
+        public String getUsername() { return username; }
+        public void setUsername(String username) { this.username = username; }
+        public List<String> getRoles() { return roles; }
+        public void setRoles(List<String> roles) { this.roles = roles; }
+        public boolean isEnabled() { return enabled; }
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
+    }
+}
