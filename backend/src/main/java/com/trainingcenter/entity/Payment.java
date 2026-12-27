@@ -89,6 +89,9 @@ public class Payment {
     @PreUpdate
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
+        if (paymentDate == null) {
+            paymentDate = LocalDate.now();
+        }
     }
 
     // Getters and setters

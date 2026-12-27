@@ -85,6 +85,9 @@ public class Group {
     @PreUpdate
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
+        if (startDate == null) {
+            startDate = LocalDate.now();
+        }
     }
 
     // Getters and setters

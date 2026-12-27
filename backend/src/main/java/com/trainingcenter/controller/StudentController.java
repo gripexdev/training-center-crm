@@ -77,7 +77,10 @@ public class StudentController {
             student.setProfilePhotoUrl(studentDTO.getProfilePhotoUrl());
             student.setStatus(EnumUtils.toStudentStatus(studentDTO.getStatus()));
             student.setLevel(studentDTO.getLevel());
-            student.setRegistrationDate(studentDTO.getRegistrationDate());
+            // Preserve registrationDate if not provided in update
+            if (studentDTO.getRegistrationDate() != null) {
+                student.setRegistrationDate(studentDTO.getRegistrationDate());
+            }
             student.setNationalId(studentDTO.getNationalId());
             student.setEmergencyContactName(studentDTO.getEmergencyContactName());
             student.setEmergencyContactPhone(studentDTO.getEmergencyContactPhone());

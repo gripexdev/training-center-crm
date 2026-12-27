@@ -60,6 +60,9 @@ public class Attendance {
     @PreUpdate
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
+        if (sessionDate == null) {
+            sessionDate = LocalDate.now();
+        }
     }
 
     // Getters and setters

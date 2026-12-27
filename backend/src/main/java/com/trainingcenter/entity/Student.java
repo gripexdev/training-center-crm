@@ -115,6 +115,9 @@ public class Student {
     @PreUpdate
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
+        if (registrationDate == null) {
+            registrationDate = LocalDate.now();
+        }
     }
 
     // Getters and setters

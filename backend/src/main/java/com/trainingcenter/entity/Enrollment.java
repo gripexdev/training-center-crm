@@ -74,6 +74,9 @@ public class Enrollment {
     @PreUpdate
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
+        if (enrollmentDate == null) {
+            enrollmentDate = LocalDate.now();
+        }
     }
 
     // Getters and setters
