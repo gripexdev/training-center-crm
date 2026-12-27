@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Dialog, DialogFooter } from './ui/dialog'
@@ -24,6 +24,21 @@ export const LeadForm: React.FC<LeadFormProps> = ({ open, onOpenChange, lead, on
   const [notes, setNotes] = useState(lead?.notes ?? '')
   const [lostReason, setLostReason] = useState(lead?.lostReason ?? '')
   const [errors, setErrors] = useState<Record<string, string>>({})
+
+  useEffect(() => {
+    setFirstName(lead?.firstName ?? '')
+    setLastName(lead?.lastName ?? '')
+    setEmail(lead?.email ?? '')
+    setPhone(lead?.phone ?? '')
+    setCompany(lead?.company ?? '')
+    setPosition(lead?.position ?? '')
+    setSource(lead?.source ?? 'WEBSITE')
+    setStatus(lead?.status ?? 'NEW')
+    setNotes(lead?.notes ?? '')
+    setLostReason(lead?.lostReason ?? '')
+    setErrors({})
+  }, [lead, open])
+
 
   const validate = (): boolean => {
     const e: Record<string, string> = {}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Dialog, DialogFooter } from './ui/dialog'
@@ -19,6 +19,16 @@ export const CourseForm: React.FC<CourseFormProps> = ({ open, onOpenChange, cour
   const [status, setStatus] = useState(course?.status ?? 'ACTIVE')
   const [price, setPrice] = useState(course?.priceMad !== undefined ? String(course.priceMad) : '')
   const [errors, setErrors] = useState<Record<string, string>>({})
+
+  useEffect(() => {
+    setTitle(course?.title ?? '')
+    setDescription(course?.description ?? '')
+    setCategory(course?.category ?? '')
+    setStatus(course?.status ?? 'ACTIVE')
+    setPrice(course?.priceMad !== undefined ? String(course.priceMad) : '')
+    setErrors({})
+  }, [course, open])
+
 
   const validate = (): boolean => {
     const e: Record<string, string> = {}

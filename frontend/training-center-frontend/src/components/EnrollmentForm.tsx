@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Dialog, DialogFooter } from './ui/dialog'
@@ -32,6 +32,16 @@ export const EnrollmentForm: React.FC<EnrollmentFormProps> = ({ open, onOpenChan
   const [enrollmentDate, setEnrollmentDate] = useState(enrollment?.enrollmentDate?.split('T')[0] ?? new Date().toISOString().split('T')[0])
   const [status, setStatus] = useState(enrollment?.status ?? 'ACTIVE')
   const [errors, setErrors] = useState<Record<string, string>>({})
+
+  useEffect(() => {
+    setStudentId(enrollment?.studentId?.toString() ?? '')
+    setCourseId(enrollment?.courseId?.toString() ?? '')
+    setGroupId(enrollment?.groupId?.toString() ?? '')
+    setEnrollmentDate(enrollment?.enrollmentDate?.split('T')[0] ?? new Date().toISOString().split('T')[0])
+    setStatus(enrollment?.status ?? 'ACTIVE')
+    setErrors({})
+  }, [enrollment, open])
+
 
   const validate = (): boolean => {
     const e: Record<string, string> = {}

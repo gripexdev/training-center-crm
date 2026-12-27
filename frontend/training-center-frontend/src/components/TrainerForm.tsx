@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Dialog, DialogFooter } from './ui/dialog'
@@ -24,6 +24,15 @@ export const TrainerForm: React.FC<TrainerFormProps> = ({ open, onOpenChange, tr
   const [salary, setSalary] = useState(trainer?.salaryMad ? String(trainer.salaryMad) : '')
   const [workingSchedule, setWorkingSchedule] = useState(trainer?.workingSchedule ?? '')
   const [errors, setErrors] = useState<Record<string, string>>({})
+
+  useEffect(() => {
+    setFirstName(trainer?.firstName ?? '')
+    setLastName(trainer?.lastName ?? '')
+    setEmail(trainer?.email ?? '')
+    setPhone(trainer?.phone ?? '')
+    setErrors({})
+  }, [trainer, open])
+
 
   const validate = (): boolean => {
     const e: Record<string, string> = {}

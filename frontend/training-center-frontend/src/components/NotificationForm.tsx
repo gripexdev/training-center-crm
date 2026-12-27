@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Textarea } from './ui/textarea'
@@ -21,6 +21,17 @@ export const NotificationForm: React.FC<NotificationFormProps> = ({ open, onOpen
   const [relatedEntityType, setRelatedEntityType] = useState(notification?.relatedEntityType ?? '')
   const [relatedEntityId, setRelatedEntityId] = useState(notification?.relatedEntityId?.toString() ?? '')
   const [errors, setErrors] = useState<Record<string, string>>({})
+
+  useEffect(() => {
+    setUserId(notification?.userId ?? 1)
+    setType(notification?.type ?? 'payment')
+    setTitle(notification?.title ?? '')
+    setMessage(notification?.message ?? '')
+    setRelatedEntityType(notification?.relatedEntityType ?? '')
+    setRelatedEntityId(notification?.relatedEntityId?.toString() ?? '')
+    setErrors({})
+  }, [notification, open])
+
 
   const validate = (): boolean => {
     const e: Record<string, string> = {}

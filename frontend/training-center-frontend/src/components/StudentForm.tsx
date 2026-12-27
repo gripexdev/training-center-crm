@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Dialog, DialogFooter } from './ui/dialog'
@@ -19,6 +19,16 @@ export const StudentForm: React.FC<StudentFormProps> = ({ open, onOpenChange, st
   const [city, setCity] = useState(student?.city ?? '')
   const [level, setLevel] = useState(student?.level ?? '')
   const [errors, setErrors] = useState<Record<string, string>>({})
+
+  useEffect(() => {
+    setFirstName(student?.firstName ?? '')
+    setLastName(student?.lastName ?? '')
+    setEmail(student?.email ?? '')
+    setPhone(student?.phone ?? '')
+    setCity(student?.city ?? '')
+    setLevel(student?.level ?? '')
+    setErrors({})
+  }, [student, open])
 
   const validate = (): boolean => {
     const e: Record<string, string> = {}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Dialog, DialogFooter } from './ui/dialog'
@@ -30,6 +30,19 @@ export const GroupForm: React.FC<GroupFormProps> = ({ open, onOpenChange, group,
   const [weeklySchedule, setWeeklySchedule] = useState(group?.weeklySchedule ?? '')
   const [classroom, setClassroom] = useState(group?.classroom ?? '')
   const [errors, setErrors] = useState<Record<string, string>>({})
+
+  useEffect(() => {
+    setName(group?.name ?? '')
+    setDescription(group?.description ?? '')
+    setTrainerId(group?.trainerId?.toString() ?? '')
+    setStartDate(group?.startDate ?? '')
+    setEndDate(group?.endDate ?? '')
+    setStatus(group?.status ?? 'ACTIVE')
+    setWeeklySchedule(group?.weeklySchedule ?? '')
+    setClassroom(group?.classroom ?? '')
+    setErrors({})
+  }, [group, open])
+
 
   const validate = (): boolean => {
     const e: Record<string, string> = {}

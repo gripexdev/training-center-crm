@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Dialog, DialogFooter } from './ui/dialog'
@@ -23,6 +23,12 @@ export const AttendanceForm: React.FC<AttendanceFormProps> = ({ open, onOpenChan
   const [checkOutTime, setCheckOutTime] = useState(attendance?.checkOutTime ?? '')
   const [notes, setNotes] = useState(attendance?.notes ?? '')
   const [errors, setErrors] = useState<Record<string, string>>({})
+
+  useEffect(() => {
+    setStudentId(attendance?.studentId?.toString() ?? '')
+    setErrors({})
+  }, [attendance, open])
+
 
   const validate = (): boolean => {
     const e: Record<string, string> = {}

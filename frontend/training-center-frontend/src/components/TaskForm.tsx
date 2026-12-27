@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Dialog, DialogFooter } from './ui/dialog'
@@ -21,6 +21,17 @@ export const TaskForm: React.FC<TaskFormProps> = ({ open, onOpenChange, task, st
   const [priority, setPriority] = useState(task?.priority ?? 'MEDIUM')
   const [dueDate, setDueDate] = useState(task?.dueDate?.split('T')[0] ?? '')
   const [errors, setErrors] = useState<Record<string, string>>({})
+
+  useEffect(() => {
+    setTitle(task?.title ?? '')
+    setDescription(task?.description ?? '')
+    setAssignedTo(task?.assignedTo?.toString() ?? '')
+    setStatus(task?.status ?? 'PENDING')
+    setPriority(task?.priority ?? 'MEDIUM')
+    setDueDate(task?.dueDate?.split('T')[0] ?? '')
+    setErrors({})
+  }, [task, open])
+
 
   const validate = (): boolean => {
     const e: Record<string, string> = {}

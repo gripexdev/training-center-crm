@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Dialog, DialogFooter } from './ui/dialog'
@@ -20,6 +20,15 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({ open, onOpenChange, pa
   const [paymentDate, setPaymentDate] = useState(payment?.paymentDate?.split('T')[0] ?? '')
   const [notes, setNotes] = useState(payment?.notes ?? '')
   const [errors, setErrors] = useState<Record<string, string>>({})
+
+  useEffect(() => {
+    setStudentId(payment?.studentId?.toString() ?? '')
+    setStatus(payment?.status ?? 'PENDING')
+    setPaymentDate(payment?.paymentDate?.split('T')[0] ?? '')
+    setNotes(payment?.notes ?? '')
+    setErrors({})
+  }, [payment, open])
+
 
   const validate = (): boolean => {
     const e: Record<string, string> = {}
