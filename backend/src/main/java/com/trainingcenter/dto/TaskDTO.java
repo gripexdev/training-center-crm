@@ -1,8 +1,7 @@
-package com.trainingcenter.dtos;
+package com.trainingcenter.dto;
 
 import jakarta.validation.constraints.*;
 import java.time.LocalDate;
-import java.math.BigDecimal;
 
 public class TaskDTO {
 
@@ -10,7 +9,8 @@ public class TaskDTO {
 
     private Long assignedTo;
 
-    @Size(max = 100)
+    @Size(max = 200)
+    @NotBlank(message = "Title is required")
     private String title;
 
     private String description;
@@ -26,11 +26,6 @@ public class TaskDTO {
     private LocalDate dueDate;
 
     private LocalDate completedDate;
-
-    private BigDecimal budgetMad;
-
-    @Size(max = 200)
-    private String notes;
 
     // Getters and setters
     public Long getId() { return id; }
@@ -53,8 +48,4 @@ public class TaskDTO {
     public void setDueDate(LocalDate dueDate) { this.dueDate = dueDate; }
     public LocalDate getCompletedDate() { return completedDate; }
     public void setCompletedDate(LocalDate completedDate) { this.completedDate = completedDate; }
-    public BigDecimal getBudgetMad() { return budgetMad; }
-    public void setBudgetMad(BigDecimal budgetMad) { this.budgetMad = budgetMad; }
-    public String getNotes() { return notes; }
-    public void setNotes(String notes) { this.notes = notes; }
 }

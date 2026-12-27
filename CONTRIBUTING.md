@@ -2,6 +2,8 @@
 
 This document outlines the **mandatory rules** and **design standards** for contributing to this project. All contributions must follow these guidelines without exception.
 
+**For the full UI library rules (Tailwind, shadcn/ui, Lucide, Motion, Aceternity UI), see `frontend/training-center-frontend/DESIGN_RULES.md`.**
+
 ---
 
 ## 🎨 Design System Enforcement
@@ -242,6 +244,12 @@ Before any merge, reviewers MUST verify:
 - [ ] TypeScript compiles without errors
 - [ ] Build completes successfully
 - [ ] Lint passes with no warnings
+- [ ] **Backend: @Valid DTOs with Jakarta validation annotations**
+- [ ] **Backend: @PreAuthorize on write endpoints, no open endpoints for writes**
+- [ ] **Database: V2+ migration has UNIQUE constraints on email fields**
+- [ ] **Database: CHECK constraints match enum values in V1 schema**
+- [ ] **Frontend: No mock data - all test data seeded into database via DataLoader**
+- [ ] **Frontend: Validation errors displayed from backend 400 responses**
 
 ---
 

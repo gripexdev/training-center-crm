@@ -1,4 +1,4 @@
-package com.trainingcenter.dtos;
+package com.trainingcenter.dto;
 
 import com.trainingcenter.entity.Student;
 import jakarta.persistence.Enumerated;

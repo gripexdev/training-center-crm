@@ -1,6 +1,6 @@
 package com.trainingcenter.services;
 
-import com.trainingcenter.dtos.TaskDTO;
+import com.trainingcenter.dto.TaskDTO;
 import java.util.List;
 
 public interface TaskService {

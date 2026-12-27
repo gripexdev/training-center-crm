@@ -1,9 +1,15 @@
 package com.trainingcenter.controller;
 
+import com.trainingcenter.dto.AttendanceDTO;
 import com.trainingcenter.entity.Attendance;
+import com.trainingcenter.entity.AttendanceStatus;
 import com.trainingcenter.repository.AttendanceRepository;
+import com.trainingcenter.util.EnumUtils;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -28,30 +34,46 @@ public class AttendanceController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @PostMapping("/public")
-    public ResponseEntity<Attendance> createAttendance(@RequestBody Attendance attendance) {
-        return ResponseEntity.ok(attendanceRepository.save(attendance));
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PostMapping("")
+    public ResponseEntity<Attendance> createAttendance(@Valid @RequestBody AttendanceDTO attendanceDTO) {
+        Attendance attendance = mapToEntity(attendanceDTO);
+        return ResponseEntity.status(HttpStatus.CREATED).body(attendanceRepository.save(attendance));
     }
 
-    @PutMapping("/public/{id}")
-    public ResponseEntity<Attendance> updateAttendance(@PathVariable Long id, @RequestBody Attendance attendanceDetails) {
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PutMapping("/{id}")
+    public ResponseEntity<Attendance> updateAttendance(@PathVariable Long id, @Valid @RequestBody AttendanceDTO attendanceDTO) {
         return attendanceRepository.findById(id).map(attendance -> {
-            attendance.setStudentId(attendanceDetails.getStudentId());
-            attendance.setGroupId(attendanceDetails.getGroupId());
-            attendance.setSessionDate(attendanceDetails.getSessionDate());
-            attendance.setStatus(attendanceDetails.getStatus());
-            attendance.setNotes(attendanceDetails.getNotes());
-            attendance.setRecordedBy(attendanceDetails.getRecordedBy());
+            attendance.setStudentId(attendanceDTO.getStudentId());
+            attendance.setGroupId(attendanceDTO.getGroupId());
+            attendance.setSessionDate(attendanceDTO.getSessionDate());
+            attendance.setStatus(EnumUtils.toAttendanceStatus(attendanceDTO.getStatus()));
+            attendance.setNotes(attendanceDTO.getNotes());
+            attendance.setRecordedBy(attendanceDTO.getRecordedBy());
             final Attendance updatedAttendance = attendanceRepository.save(attendance);
             return ResponseEntity.ok(updatedAttendance);
         }).orElse(ResponseEntity.notFound().build());
     }
 
-    @DeleteMapping("/public/{id}")
-    public ResponseEntity<Object> deleteAttendance(@PathVariable Long id) {
-        return attendanceRepository.findById(id).map(attendance -> {
-            attendanceRepository.delete(attendance);
-            return ResponseEntity.ok().build();
-        }).orElse(ResponseEntity.notFound().build());
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteAttendance(@PathVariable Long id) {
+        if (attendanceRepository.existsById(id)) {
+            attendanceRepository.deleteById(id);
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.notFound().build();
+    }
+
+    private Attendance mapToEntity(AttendanceDTO dto) {
+        Attendance attendance = new Attendance();
+        attendance.setStudentId(dto.getStudentId());
+        attendance.setGroupId(dto.getGroupId());
+        attendance.setSessionDate(dto.getSessionDate());
+        attendance.setStatus(EnumUtils.toAttendanceStatus(dto.getStatus()));
+        attendance.setNotes(dto.getNotes());
+        attendance.setRecordedBy(dto.getRecordedBy());
+        return attendance;
     }
 }

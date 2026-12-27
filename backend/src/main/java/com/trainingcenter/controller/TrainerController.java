@@ -1,9 +1,15 @@
 package com.trainingcenter.controller;
 
+import com.trainingcenter.dto.TrainerDTO;
 import com.trainingcenter.entity.Trainer;
+import com.trainingcenter.entity.TrainerStatus;
 import com.trainingcenter.repository.TrainerRepository;
+import com.trainingcenter.util.EnumUtils;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,39 +28,60 @@ public class TrainerController {
     }
 
     @GetMapping("/public/{id}")
-    public ResponseEntity<Optional<Trainer>> getTrainerById(@PathVariable Long id) {
-        return ResponseEntity.ok(trainerRepository.findById(id));
+    public ResponseEntity<Trainer> getTrainerById(@PathVariable Long id) {
+        return trainerRepository.findById(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
-    @PostMapping("/public")
-    public ResponseEntity<Trainer> createTrainer(@RequestBody Trainer trainer) {
-        return ResponseEntity.ok(trainerRepository.save(trainer));
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PostMapping("")
+    public ResponseEntity<Trainer> createTrainer(@Valid @RequestBody TrainerDTO trainerDTO) {
+        Trainer trainer = mapToEntity(trainerDTO);
+        return ResponseEntity.status(HttpStatus.CREATED).body(trainerRepository.save(trainer));
     }
 
-    @PutMapping("/public/{id}")
-    public ResponseEntity<Trainer> updateTrainer(@PathVariable Long id, @RequestBody Trainer trainerDetails) {
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PutMapping("/{id}")
+    public ResponseEntity<Trainer> updateTrainer(@PathVariable Long id, @Valid @RequestBody TrainerDTO trainerDTO) {
         return trainerRepository.findById(id).map(trainer -> {
-            trainer.setFirstName(trainerDetails.getFirstName());
-            trainer.setLastName(trainerDetails.getLastName());
-            trainer.setEmail(trainerDetails.getEmail());
-            trainer.setPhone(trainerDetails.getPhone());
-            trainer.setSpecialization(trainerDetails.getSpecialization());
-            trainer.setBio(trainerDetails.getBio());
-            trainer.setHireDate(trainerDetails.getHireDate());
-            trainer.setStatus(trainerDetails.getStatus());
-            trainer.setWorkingSchedule(trainerDetails.getWorkingSchedule());
-            trainer.setSalaryMad(trainerDetails.getSalaryMad());
+            trainer.setFirstName(trainerDTO.getFirstName());
+            trainer.setLastName(trainerDTO.getLastName());
+            trainer.setEmail(trainerDTO.getEmail());
+            trainer.setPhone(trainerDTO.getPhone());
+            trainer.setSpecialization(trainerDTO.getSpecialization());
+            trainer.setBio(trainerDTO.getBio());
+            trainer.setHireDate(trainerDTO.getHireDate());
+            trainer.setStatus(EnumUtils.toTrainerStatus(trainerDTO.getStatus()));
+            trainer.setWorkingSchedule(trainerDTO.getWorkingSchedule());
+            trainer.setSalaryMad(trainerDTO.getSalaryMad());
             final Trainer updatedTrainer = trainerRepository.save(trainer);
             return ResponseEntity.ok(updatedTrainer);
         }).orElse(ResponseEntity.notFound().build());
     }
 
-    @DeleteMapping("/public/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteTrainer(@PathVariable Long id) {
         if (trainerRepository.existsById(id)) {
             trainerRepository.deleteById(id);
             return ResponseEntity.noContent().build();
         }
         return ResponseEntity.notFound().build();
+    }
+
+    private Trainer mapToEntity(TrainerDTO dto) {
+        Trainer trainer = new Trainer();
+        trainer.setFirstName(dto.getFirstName());
+        trainer.setLastName(dto.getLastName());
+        trainer.setEmail(dto.getEmail());
+        trainer.setPhone(dto.getPhone());
+        trainer.setSpecialization(dto.getSpecialization());
+        trainer.setBio(dto.getBio());
+        trainer.setHireDate(dto.getHireDate());
+        trainer.setStatus(EnumUtils.toTrainerStatus(dto.getStatus()));
+        trainer.setWorkingSchedule(dto.getWorkingSchedule());
+        trainer.setSalaryMad(dto.getSalaryMad());
+        return trainer;
     }
 }

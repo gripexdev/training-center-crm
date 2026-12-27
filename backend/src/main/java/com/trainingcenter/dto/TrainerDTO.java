@@ -1,4 +1,4 @@
-package com.trainingcenter.dtos;
+package com.trainingcenter.dto;
 
 import jakarta.validation.constraints.*;
 import java.math.BigDecimal;

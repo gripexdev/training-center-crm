@@ -7,6 +7,7 @@ import com.trainingcenter.util.JwtTokenProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -20,6 +21,7 @@ import java.util.List;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
     @Bean
@@ -59,9 +61,9 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         return request -> {
             CorsConfiguration config = new CorsConfiguration();
-            // Allow all origins for Docker deployment - the frontend is served by Nginx on port 80
-            // and the backend is on port 8080, both accessible via localhost from browser
-            config.setAllowedOrigins(List.of("http://localhost:80", "http://localhost:5173", "http://localhost:3000", "*"));
+            // Allow specific origins for Docker deployment - frontend is served by Nginx on port 80, backend on port 8080
+            // Note: Cannot use "*" with allowCredentials=true - using explicit origins instead
+            config.setAllowedOrigins(List.of("http://localhost:80", "http://localhost:5173", "http://localhost:3000"));
             config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
             config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
             config.setAllowCredentials(true);

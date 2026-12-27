@@ -1,8 +1,8 @@
 package com.trainingcenter.repository;
 
 import com.trainingcenter.entity.Task;
-import com.trainingcenter.entity.enums.TaskStatus;
-import com.trainingcenter.entity.enums.Priority;
+import com.trainingcenter.entity.TaskStatus;
+import com.trainingcenter.entity.Priority;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import java.util.List;

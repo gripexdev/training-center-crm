@@ -1,10 +1,13 @@
 package com.trainingcenter.controller;
 
+import com.trainingcenter.dto.StudentDTO;
 import com.trainingcenter.entity.Student;
 import com.trainingcenter.repository.StudentRepository;
+import com.trainingcenter.util.EnumUtils;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -28,35 +31,61 @@ public class StudentController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @PostMapping("/public")
-    public ResponseEntity<Student> createStudent(@RequestBody Student student) {
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PostMapping("")
+    public ResponseEntity<Student> createStudent(@Valid @RequestBody StudentDTO studentDTO) {
+        Student student = new Student();
+        student.setFirstName(studentDTO.getFirstName());
+        student.setLastName(studentDTO.getLastName());
+        student.setEmail(studentDTO.getEmail());
+        student.setPhone(studentDTO.getPhone());
+        student.setAddress(studentDTO.getAddress());
+        student.setCity(studentDTO.getCity());
+        student.setPostalCode(studentDTO.getPostalCode());
+        student.setCountry(studentDTO.getCountry());
+        student.setDateOfBirth(studentDTO.getDateOfBirth());
+        student.setGender(studentDTO.getGender());
+        student.setProfilePhotoUrl(studentDTO.getProfilePhotoUrl());
+        student.setStatus(EnumUtils.toStudentStatus(studentDTO.getStatus()));
+        student.setLevel(studentDTO.getLevel());
+        student.setRegistrationDate(studentDTO.getRegistrationDate());
+        student.setNationalId(studentDTO.getNationalId());
+        student.setEmergencyContactName(studentDTO.getEmergencyContactName());
+        student.setEmergencyContactPhone(studentDTO.getEmergencyContactPhone());
+        student.setNationalId(studentDTO.getNationalId());
+        student.setParentContactName(studentDTO.getParentContactName());
+        student.setParentContactPhone(studentDTO.getParentContactPhone());
         return ResponseEntity.ok(studentRepository.save(student));
     }
 
-    @PutMapping("/public/{id}")
-    public ResponseEntity<Student> updateStudent(@PathVariable Long id, @RequestBody Student studentDetails) {
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PutMapping("/{id}")
+    public ResponseEntity<Student> updateStudent(@PathVariable Long id, @Valid @RequestBody StudentDTO studentDTO) {
         return studentRepository.findById(id).map(student -> {
-            student.setFirstName(studentDetails.getFirstName());
-            student.setLastName(studentDetails.getLastName());
-            student.setEmail(studentDetails.getEmail());
-            student.setPhone(studentDetails.getPhone());
-            student.setAddress(studentDetails.getAddress());
-            student.setCity(studentDetails.getCity());
-            student.setPostalCode(studentDetails.getPostalCode());
-            student.setCountry(studentDetails.getCountry());
-            student.setDateOfBirth(studentDetails.getDateOfBirth());
-            student.setGender(studentDetails.getGender());
-            student.setProfilePhotoUrl(studentDetails.getProfilePhotoUrl());
-            student.setStatus(studentDetails.getStatus());
-            student.setLevel(studentDetails.getLevel());
-            student.setRegistrationDate(studentDetails.getRegistrationDate());
-            student.setNationalId(studentDetails.getNationalId());
+            student.setFirstName(studentDTO.getFirstName());
+            student.setLastName(studentDTO.getLastName());
+            student.setEmail(studentDTO.getEmail());
+            student.setPhone(studentDTO.getPhone());
+            student.setAddress(studentDTO.getAddress());
+            student.setCity(studentDTO.getCity());
+            student.setPostalCode(studentDTO.getPostalCode());
+            student.setCountry(studentDTO.getCountry());
+            student.setDateOfBirth(studentDTO.getDateOfBirth());
+            student.setGender(studentDTO.getGender());
+            student.setProfilePhotoUrl(studentDTO.getProfilePhotoUrl());
+            student.setStatus(EnumUtils.toStudentStatus(studentDTO.getStatus()));
+            student.setLevel(studentDTO.getLevel());
+            student.setRegistrationDate(studentDTO.getRegistrationDate());
+            student.setNationalId(studentDTO.getNationalId());
+            student.setEmergencyContactName(studentDTO.getEmergencyContactName());
+            student.setEmergencyContactPhone(studentDTO.getEmergencyContactPhone());
             final Student updatedStudent = studentRepository.save(student);
             return ResponseEntity.ok(updatedStudent);
         }).orElse(ResponseEntity.notFound().build());
     }
 
-    @DeleteMapping("/public/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteStudent(@PathVariable Long id) {
         if (studentRepository.existsById(id)) {
             studentRepository.deleteById(id);

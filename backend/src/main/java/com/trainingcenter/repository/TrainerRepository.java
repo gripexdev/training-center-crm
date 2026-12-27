@@ -1,7 +1,7 @@
 package com.trainingcenter.repository;
 
 import com.trainingcenter.entity.Trainer;
-import com.trainingcenter.entity.enums.TrainerStatus;
+import com.trainingcenter.entity.TrainerStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import java.util.List;

@@ -10,16 +10,16 @@ C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\
 C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\controller\StudentController.java
 C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\controller\TaskController.java
 C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\controller\TrainerController.java
-C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\controllers\TaskController.java
 C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\dtos\AttendanceDTO.java
 C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\dtos\CourseDTO.java
 C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\dtos\EnrollmentDTO.java
 C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\dtos\GroupDTO.java
+C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\dtos\LeadDTO.java
+C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\dtos\NotificationDTO.java
 C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\dtos\PaymentDTO.java
 C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\dtos\StudentDTO.java
 C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\dtos\TaskDTO.java
 C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\dtos\TrainerDTO.java
-C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\entities\Task.java
 C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\entity\Attendance.java
 C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\entity\AttendanceStatus.java
 C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\entity\Course.java
@@ -63,7 +63,6 @@ C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\
 C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\exception\JwtAuthenticationEntryPoint.java
 C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\exception\ResourceNotFoundException.java
 C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\filter\JwtAuthenticationFilter.java
-C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\repositories\TaskRepository.java
 C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\repository\AttendanceRepository.java
 C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\repository\CourseRepository.java
 C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\repository\EnrollmentRepository.java
@@ -83,6 +82,7 @@ C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\
 C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\repository\UserRepository.java
 C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\service\AuthService.java
 C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\service\CustomUserDetailsService.java
+C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\service\DataLoader.java
 C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\services\TaskService.java
 C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\TrainingCenterApplication.java
 C:\Users\admin\Desktop\training_center\backend\src\main\java\com\trainingcenter\util\JwtTokenProvider.java

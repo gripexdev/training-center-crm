@@ -1,37 +1,54 @@
-server.port=8080
+server:
+  port: 8080
 
-spring.application.name=training-center-crm
+spring:
+  application:
+    name: training-center-crm
 
-spring.datasource.url=jdbc:postgresql://localhost:5432/training_center_db
-spring.datasource.username=${DB_USERNAME}
-spring.datasource.password=${DB_PASSWORD}
-spring.datasource.driver-class-name=org.postgresql.Driver
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    driver-class-name: org.postgresql.Driver
 
-jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect
-hibernate.ddl-auto=validate
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
 
-flyway.enabled=true
-flyway.locations=classpath:db/migration
-flyway.user=${DB_USERNAME}
-flyway.password=${DB_PASSWORD}
-flyway.schemas=public
-flyway.baseline-on-migrate=true
-flyway.validate-on-migrate=true
+  flyway:
+    enabled: ${SPRING_FLYWAY_ENABLED}
+    locations: ${SPRING_FLYWAY_LOCATIONS}
+    user: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    schemas: public
+    baseline-on-migrate: true
+    validate-on-migrate: true
 
-# Show SQL queries in development
-spring.jpa.show-sql=true
-spring.jpa.properties.hibernate.format_sql=true
+  messages:
+    basename: messages
+
+  mvc:
+    locale: fr
+    contentnegotiation:
+      favor-parameter: true
+      parameter-name: locale
 
 # OpenAPI / Swagger
-springdoc.api-docs.path=/api-docs
-springdoc.swagger-ui.path=/swagger-ui
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui
 
 # JWT Authentication
-jwt.secret=training-center-crm-secret-key-2026-min-256-bit
-jwt.expiration=86400000
-spring.messages.basename=messages
-spring.mvc.locale=fr
-spring.mvc.contentnegotiation.favor-parameter=true
-spring.mvc.contentnegotiation.parameter-name=locale
-supported_locales=fr,ar
-messageEncoding=UTF-8
+jwt:
+  secret: training-center-crm-secret-key-2026-min-256-bit
+  expiration: 86400000
+
+supported_locales: fr,ar
+messageEncoding: UTF-8

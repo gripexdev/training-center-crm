@@ -1,10 +1,15 @@
 package com.trainingcenter.controller;
 
+import com.trainingcenter.dto.LeadDTO;
 import com.trainingcenter.entity.Lead;
+import com.trainingcenter.entity.LeadStatus;
 import com.trainingcenter.repository.LeadRepository;
+import com.trainingcenter.util.EnumUtils;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -29,39 +34,62 @@ public class LeadController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @PostMapping("/public")
-    public ResponseEntity<Lead> createLead(@RequestBody Lead lead) {
-        return ResponseEntity.ok(leadRepository.save(lead));
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PostMapping("")
+    public ResponseEntity<Lead> createLead(@Valid @RequestBody LeadDTO leadDTO) {
+        Lead lead = mapToEntity(leadDTO);
+        return ResponseEntity.status(HttpStatus.CREATED).body(leadRepository.save(lead));
     }
 
-    @PutMapping("/public/{id}")
-    public ResponseEntity<Lead> updateLead(@PathVariable Long id, @RequestBody Lead leadDetails) {
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PutMapping("/{id}")
+    public ResponseEntity<Lead> updateLead(@PathVariable Long id, @Valid @RequestBody LeadDTO leadDTO) {
         return leadRepository.findById(id).map(lead -> {
-            lead.setFirstName(leadDetails.getFirstName());
-            lead.setLastName(leadDetails.getLastName());
-            lead.setEmail(leadDetails.getEmail());
-            lead.setPhone(leadDetails.getPhone());
-            lead.setCompany(leadDetails.getCompany());
-            lead.setPosition(leadDetails.getPosition());
-            lead.setSource(leadDetails.getSource());
-            lead.setStatus(leadDetails.getStatus());
-            lead.setAssignedTo(leadDetails.getAssignedTo());
-            lead.setFollowUpDate(leadDetails.getFollowUpDate());
-            lead.setExpectedConversionDate(leadDetails.getExpectedConversionDate());
-            lead.setNotes(leadDetails.getNotes());
-            lead.setInteractionHistory(leadDetails.getInteractionHistory());
-            lead.setLostReason(leadDetails.getLostReason());
+            lead.setFirstName(leadDTO.getFirstName());
+            lead.setLastName(leadDTO.getLastName());
+            lead.setEmail(leadDTO.getEmail());
+            lead.setPhone(leadDTO.getPhone());
+            lead.setCompany(leadDTO.getCompany());
+            lead.setPosition(leadDTO.getPosition());
+            lead.setSource(leadDTO.getSource());
+            lead.setStatus(EnumUtils.toLeadStatus(leadDTO.getStatus()));
+            lead.setAssignedTo(leadDTO.getAssignedTo());
+            lead.setFollowUpDate(leadDTO.getFollowUpDate());
+            lead.setExpectedConversionDate(leadDTO.getExpectedConversionDate());
+            lead.setNotes(leadDTO.getNotes());
+            lead.setInteractionHistory(leadDTO.getInteractionHistory());
+            lead.setLostReason(leadDTO.getLostReason());
             final Lead updatedLead = leadRepository.save(lead);
             return ResponseEntity.ok(updatedLead);
         }).orElse(ResponseEntity.notFound().build());
     }
 
-    @DeleteMapping("/public/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteLead(@PathVariable Long id) {
         if (leadRepository.existsById(id)) {
             leadRepository.deleteById(id);
             return ResponseEntity.noContent().build();
         }
         return ResponseEntity.notFound().build();
+    }
+
+    private Lead mapToEntity(LeadDTO dto) {
+        Lead lead = new Lead();
+        lead.setFirstName(dto.getFirstName());
+        lead.setLastName(dto.getLastName());
+        lead.setEmail(dto.getEmail());
+        lead.setPhone(dto.getPhone());
+        lead.setCompany(dto.getCompany());
+        lead.setPosition(dto.getPosition());
+        lead.setSource(dto.getSource());
+        lead.setStatus(EnumUtils.toLeadStatus(dto.getStatus()));
+        lead.setAssignedTo(dto.getAssignedTo());
+        lead.setFollowUpDate(dto.getFollowUpDate());
+        lead.setExpectedConversionDate(dto.getExpectedConversionDate());
+        lead.setNotes(dto.getNotes());
+        lead.setInteractionHistory(dto.getInteractionHistory());
+        lead.setLostReason(dto.getLostReason());
+        return lead;
     }
 }

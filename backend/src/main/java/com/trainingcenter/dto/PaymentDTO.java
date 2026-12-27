@@ -1,4 +1,4 @@
-package com.trainingcenter.dtos;
+package com.trainingcenter.dto;
 
 import jakarta.validation.constraints.*;
 import java.time.LocalDate;
@@ -32,6 +32,8 @@ public class PaymentDTO {
     @Size(max = 50)
     private String receiptNumber;
 
+    private String transactionId;
+
     private String status;
 
     // Getters and setters
@@ -57,6 +59,8 @@ public class PaymentDTO {
     public void setDescription(String description) { this.description = description; }
     public String getReceiptNumber() { return receiptNumber; }
     public void setReceiptNumber(String receiptNumber) { this.receiptNumber = receiptNumber; }
+    public String getTransactionId() { return transactionId; }
+    public void setTransactionId(String transactionId) { this.transactionId = transactionId; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
 }

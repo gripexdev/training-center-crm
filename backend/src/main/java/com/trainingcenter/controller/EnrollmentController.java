@@ -1,10 +1,15 @@
 package com.trainingcenter.controller;
 
+import com.trainingcenter.dto.EnrollmentDTO;
 import com.trainingcenter.entity.Enrollment;
+import com.trainingcenter.entity.EnrollmentStatus;
 import com.trainingcenter.repository.EnrollmentRepository;
+import com.trainingcenter.util.EnumUtils;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -29,33 +34,50 @@ public class EnrollmentController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @PostMapping("/public")
-    public ResponseEntity<Enrollment> createEnrollment(@RequestBody Enrollment enrollment) {
-        return ResponseEntity.ok(enrollmentRepository.save(enrollment));
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PostMapping("")
+    public ResponseEntity<Enrollment> createEnrollment(@Valid @RequestBody EnrollmentDTO enrollmentDTO) {
+        Enrollment enrollment = mapToEntity(enrollmentDTO);
+        return ResponseEntity.status(HttpStatus.CREATED).body(enrollmentRepository.save(enrollment));
     }
 
-    @PutMapping("/public/{id}")
-    public ResponseEntity<Enrollment> updateEnrollment(@PathVariable Long id, @RequestBody Enrollment enrollmentDetails) {
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PutMapping("/{id}")
+    public ResponseEntity<Enrollment> updateEnrollment(@PathVariable Long id, @Valid @RequestBody EnrollmentDTO enrollmentDTO) {
         return enrollmentRepository.findById(id).map(enrollment -> {
-            enrollment.setStudentId(enrollmentDetails.getStudentId());
-            enrollment.setCourseId(enrollmentDetails.getCourseId());
-            enrollment.setGroupId(enrollmentDetails.getGroupId());
-            enrollment.setEnrollmentDate(enrollmentDetails.getEnrollmentDate());
-            enrollment.setStatus(enrollmentDetails.getStatus());
-            enrollment.setPaidFeesMad(enrollmentDetails.getPaidFeesMad());
-            enrollment.setRemainingFeesMad(enrollmentDetails.getRemainingFeesMad());
-            enrollment.setInstallmentPlan(enrollmentDetails.getInstallmentPlan());
+            enrollment.setStudentId(enrollmentDTO.getStudentId());
+            enrollment.setCourseId(enrollmentDTO.getCourseId());
+            enrollment.setGroupId(enrollmentDTO.getGroupId());
+            enrollment.setEnrollmentDate(enrollmentDTO.getEnrollmentDate());
+            enrollment.setStatus(EnumUtils.toEnrollmentStatus(enrollmentDTO.getStatus()));
+            enrollment.setPaidFeesMad(enrollmentDTO.getPaidFeesMad());
+            enrollment.setRemainingFeesMad(enrollmentDTO.getRemainingFeesMad());
+            enrollment.setInstallmentPlan(enrollmentDTO.getInstallmentPlan());
             final Enrollment updatedEnrollment = enrollmentRepository.save(enrollment);
             return ResponseEntity.ok(updatedEnrollment);
         }).orElse(ResponseEntity.notFound().build());
     }
 
-    @DeleteMapping("/public/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteEnrollment(@PathVariable Long id) {
         if (enrollmentRepository.existsById(id)) {
             enrollmentRepository.deleteById(id);
             return ResponseEntity.noContent().build();
         }
         return ResponseEntity.notFound().build();
+    }
+
+    private Enrollment mapToEntity(EnrollmentDTO dto) {
+        Enrollment enrollment = new Enrollment();
+        enrollment.setStudentId(dto.getStudentId());
+        enrollment.setCourseId(dto.getCourseId());
+        enrollment.setGroupId(dto.getGroupId());
+        enrollment.setEnrollmentDate(dto.getEnrollmentDate());
+        enrollment.setStatus(EnumUtils.toEnrollmentStatus(dto.getStatus()));
+        enrollment.setPaidFeesMad(dto.getPaidFeesMad());
+        enrollment.setRemainingFeesMad(dto.getRemainingFeesMad());
+        enrollment.setInstallmentPlan(dto.getInstallmentPlan());
+        return enrollment;
     }
 }
