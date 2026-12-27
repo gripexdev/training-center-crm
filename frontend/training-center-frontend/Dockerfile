@@ -21,8 +21,8 @@ RUN npm run build
 # Production stage - serve with Nginx
 FROM nginx:alpine
 
-# Remove default nginx website
-RUN rm -rf /usr/share/nginx/html/*
+# Copy custom nginx config
+COPY docker/nginx.conf /etc/nginx/nginx.conf
 
 # Copy built files from build stage
 COPY --from=build /app/dist /usr/share/nginx/html
