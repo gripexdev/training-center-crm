@@ -3,15 +3,15 @@ FROM node:20-alpine AS builder
 WORKDIR /app
 
 # Install dependencies
-COPY frontend/package.json frontend/package-lock.json ./
+COPY training-center-frontend/package.json training-center-frontend/package-lock.json ./
 RUN npm ci
 
 # Copy source code and build
-COPY frontend/src ./src
-COPY frontend/vite.config.ts ./
-COPY frontend/tailwind.config.mjs ./
-COPY frontend/tsconfig*.json ./
-COPY frontend/public ./public
+COPY training-center-frontend/src ./src
+COPY training-center-frontend/vite.config.ts ./
+COPY training-center-frontend/tailwind.config.mjs ./
+COPY training-center-frontend/tsconfig*.json ./
+COPY training-center-frontend/public ./public
 
 # Build the production React app
 RUN npm run build
