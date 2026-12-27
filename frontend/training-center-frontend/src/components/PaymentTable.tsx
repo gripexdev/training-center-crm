@@ -1,75 +1,110 @@
 import React from 'react'
-import { UserPlus } from 'lucide-react'
+import { Plus, Download, Search, Filter, CreditCard, CheckCircle2, AlertCircle, Clock } from 'lucide-react'
 
 export const PaymentTable: React.FC = () => {
   const mockPayments = [
-    { id: '1', studentId: '1', leadId: null, relatedEntityType: 'student', relatedEntityId: '1', amountMad: 15000, paymentMethod: 'Bank Transfer', paymentDate: '2024-01-20', dueDate: '2024-01-20', description: 'Course fee - Advanced Web Development', receiptNumber: 'REC-2024-001', status: 'Completed', transactionId: 'TXN-001' },
-    { id: '2', studentId: '2', leadId: null, relatedEntityType: 'student', relatedEntityId: '2', amountMad: 8500, paymentMethod: 'Credit Card', paymentDate: '2024-01-25', dueDate: '2024-01-25', description: 'Course fee - Digital Marketing', receiptNumber: 'REC-2024-002', status: 'Completed', transactionId: 'TXN-002' },
-    { id: '3', studentId: '3', leadId: null, relatedEntityType: 'student', relatedEntityId: '3', amountMad: 5500, paymentMethod: 'Cash', paymentDate: '2024-01-18', dueDate: '2024-01-20', description: 'Course fee - Graphic Design', receiptNumber: 'REC-2024-003', status: 'Pending', transactionId: 'TXN-003' },
+    { id: '1', student: 'Ahmed Benali', course: 'React Modern Development', amount: '2500.00 MAD', date: '2024-03-10', method: 'Credit Card', status: 'Completed' },
+    { id: '2', student: 'Fatima Zahra', course: 'React Modern Development', amount: '2500.00 MAD', date: '2024-03-12', method: 'Bank Transfer', status: 'Pending' },
+    { id: '3', student: 'Mohammed Elami', course: 'Python for Data Science', amount: '1200.00 MAD', date: '2024-03-14', method: 'Cash', status: 'Completed' },
+    { id: '4', student: 'Khadija Abidi', course: 'UX/UI Design', amount: '1800.00 MAD', date: '2024-03-15', method: 'Credit Card', status: 'Failed' },
+    { id: '5', student: 'Youssef Bennani', course: 'Java Spring Boot', amount: '3000.00 MAD', date: '2024-03-16', method: 'Bank Transfer', status: 'Completed' },
   ]
 
   return (
-    <div className="rounded-lg bg-card border border-border p-6 shadow-sm">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+    <div className="space-y-6 pb-12">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-primary">Payments & Financial Management</h2>
-          <p className="text-muted text-sm">3 payments recorded</p>
+          <h1 className="text-2xl font-bold tracking-tight text-[#111111]">Financial Transactions</h1>
+          <p className="text-sm text-[#858585]">Track course fees, student payments, and billing history.</p>
         </div>
-        <div className="flex items-center gap-2">
-          <button className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 transition-opacity">
-            <UserPlus className="w-4 h-4" /> Record Payment
+        <div className="flex items-center gap-3">
+          <button className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#EAEAEA] bg-white text-[#111111] text-xs font-semibold hover:bg-[#FAFAF8] transition-all shadow-sm">
+            <Download size={16} /> Export Report
+          </button>
+          <button className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#111111] text-white text-xs font-semibold hover:bg-black transition-all shadow-sm">
+            <Plus size={16} /> New Payment
           </button>
         </div>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full">
-          <thead>
-            <tr className="border-b border-border/50">
-              <th className="text-left text-xs font-medium text-muted uppercase tracking-wider">Student</th>
-              <th className="text-left text-xs font-medium text-muted uppercase tracking-wider">Amount</th>
-              <th className="text-left text-xs font-medium text-muted uppercase tracking-wider">Method</th>
-              <th className="text-left text-xs font-medium text-muted uppercase tracking-wider">Date</th>
-              <th className="text-left text-xs font-medium text-muted uppercase tracking-wider">Due Date</th>
-              <th className="text-left text-xs font-medium text-muted uppercase tracking-wider">Status</th>
-              <th className="text-left text-xs font-medium text-muted uppercase tracking-wider">Receipt</th>
-              <th className="text-right text-xs font-medium text-muted uppercase tracking-wider">Transaction</th>
-              <th className="text-right text-xs font-medium text-muted uppercase tracking-wider">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {mockPayments.map((payment) => (
-              <tr key={payment.id} className="border-b border-border/50 hover:bg-border/5 transition-colors">
-                <td className="font-medium">{payment.relatedEntityType === 'student' ? 'Student ' + payment.relatedEntityId : 'Lead ' + payment.relatedEntityId}</td>
-                <td>
-                  {payment.amountMad.toLocaleString()} MAD
-                </td>
-                <td>
-                  <span className={`px-2 py-1 rounded text-xs ${payment.paymentMethod === 'Bank Transfer' ? 'bg-info/10 text-info' : payment.paymentMethod === 'Credit Card' ? 'bg-primary/10 text-primary' : 'bg-warning/10 text-warning'}`}>
-                    {payment.paymentMethod}
-                  </span>
-                </td>
-                <td>{payment.paymentDate}</td>
-                <td>{payment.dueDate}</td>
-                <td>
-                  <span className={`px-2 py-1 rounded text-xs ${payment.status === 'Completed' ? 'bg-success/10 text-success' : 'bg-warning/10 text-warning'}`}>
-                    {payment.status}
-                  </span>
-                </td>
-                <td>{payment.receiptNumber}</td>
-                <td>{payment.transactionId}</td>
-                <td className="text-right">
-                  <button className="text-info hover:text-primary text-sm underline">View</button>
-                  <button className="text-error text-sm hover:text-warning underline ml-3">Delete</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <div className="bg-white rounded-2xl p-6 border border-[#EAEAEA] shadow-sm">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mb-6">
+          <div className="relative w-full sm:w-80">
+            <Search className="absolute left-3.5 top-2.5 w-4 h-4 text-[#858585]" />
+            <input
+              type="text"
+              placeholder="Search by student or ID..."
+              className="w-full pl-10 pr-4 py-2 rounded-xl border border-[#EAEAEA] bg-[#FAFAF8] text-xs text-[#111111] outline-none focus:border-[#111111] transition-colors"
+            />
+          </div>
+          <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+            <button className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-[#EAEAEA] bg-[#FAFAF8] text-xs font-medium text-[#111111] hover:bg-[#EAEAEA]/50 transition-colors">
+              <Filter size={14} /> Filter
+            </button>
+          </div>
+        </div>
 
-      <div className="py-8 text-center">
-        <p className="text-muted/60">Track all payments and financial transactions</p>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-[#EAEAEA] text-xs font-semibold text-[#858585] uppercase tracking-wider">
+                <th className="pb-3 font-medium">Student</th>
+                <th className="pb-3 font-medium">Course</th>
+                <th className="pb-3 font-medium">Date</th>
+                <th className="pb-3 font-medium">Amount</th>
+                <th className="pb-3 font-medium">Method</th>
+                <th className="pb-3 font-medium">Status</th>
+                <th className="pb-3 font-medium text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EAEAEA] text-sm">
+              {mockPayments.map((payment) => (
+                <tr key={payment.id} className="hover:bg-[#FAFAF8]/60 transition-colors">
+                  <td className="py-3.5 font-medium text-[#111111]">{payment.student}</td>
+                  <td className="py-3.5 text-[#858585]">{payment.course}</td>
+                  <td className="py-3.5 text-[#858585]">{payment.date}</td>
+                  <td className="py-3.5 font-bold text-[#111111]">{payment.amount}</td>
+                  <td className="py-3.5">
+                    <div className="flex items-center gap-1.5 text-[#111111]">
+                      <CreditCard size={14} className="text-[#858585]" />
+                      <span>{payment.method}</span>
+                    </div>
+                  </td>
+                  <td className="py-3.5">
+                    {payment.status === 'Completed' && (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700">
+                        <CheckCircle2 size={14} /> {payment.status}
+                      </span>
+                    )}
+                    {payment.status === 'Pending' && (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700">
+                        <Clock size={14} /> {payment.status}
+                      </span>
+                    )}
+                    {payment.status === 'Failed' && (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-rose-50 text-rose-700">
+                        <AlertCircle size={14} /> {payment.status}
+                      </span>
+                    )}
+                  </td>
+                  <td className="py-3.5 text-right">
+                    <button className="p-1.5 text-[#858585] hover:text-[#111111] hover:bg-[#FAFAF8] rounded-lg transition-all">
+                      <Download size={16} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="flex items-center justify-between pt-4 mt-4 border-t border-[#EAEAEA] text-xs text-[#858585]">
+          <span>Total Volume: 11,000.00 MAD</span>
+          <div className="flex items-center gap-2">
+            <button disabled className="px-3 py-1.5 rounded-lg border border-[#EAEAEA] bg-[#FAFAF8] text-[#858585] opacity-50 cursor-not-allowed font-medium">Previous</button>
+            <button disabled className="px-3 py-1.5 rounded-lg border border-[#EAEAEA] bg-[#FAFAF8] text-[#858585] opacity-50 cursor-not-allowed font-medium">Next</button>
+          </div>
+        </div>
       </div>
     </div>
   )
