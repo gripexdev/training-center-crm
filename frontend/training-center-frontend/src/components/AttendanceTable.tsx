@@ -5,11 +5,13 @@ import { ActionButton } from './shared/ActionButton'
 import { AttendanceForm } from './AttendanceForm'
 import { useApi } from '../hooks/useApi'
 import type { Attendance, Student, Group } from '../types'
+import { useAuth } from './AuthContext'
 
 export const AttendanceTable: React.FC = () => {
   const { data, loading, error, refetch } = useApi<Attendance[]>('/api/attendance')
   const { data: studentsData } = useApi<Student[]>('/api/students')
   const { data: groupsData } = useApi<Group[]>('/api/groups')
+  const { token } = useAuth()
   const [formOpen, setFormOpen] = useState(false)
   const [selectedAttendance, setSelectedAttendance] = useState<Attendance | null>(null)
 
@@ -24,16 +26,30 @@ export const AttendanceTable: React.FC = () => {
   }
 
   const handleSubmit = async (attendanceData: Partial<Attendance>) => {
-    const url = selectedAttendance ? `/api/attendance/${selectedAttendance.id}` : '/api/attendance'
-    const method = selectedAttendance ? 'PUT' : 'POST'
+    if (!token) return
+    try {
+      const url = selectedAttendance ? `/api/attendance/${selectedAttendance.id}` : '/api/attendance'
+      const method = selectedAttendance ? 'PUT' : 'POST'
 
-    await fetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(attendanceData)
-    })
-    setFormOpen(false)
-    refetch()
+      const response = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(attendanceData)
+      })
+
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({ message: 'Failed to save attendance' }))
+        throw new Error(error.message || 'Failed to save attendance')
+      }
+      setFormOpen(false)
+      setSelectedAttendance(null)
+      refetch()
+    } catch (e) {
+      console.error('Error saving attendance:', e)
+    }
   }
 
   const columns: Column<Attendance>[] = [

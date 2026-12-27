@@ -5,9 +5,11 @@ import { ActionButton } from './shared/ActionButton'
 import { LeadForm } from './LeadForm'
 import { useApi } from '../hooks/useApi'
 import type { Lead } from '../types'
+import { useAuth } from './AuthContext'
 
 export const LeadTable: React.FC = () => {
   const { data, loading, error, refetch } = useApi<Lead[]>('/api/leads')
+  const { token } = useAuth()
   const [formOpen, setFormOpen] = useState(false)
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null)
 
@@ -22,23 +24,46 @@ export const LeadTable: React.FC = () => {
   }
 
   const handleDelete = async (lead: Lead) => {
+    if (!token) return
     if (window.confirm(`Are you sure you want to delete lead "${lead.firstName} ${lead.lastName}"?`)) {
-      await fetch(`/api/leads/${lead.id}`, { method: 'DELETE' })
-      refetch()
+      try {
+        const response = await fetch(`/api/leads/${lead.id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        })
+        if (!response.ok) throw new Error('Failed to delete lead')
+        refetch()
+      } catch (e) {
+        console.error('Error deleting lead:', e)
+      }
     }
   }
 
   const handleSubmit = async (leadData: Partial<Lead>) => {
-    const url = selectedLead ? `/api/leads/${selectedLead.id}` : '/api/leads'
-    const method = selectedLead ? 'PUT' : 'POST'
+    if (!token) return
+    try {
+      const url = selectedLead ? `/api/leads/${selectedLead.id}` : '/api/leads'
+      const method = selectedLead ? 'PUT' : 'POST'
 
-    await fetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(leadData)
-    })
-    setFormOpen(false)
-    refetch()
+      const response = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(leadData)
+      })
+
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({ message: 'Failed to save lead' }))
+        throw new Error(error.message || 'Failed to save lead')
+      }
+      setFormOpen(false)
+      setSelectedLead(null)
+      refetch()
+    } catch (e) {
+      console.error('Error saving lead:', e)
+    }
   }
 
   const columns: Column<Lead>[] = [

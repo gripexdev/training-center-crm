@@ -3,11 +3,13 @@ import { DataTable, type Column } from './shared/DataTable'
 import { StatusBadge } from './shared/StatusBadge'
 import { ActionButton } from './shared/ActionButton'
 import { useApi } from '../hooks/useApi'
+import { useAuth } from './AuthContext'
 import { StudentForm } from './StudentForm'
 import type { Student } from '../types'
 
 export const StudentTable: React.FC = () => {
-  const { data, loading, error } = useApi<Student[]>('/api/students')
+  const { data, loading, error, refetch } = useApi<Student[]>('/api/students')
+  const { token } = useAuth()
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<Student | null>(null)
 
@@ -32,6 +34,61 @@ export const StudentTable: React.FC = () => {
     },
   ]
 
+  const handleAdd = () => {
+    setEditing(null)
+    setFormOpen(true)
+  }
+
+  const handleEdit = (student: Student) => {
+    setEditing(student)
+    setFormOpen(true)
+  }
+
+  const handleDelete = async (student: Student) => {
+    if (window.confirm(`Are you sure you want to delete "${student.firstName} ${student.lastName}"?`)) {
+      if (!token) return
+      try {
+        const response = await fetch(`/api/students/${student.id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        })
+        if (response.ok) {
+          refetch()
+        }
+      } catch (e) {
+        console.error('Error deleting student:', e)
+      }
+    }
+  }
+
+  const handleSubmit = async (studentData: Partial<Student>) => {
+    if (!token) return
+
+    try {
+      const url = editing ? `/api/students/${editing.id}` : '/api/students'
+      const method = editing ? 'PUT' : 'POST'
+
+      const response = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(studentData)
+      })
+
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({ message: 'Failed to save student' }))
+        throw new Error(error.message || 'Failed to save student')
+      }
+      setFormOpen(false)
+      setEditing(null)
+      refetch()
+    } catch (e) {
+      console.error('Error saving student:', e)
+    }
+  }
+
   if (loading) {
     return <div className="text-center py-8">Loading students...</div>
   }
@@ -40,40 +97,19 @@ export const StudentTable: React.FC = () => {
     return <div className="text-center py-8 text-red-600">Error: {error}</div>
   }
 
-  if (!data || data.length === 0) {
-    return (
-      <>
-        <DataTable<Student>
-          columns={columns}
-          data={[]}
-          searchPlaceholder="Search by name, email..."
-          onAdd={() => setFormOpen(true)}
-          addButtonText="Add Student"
-          title="Student Directory"
-          subtitle="Manage registered students, view contact details and enrollment statuses."
-        />
-        <StudentForm
-          open={formOpen}
-          onOpenChange={setFormOpen}
-          onSubmit={(d) => console.log('Submit', d)}
-        />
-      </>
-    )
-  }
-
   return (
     <>
       <DataTable<Student>
         columns={columns}
-        data={data}
+        data={data || []}
         searchPlaceholder="Search by name, email..."
         actions={(student) => (
           <>
-            <ActionButton type="edit" onClick={() => { setEditing(student); setFormOpen(true) }} />
-            <ActionButton type="delete" onClick={() => console.log('Delete student', student.id)} />
+            <ActionButton type="edit" onClick={() => handleEdit(student)} />
+            <ActionButton type="delete" onClick={() => handleDelete(student)} />
           </>
         )}
-        onAdd={() => setFormOpen(true)}
+        onAdd={handleAdd}
         addButtonText="Add Student"
         title="Student Directory"
         subtitle="Manage registered students, view contact details and enrollment statuses."
@@ -82,7 +118,7 @@ export const StudentTable: React.FC = () => {
         open={formOpen}
         onOpenChange={setFormOpen}
         student={editing}
-        onSubmit={(d) => console.log('Submit', d)}
+        onSubmit={handleSubmit}
       />
     </>
   )

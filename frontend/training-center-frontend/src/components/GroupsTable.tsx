@@ -5,10 +5,12 @@ import { ActionButton } from './shared/ActionButton'
 import { GroupForm } from './GroupForm'
 import { useApi } from '../hooks/useApi'
 import type { Group } from '../types'
+import { useAuth } from './AuthContext'
 
 export const GroupsTable: React.FC = () => {
   const { data, loading, error, refetch } = useApi<Group[]>('/api/groups')
   const { data: trainersData } = useApi<{id: number; firstName: string; lastName: string; email?: string}[]>('/api/trainers')
+  const { token } = useAuth()
   const [formOpen, setFormOpen] = useState(false)
   const [selectedGroup, setSelectedGroup] = useState<Group | null>(null)
 
@@ -23,23 +25,46 @@ export const GroupsTable: React.FC = () => {
   }
 
   const handleDelete = async (group: Group) => {
+    if (!token) return
     if (window.confirm(`Are you sure you want to delete "${group.name}"?`)) {
-      await fetch(`/api/groups/${group.id}`, { method: 'DELETE' })
-      refetch()
+      try {
+        const response = await fetch(`/api/groups/${group.id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        })
+        if (!response.ok) throw new Error('Failed to delete group')
+        refetch()
+      } catch (e) {
+        console.error('Error deleting group:', e)
+      }
     }
   }
 
   const handleSubmit = async (groupData: Partial<Group>) => {
-    const url = selectedGroup ? `/api/groups/${selectedGroup.id}` : '/api/groups'
-    const method = selectedGroup ? 'PUT' : 'POST'
+    if (!token) return
+    try {
+      const url = selectedGroup ? `/api/groups/${selectedGroup.id}` : '/api/groups'
+      const method = selectedGroup ? 'PUT' : 'POST'
 
-    await fetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(groupData)
-    })
-    setFormOpen(false)
-    refetch()
+      const response = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(groupData)
+      })
+
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({ message: 'Failed to save group' }))
+        throw new Error(error.message || 'Failed to save group')
+      }
+      setFormOpen(false)
+      setSelectedGroup(null)
+      refetch()
+    } catch (e) {
+      console.error('Error saving group:', e)
+    }
   }
 
   const columns: Column<Group>[] = [

@@ -5,10 +5,12 @@ import { ActionButton } from './shared/ActionButton'
 import { TaskForm } from './TaskForm'
 import { useApi } from '../hooks/useApi'
 import type { Task, Student } from '../types'
+import { useAuth } from './AuthContext'
 
 export const TaskTable: React.FC = () => {
   const { data, loading, error, refetch } = useApi<Task[]>('/api/tasks')
   const { data: studentsData } = useApi<Student[]>('/api/students')
+  const { token } = useAuth()
   const [formOpen, setFormOpen] = useState(false)
   const [selectedTask, setSelectedTask] = useState<Task | null>(null)
 
@@ -23,23 +25,46 @@ export const TaskTable: React.FC = () => {
   }
 
   const handleDelete = async (task: Task) => {
+    if (!token) return
     if (window.confirm(`Are you sure you want to delete "${task.title}"?`)) {
-      await fetch(`/api/tasks/${task.id}`, { method: 'DELETE' })
-      refetch()
+      try {
+        const response = await fetch(`/api/tasks/${task.id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        })
+        if (!response.ok) throw new Error('Failed to delete task')
+        refetch()
+      } catch (e) {
+        console.error('Error deleting task:', e)
+      }
     }
   }
 
   const handleSubmit = async (taskData: Partial<Task>) => {
-    const url = selectedTask ? `/api/tasks/${selectedTask.id}` : '/api/tasks'
-    const method = selectedTask ? 'PUT' : 'POST'
+    if (!token) return
+    try {
+      const url = selectedTask ? `/api/tasks/${selectedTask.id}` : '/api/tasks'
+      const method = selectedTask ? 'PUT' : 'POST'
 
-    await fetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(taskData)
-    })
-    setFormOpen(false)
-    refetch()
+      const response = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(taskData)
+      })
+
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({ message: 'Failed to save task' }))
+        throw new Error(error.message || 'Failed to save task')
+      }
+      setFormOpen(false)
+      setSelectedTask(null)
+      refetch()
+    } catch (e) {
+      console.error('Error saving task:', e)
+    }
   }
 
   const columns: Column<Task>[] = [

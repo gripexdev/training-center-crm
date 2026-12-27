@@ -5,6 +5,7 @@ import { ActionButton } from './shared/ActionButton'
 import { EnrollmentForm } from './EnrollmentForm'
 import { useApi } from '../hooks/useApi'
 import type { Enrollment, Student } from '../types'
+import { useAuth } from './AuthContext'
 
 interface CourseSimple {
   id: number
@@ -21,6 +22,7 @@ export const EnrollmentTable: React.FC = () => {
   const { data: studentsData } = useApi<Student[]>('/api/students')
   const { data: coursesData } = useApi<CourseSimple[]>('/api/courses')
   const { data: groupsData } = useApi<GroupSimple[]>('/api/groups')
+  const { token } = useAuth()
   const [formOpen, setFormOpen] = useState(false)
   const [selectedEnrollment, setSelectedEnrollment] = useState<Enrollment | null>(null)
 
@@ -35,23 +37,46 @@ export const EnrollmentTable: React.FC = () => {
   }
 
   const handleDelete = async (enrollment: Enrollment) => {
+    if (!token) return
     if (window.confirm(`Are you sure you want to delete enrollment #${enrollment.id}?`)) {
-      await fetch(`/api/enrollments/${enrollment.id}`, { method: 'DELETE' })
-      refetch()
+      try {
+        const response = await fetch(`/api/enrollments/${enrollment.id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        })
+        if (!response.ok) throw new Error('Failed to delete enrollment')
+        refetch()
+      } catch (e) {
+        console.error('Error deleting enrollment:', e)
+      }
     }
   }
 
   const handleSubmit = async (enrollmentData: Partial<Enrollment>) => {
-    const url = selectedEnrollment ? `/api/enrollments/${selectedEnrollment.id}` : '/api/enrollments'
-    const method = selectedEnrollment ? 'PUT' : 'POST'
+    if (!token) return
+    try {
+      const url = selectedEnrollment ? `/api/enrollments/${selectedEnrollment.id}` : '/api/enrollments'
+      const method = selectedEnrollment ? 'PUT' : 'POST'
 
-    await fetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(enrollmentData)
-    })
-    setFormOpen(false)
-    refetch()
+      const response = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(enrollmentData)
+      })
+
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({ message: 'Failed to save enrollment' }))
+        throw new Error(error.message || 'Failed to save enrollment')
+      }
+      setFormOpen(false)
+      setSelectedEnrollment(null)
+      refetch()
+    } catch (e) {
+      console.error('Error saving enrollment:', e)
+    }
   }
 
   const columns: Column<Enrollment>[] = [

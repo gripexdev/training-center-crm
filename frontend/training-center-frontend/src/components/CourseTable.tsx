@@ -5,9 +5,11 @@ import { ActionButton } from './shared/ActionButton'
 import { CourseForm } from './CourseForm'
 import type { Course } from '../types'
 import { useApi } from '../hooks/useApi'
+import { useAuth } from './AuthContext'
 
 export const CourseTable: React.FC = () => {
   const { data, loading, error, refetch } = useApi<Course[]>('/api/courses')
+  const { token } = useAuth()
   const [formOpen, setFormOpen] = useState(false)
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null)
 
@@ -22,23 +24,46 @@ export const CourseTable: React.FC = () => {
   }
 
   const handleDelete = async (course: Course) => {
+    if (!token) return
     if (window.confirm(`Are you sure you want to delete "${course.title}"?`)) {
-      await fetch(`/api/courses/${course.id}`, { method: 'DELETE' })
-      refetch()
+      try {
+        const response = await fetch(`/api/courses/${course.id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        })
+        if (!response.ok) throw new Error('Failed to delete course')
+        refetch()
+      } catch (e) {
+        console.error('Error deleting course:', e)
+      }
     }
   }
 
   const handleSubmit = async (courseData: Partial<Course>) => {
-    const url = selectedCourse ? `/api/courses/${selectedCourse.id}` : '/api/courses'
-    const method = selectedCourse ? 'PUT' : 'POST'
+    if (!token) return
+    try {
+      const url = selectedCourse ? `/api/courses/${selectedCourse.id}` : '/api/courses'
+      const method = selectedCourse ? 'PUT' : 'POST'
 
-    await fetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(courseData)
-    })
-    setFormOpen(false)
-    refetch()
+      const response = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(courseData)
+      })
+
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({ message: 'Failed to save course' }))
+        throw new Error(error.message || 'Failed to save course')
+      }
+      setFormOpen(false)
+      setSelectedCourse(null)
+      refetch()
+    } catch (e) {
+      console.error('Error saving course:', e)
+    }
   }
 
   const columns: Column<Course>[] = [

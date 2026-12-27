@@ -5,9 +5,11 @@ import { ActionButton } from './shared/ActionButton'
 import { TrainerForm } from './TrainerForm'
 import type { Trainer } from '../types'
 import { useApi } from '../hooks/useApi'
+import { useAuth } from './AuthContext'
 
 export const TrainerTable: React.FC = () => {
   const { data, loading, error, refetch } = useApi<Trainer[]>('/api/trainers')
+  const { token } = useAuth()
   const [formOpen, setFormOpen] = useState(false)
   const [selectedTrainer, setSelectedTrainer] = useState<Trainer | null>(null)
 
@@ -22,23 +24,46 @@ export const TrainerTable: React.FC = () => {
   }
 
   const handleDelete = async (trainer: Trainer) => {
+    if (!token) return
     if (window.confirm(`Are you sure you want to delete "${trainer.firstName} ${trainer.lastName}"?`)) {
-      await fetch(`/api/trainers/${trainer.id}`, { method: 'DELETE' })
-      refetch()
+      try {
+        const response = await fetch(`/api/trainers/${trainer.id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        })
+        if (!response.ok) throw new Error('Failed to delete trainer')
+        refetch()
+      } catch (e) {
+        console.error('Error deleting trainer:', e)
+      }
     }
   }
 
   const handleSubmit = async (trainerData: Partial<Trainer>) => {
-    const url = selectedTrainer ? `/api/trainers/${selectedTrainer.id}` : '/api/trainers'
-    const method = selectedTrainer ? 'PUT' : 'POST'
+    if (!token) return
+    try {
+      const url = selectedTrainer ? `/api/trainers/${selectedTrainer.id}` : '/api/trainers'
+      const method = selectedTrainer ? 'PUT' : 'POST'
 
-    await fetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(trainerData)
-    })
-    setFormOpen(false)
-    refetch()
+      const response = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(trainerData)
+      })
+
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({ message: 'Failed to save trainer' }))
+        throw new Error(error.message || 'Failed to save trainer')
+      }
+      setFormOpen(false)
+      setSelectedTrainer(null)
+      refetch()
+    } catch (e) {
+      console.error('Error saving trainer:', e)
+    }
   }
 
   const columns: Column<Trainer>[] = [

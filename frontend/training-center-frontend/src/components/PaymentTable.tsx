@@ -5,10 +5,12 @@ import { ActionButton } from './shared/ActionButton'
 import { PaymentForm } from './PaymentForm'
 import { useApi } from '../hooks/useApi'
 import type { Payment, Student } from '../types'
+import { useAuth } from './AuthContext'
 
 export const PaymentTable: React.FC = () => {
   const { data, loading, error, refetch } = useApi<Payment[]>('/api/payments')
   const { data: studentsData } = useApi<Student[]>('/api/students')
+  const { token } = useAuth()
   const [formOpen, setFormOpen] = useState(false)
   const [selectedPayment, setSelectedPayment] = useState<Payment | null>(null)
 
@@ -23,16 +25,30 @@ export const PaymentTable: React.FC = () => {
   }
 
   const handleSubmit = async (paymentData: Partial<Payment>) => {
-    const url = selectedPayment ? `/api/payments/${selectedPayment.id}` : '/api/payments'
-    const method = selectedPayment ? 'PUT' : 'POST'
+    if (!token) return
+    try {
+      const url = selectedPayment ? `/api/payments/${selectedPayment.id}` : '/api/payments'
+      const method = selectedPayment ? 'PUT' : 'POST'
 
-    await fetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(paymentData)
-    })
-    setFormOpen(false)
-    refetch()
+      const response = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(paymentData)
+      })
+
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({ message: 'Failed to save payment' }))
+        throw new Error(error.message || 'Failed to save payment')
+      }
+      setFormOpen(false)
+      setSelectedPayment(null)
+      refetch()
+    } catch (e) {
+      console.error('Error saving payment:', e)
+    }
   }
 
   const columns: Column<Payment>[] = [

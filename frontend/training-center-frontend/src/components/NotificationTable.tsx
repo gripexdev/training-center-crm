@@ -5,9 +5,11 @@ import { ActionButton } from './shared/ActionButton'
 import { NotificationForm } from './NotificationForm'
 import type { Notification } from '../types'
 import { useApi } from '../hooks/useApi'
+import { useAuth } from './AuthContext'
 
 export const NotificationTable: React.FC = () => {
   const { data, loading, error, refetch } = useApi<Notification[]>('/api/notifications')
+  const { token } = useAuth()
   const [formOpen, setFormOpen] = useState(false)
   const [selectedNotification, setSelectedNotification] = useState<Notification | null>(null)
 
@@ -22,23 +24,46 @@ export const NotificationTable: React.FC = () => {
   }
 
   const handleDelete = async (notification: Notification) => {
+    if (!token) return
     if (window.confirm(`Are you sure you want to delete notification "${notification.title}"?`)) {
-      await fetch(`/api/notifications/${notification.id}`, { method: 'DELETE' })
-      refetch()
+      try {
+        const response = await fetch(`/api/notifications/${notification.id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        })
+        if (!response.ok) throw new Error('Failed to delete notification')
+        refetch()
+      } catch (e) {
+        console.error('Error deleting notification:', e)
+      }
     }
   }
 
   const handleSubmit = async (notificationData: Partial<Notification>) => {
-    const url = selectedNotification ? `/api/notifications/${selectedNotification.id}` : '/api/notifications'
-    const method = selectedNotification ? 'PUT' : 'POST'
+    if (!token) return
+    try {
+      const url = selectedNotification ? `/api/notifications/${selectedNotification.id}` : '/api/notifications'
+      const method = selectedNotification ? 'PUT' : 'POST'
 
-    await fetch(url, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(notificationData)
-    })
-    setFormOpen(false)
-    refetch()
+      const response = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(notificationData)
+      })
+
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({ message: 'Failed to save notification' }))
+        throw new Error(error.message || 'Failed to save notification')
+      }
+      setFormOpen(false)
+      setSelectedNotification(null)
+      refetch()
+    } catch (e) {
+      console.error('Error saving notification:', e)
+    }
   }
 
   const columns: Column<Notification>[] = [
