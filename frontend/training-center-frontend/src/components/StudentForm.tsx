@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Dialog, DialogFooter } from './ui/dialog'
-import type { Student } from './StudentTable'
+import type { Student } from '../types'
 
 interface StudentFormProps {
   open: boolean

@@ -22,12 +22,14 @@ public class EnrollmentController {
     @Autowired
     private EnrollmentRepository enrollmentRepository;
 
-    @GetMapping("/public")
+    @GetMapping("")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public ResponseEntity<List<Enrollment>> getAllEnrollments() {
         return ResponseEntity.ok(enrollmentRepository.findAll());
     }
 
-    @GetMapping("/public/{id}")
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public ResponseEntity<Enrollment> getEnrollmentById(@PathVariable Long id) {
         return enrollmentRepository.findById(id)
                 .map(ResponseEntity::ok)

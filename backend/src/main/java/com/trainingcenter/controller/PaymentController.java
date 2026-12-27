@@ -22,12 +22,14 @@ public class PaymentController {
     @Autowired
     private PaymentRepository paymentRepository;
 
-    @GetMapping("/public")
+    @GetMapping("")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public ResponseEntity<List<Payment>> getAllPayments() {
         return ResponseEntity.ok(paymentRepository.findAll());
     }
 
-    @GetMapping("/public/{id}")
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public ResponseEntity<Payment> getPaymentById(@PathVariable Long id) {
         return paymentRepository.findById(id)
                 .map(ResponseEntity::ok)

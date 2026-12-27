@@ -22,12 +22,14 @@ public class GroupController {
     @Autowired
     private GroupRepository groupRepository;
 
-    @GetMapping("/public")
+    @GetMapping("")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'TRAINER', 'STUDENT')")
     public ResponseEntity<List<Group>> getAllGroups() {
         return ResponseEntity.ok(groupRepository.findAll());
     }
 
-    @GetMapping("/public/{id}")
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'TRAINER', 'STUDENT')")
     public ResponseEntity<Group> getGroupById(@PathVariable Long id) {
         return groupRepository.findById(id)
                 .map(ResponseEntity::ok)

@@ -21,6 +21,7 @@ public class Payment {
     @Column(name = "student_id", nullable = false)
     private Long studentId;
 
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "student_id", insertable = false, updatable = false)
     private Student student;
@@ -70,6 +71,7 @@ public class Payment {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "payment", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private Set<Installment> installments = new HashSet<>();
 

@@ -63,9 +63,11 @@ public class Trainer {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "assignedTrainer", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private Set<Course> assignedCourses = new HashSet<>();
 
+    @JsonIgnore
     @OneToMany(mappedBy = "assignedTrainer", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private Set<Group> assignedGroups = new HashSet<>();
 

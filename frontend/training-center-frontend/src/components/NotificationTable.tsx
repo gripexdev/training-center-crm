@@ -1,104 +1,98 @@
-import React from 'react'
-import { Bell, Search, Filter, Check, AlertCircle, Info, CheckCheck } from 'lucide-react'
+import React, { useState } from 'react'
+import { DataTable, type Column } from './shared/DataTable'
+import { StatusBadge } from './shared/StatusBadge'
+import { ActionButton } from './shared/ActionButton'
+import { NotificationForm } from './NotificationForm'
+import type { Notification } from '../types'
+import { useApi } from '../hooks/useApi'
 
 export const NotificationTable: React.FC = () => {
-  const mockNotifications = [
-    { id: '1', title: 'Student Enrollment Confirmation', message: 'Ahmed Benali has been enrolled in React Modern Development course.', time: '2 hours ago', type: 'info', read: false },
-    { id: '2', title: 'Payment Received', message: 'Fatima Zahra completed payment for Python for Data Science.', time: '5 hours ago', type: 'success', read: true },
-    { id: '3', title: 'Course Deadline Reminder', message: 'React course materials are due for review by end of week.', time: '1 day ago', type: 'warning', read: false },
-    { id: '4', title: 'New Lead Generated', message: 'Yasmina Fassi submitted an inquiry about UX/UI Design courses.', time: '2 days ago', type: 'info', read: true },
-    { id: '5', title: 'Weekly Attendance Report', message: '78% average attendance recorded this week.', time: '3 days ago', type: 'success', read: true },
+  const { data, loading, error, refetch } = useApi<Notification[]>('/api/notifications')
+  const [formOpen, setFormOpen] = useState(false)
+  const [selectedNotification, setSelectedNotification] = useState<Notification | null>(null)
+
+  const handleAdd = () => {
+    setSelectedNotification(null)
+    setFormOpen(true)
+  }
+
+  const handleEdit = (notification: Notification) => {
+    setSelectedNotification(notification)
+    setFormOpen(true)
+  }
+
+  const handleDelete = async (notification: Notification) => {
+    if (window.confirm(`Are you sure you want to delete notification "${notification.title}"?`)) {
+      await fetch(`/api/notifications/${notification.id}`, { method: 'DELETE' })
+      refetch()
+    }
+  }
+
+  const handleSubmit = async (notificationData: Partial<Notification>) => {
+    const url = selectedNotification ? `/api/notifications/${selectedNotification.id}` : '/api/notifications'
+    const method = selectedNotification ? 'PUT' : 'POST'
+
+    await fetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(notificationData)
+    })
+    setFormOpen(false)
+    refetch()
+  }
+
+  const columns: Column<Notification>[] = [
+    { key: 'id', header: 'ID' },
+    { key: 'type', header: 'Type', render: (_, row) => <StatusBadge status={row.type || 'info'} type="pending" /> },
+    { key: 'title', header: 'Title' },
+    {
+      key: 'message',
+      header: 'Message',
+      render: (_, row) => (
+        <span className="max-w-[300px] block truncate" title={row.message}>
+          {row.message?.substring(0, 50)}{row.message && row.message.length > 50 ? '...' : ''}
+        </span>
+      ),
+    },
+    { key: 'read', header: 'Status', render: (_, row) => <StatusBadge status={(row.read || row.is_read) ? 'completed' : 'pending'} /> },
+    {
+      key: 'createdAt',
+      header: 'Created',
+      render: (value) => new Date(value || '').toLocaleDateString(),
+    },
   ]
 
+  if (loading) {
+    return <div className="text-center py-8">Loading notifications...</div>
+  }
+
+  if (error) {
+    return <div className="text-center py-8 text-red-600">Error: {error}</div>
+  }
+
   return (
-    <div className="space-y-6 pb-12">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#111111]">Notifications</h1>
-          <p className="text-sm text-[#858585]">Stay updated with system alerts, announcements, and activity logs.</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <button className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#EAEAEA] bg-white text-[#111111] text-xs font-semibold hover:bg-[#FAFAF8] transition-all shadow-sm">
-            <CheckCheck size={16} /> Mark All Read
-          </button>
-        </div>
-      </div>
-
-      <div className="bg-white rounded-2xl p-6 border border-[#EAEAEA] shadow-sm">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mb-6">
-          <div className="relative w-full sm:w-80">
-            <Search className="absolute left-3.5 top-2.5 w-4 h-4 text-[#858585]" />
-            <input
-              type="text"
-              placeholder="Search notifications..."
-              className="w-full pl-10 pr-4 py-2 rounded-xl border border-[#EAEAEA] bg-[#FAFAF8] text-xs text-[#111111] outline-none focus:border-[#111111] transition-colors"
-            />
-          </div>
-          <div className="flex items-center gap-2 w-full sm:w-auto justify-right">
-            <button className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-[#EAEAEA] bg-[#FAFAF8] text-xs font-medium text-[#111111] hover:bg-[#EAEAEA]/50 transition-colors">
-              <Filter size={14} /> Filter
-            </button>
-          </div>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-[#EAEAEA] text-xs font-semibold text-[#858585] uppercase tracking-wider">
-                <th className="pb-3 font-medium">Type</th>
-                <th className="pb-3 font-medium">Title</th>
-                <th className="pb-3 font-medium">Message</th>
-                <th className="pb-3 font-medium">Time</th>
-                <th className="pb-3 font-medium text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#EAEAEA] text-sm">
-              {mockNotifications.map((notification) => {
-                const getTypeIcon = () => {
-                  switch (notification.type) {
-                    case 'success': return <Check size={14} className="text-emerald-500" />
-                    case 'warning': return <AlertCircle size={14} className="text-amber-500" />
-                    case 'info': return <Info size={14} className="text-[#111111]" />
-                    default: return <Bell size={14} className="text-[#858585]" />
-                  }
-                }
-                return (
-                  <tr key={notification.id} className={`hover:bg-[#FAFAF8]/60 transition-colors ${!notification.read ? 'bg-amber-50/50' : ''}`}>
-                    <td className="py-3.5">
-                      <div className="flex items-center gap-1.5">
-                        {getTypeIcon()}
-                      </div>
-                    </td>
-                    <td className="py-3.5 font-medium text-[#111111]">{notification.title}</td>
-                    <td className="py-3.5 text-[#858585] text-xs max-w-xs">{notification.message}</td>
-                    <td className="py-3.5 text-[#858585] text-xs">{notification.time}</td>
-                    <td className="py-3.5 text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        {!notification.read && (
-                          <button className="p-1.5 text-[#858585] hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-all">
-                            <Check size={16} />
-                          </button>
-                        )}
-                        <button className="p-1.5 text-[#858585] hover:text-[#111111] hover:bg-[#FAFAF8] rounded-lg transition-all">
-                          <Bell size={16} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="flex items-center justify-between pt-4 mt-4 border-t border-[#EAEAEA] text-xs text-[#858585]">
-          <span>Showing 5 of 24 notifications</span>
-          <div className="flex items-center gap-2">
-            <button disabled className="px-3 py-1.5 rounded-lg border border-[#EAEAEA] bg-[#FAFAF8] text-[#858585] opacity-50 cursor-not-allowed font-medium">Previous</button>
-            <button disabled className="px-3 py-1.5 rounded-lg border border-[#EAEAEA] bg-[#FAFAF8] text-[#858585] opacity-50 cursor-not-allowed font-medium">Next</button>
-          </div>
-        </div>
-      </div>
-    </div>
+    <>
+      <DataTable<Notification>
+        columns={columns}
+        data={data || []}
+        searchPlaceholder="Search by title, type..."
+        actions={(notification) => (
+          <>
+            <ActionButton type="edit" onClick={() => handleEdit(notification)} />
+            <ActionButton type="delete" onClick={() => handleDelete(notification)} />
+          </>
+        )}
+        onAdd={handleAdd}
+        addButtonText="Send Notification"
+        title="Notifications"
+        subtitle="View and manage system notifications."
+      />
+      <NotificationForm
+        open={formOpen}
+        onOpenChange={setFormOpen}
+        notification={selectedNotification}
+        onSubmit={handleSubmit}
+      />
+    </>
   )
 }

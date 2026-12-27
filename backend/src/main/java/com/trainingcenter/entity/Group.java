@@ -30,6 +30,7 @@ public class Group {
     @Column(name = "trainer_id", insertable = false, updatable = false)
     private Long trainerId;
 
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "trainer_id")
     private Trainer assignedTrainer;
@@ -62,9 +63,11 @@ public class Group {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "group", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private Set<Attendance> attendanceRecords = new HashSet<>();
 
+    @JsonIgnore
     @OneToMany(mappedBy = "group", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private Set<GroupSession> sessions = new HashSet<>();
 

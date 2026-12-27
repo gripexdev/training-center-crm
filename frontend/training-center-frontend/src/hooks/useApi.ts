@@ -1,5 +1,5 @@
 import { useAuth } from '../components/AuthContext'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 
 export function useApi<T>(endpoint: string) {
   const { token: contextToken } = useAuth()
@@ -8,39 +8,43 @@ export function useApi<T>(endpoint: string) {
   const [loading, setLoading] = useState<boolean>(true)
   const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
+  const fetchData = useCallback(async () => {
     if (!token) {
       setLoading(false)
       return
     }
 
-    const fetchData = async () => {
-      setLoading(true)
-      setError(null)
-      try {
-        const response = await fetch(endpoint, {
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
-        })
-
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`)
+    setLoading(true)
+    setError(null)
+    try {
+      const response = await fetch(endpoint, {
+        headers: {
+          'Authorization': `Bearer ${token}`
         }
+      })
 
-        const result = await response.json()
-        setData(result)
-      } catch (err: any) {
-        setError(err.message || 'Failed to fetch data')
-      } finally {
-        setLoading(false)
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`)
       }
-    }
 
-    fetchData()
+      const result = await response.json()
+      setData(result)
+    } catch (err: any) {
+      setError(err.message || 'Failed to fetch data')
+    } finally {
+      setLoading(false)
+    }
   }, [endpoint, token])
 
-  return { data, loading, error }
+  useEffect(() => {
+    fetchData()
+  }, [fetchData])
+
+  const refetch = useCallback(() => {
+    fetchData()
+  }, [fetchData])
+
+  return { data, loading, error, refetch }
 }
 
 export function useApiMutation() {

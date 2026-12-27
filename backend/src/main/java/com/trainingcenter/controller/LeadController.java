@@ -22,12 +22,14 @@ public class LeadController {
     @Autowired
     private LeadRepository leadRepository;
 
-    @GetMapping("/public")
+    @GetMapping("")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'LEAD')")
     public ResponseEntity<List<Lead>> getAllLeads() {
         return ResponseEntity.ok(leadRepository.findAll());
     }
 
-    @GetMapping("/public/{id}")
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'LEAD')")
     public ResponseEntity<Lead> getLeadById(@PathVariable Long id) {
         return leadRepository.findById(id)
                 .map(ResponseEntity::ok)

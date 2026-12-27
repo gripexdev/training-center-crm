@@ -4,31 +4,7 @@ import { StatusBadge } from './shared/StatusBadge'
 import { ActionButton } from './shared/ActionButton'
 import { useApi } from '../hooks/useApi'
 import { StudentForm } from './StudentForm'
-
-// Student interface - maps to backend Student entity
-export interface Student {
-  id: number
-  firstName: string
-  lastName: string
-  email: string
-  phone: string
-  city?: string
-  address?: string
-  level: string
-  status: string
-  registrationDate?: string
-  gender?: string
-  profilePhotoUrl?: string
-  dateOfBirth?: string
-  emergencyContactName?: string
-  emergencyContactPhone?: string
-  notes?: string
-  parentContactName?: string
-  parentContactPhone?: string
-  nationalId?: string
-  createdAt?: string
-  updatedAt?: string
-}
+import type { Student } from '../types'
 
 export const StudentTable: React.FC = () => {
   const { data, loading, error } = useApi<Student[]>('/api/students')

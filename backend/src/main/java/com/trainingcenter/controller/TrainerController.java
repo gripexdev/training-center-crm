@@ -22,12 +22,14 @@ public class TrainerController {
     @Autowired
     private TrainerRepository trainerRepository;
 
-    @GetMapping("/public")
+    @GetMapping("")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'TRAINER', 'STUDENT')")
     public ResponseEntity<List<Trainer>> getAllTrainers() {
         return ResponseEntity.ok(trainerRepository.findAll());
     }
 
-    @GetMapping("/public/{id}")
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'TRAINER', 'STUDENT')")
     public ResponseEntity<Trainer> getTrainerById(@PathVariable Long id) {
         return trainerRepository.findById(id)
                 .map(ResponseEntity::ok)

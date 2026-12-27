@@ -47,6 +47,7 @@ public class Task {
     @Column(name = "entity_id")
     private Long entityId;
 
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "entity_id", insertable = false, updatable = false)
     private Student student;
@@ -63,6 +64,7 @@ public class Task {
     @Column(name = "description_ar")
     private String descriptionArabic; // Arabic translation
 
+    @JsonIgnore
     @OneToMany(mappedBy = "task", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private Set<TaskNote> notes = new HashSet<>();
 
