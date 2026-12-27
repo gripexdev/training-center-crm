@@ -1,5 +1,6 @@
 package com.trainingcenter.controller;
 
+import com.trainingcenter.entity.User;
 import com.trainingcenter.exception.JwtAuthenticationEntryPoint;
 import com.trainingcenter.service.CustomUserDetailsService;
 import com.trainingcenter.util.JwtTokenProvider;
@@ -48,10 +49,16 @@ public class AuthController {
             UserDetails userDetails = customUserDetailsService.loadUserByUsername(loginRequest.getUsername());
             String token = jwtTokenProvider.generateToken(userDetails);
 
-            return ResponseEntity.ok(new AuthResponse(token));
+            // Extract role from authorities (remove ROLE_ prefix)
+            String role = userDetails.getAuthorities().stream()
+                .findFirst()
+                .map(a -> a.getAuthority().replace("ROLE_", ""))
+                .orElse("USER");
+
+            return ResponseEntity.ok(new AuthResponse(token, role, userDetails.getUsername()));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(new AuthResponse(null, "Invalid credentials"));
+                    .body(new AuthResponse(null, null, null, "Invalid credentials"));
         }
     }
 
@@ -62,8 +69,13 @@ public class AuthController {
             String jwt = token.substring(7);
             String username = jwtTokenProvider.getUsernameFromToken(jwt);
             UserDetails userDetails = customUserDetailsService.loadUserByUsername(username);
+            String role = userDetails.getAuthorities().stream()
+                .findFirst()
+                .map(a -> a.getAuthority().replace("ROLE_", ""))
+                .orElse("USER");
             return ResponseEntity.ok(new UserInfo(
                     userDetails.getUsername(),
+                    role,
                     userDetails.getAuthorities().stream()
                             .map(a -> a.getAuthority())
                             .collect(Collectors.toList()),
@@ -92,37 +104,51 @@ public class AuthController {
 
     public static class AuthResponse {
         private String token;
+        private String role;
+        private String email;
         private String error;
 
-        public AuthResponse(String token) {
+        public AuthResponse(String token, String role, String email) {
             this.token = token;
+            this.role = role;
+            this.email = email;
             this.error = null;
         }
 
-        public AuthResponse(String token, String error) {
+        public AuthResponse(String token, String role, String email, String error) {
             this.token = token;
+            this.role = role;
+            this.email = email;
             this.error = error;
         }
 
         public String getToken() { return token; }
         public void setToken(String token) { this.token = token; }
+        public String getRole() { return role; }
+        public void setRole(String role) { this.role = role; }
+        public String getEmail() { return email; }
+        public void setEmail(String email) { this.email = email; }
         public String getError() { return error; }
         public void setError(String error) { this.error = error; }
     }
 
     public static class UserInfo {
         private String username;
+        private String role;
         private List<String> roles;
         private boolean enabled;
 
-        public UserInfo(String username, List<String> roles, boolean enabled) {
+        public UserInfo(String username, String role, List<String> roles, boolean enabled) {
             this.username = username;
+            this.role = role;
             this.roles = roles;
             this.enabled = enabled;
         }
 
         public String getUsername() { return username; }
         public void setUsername(String username) { this.username = username; }
+        public String getRole() { return role; }
+        public void setRole(String role) { this.role = role; }
         public List<String> getRoles() { return roles; }
         public void setRoles(List<String> roles) { this.roles = roles; }
         public boolean isEnabled() { return enabled; }
