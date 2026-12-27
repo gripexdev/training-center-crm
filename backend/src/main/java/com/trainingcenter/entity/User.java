@@ -102,4 +102,7 @@ public class User {
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
     public Set<Lead> getLeadsCreated() { return leadsCreated; }
     public void setLeadsCreated(Set<Lead> leadsCreated) { this.leadsCreated = leadsCreated; }
+
+    public Long getRoleId() { return roleId; }
+    public void setRoleId(Long roleId) { this.roleId = roleId; }
 }

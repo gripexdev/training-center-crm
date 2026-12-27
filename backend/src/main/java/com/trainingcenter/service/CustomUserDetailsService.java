@@ -19,12 +19,13 @@ public class CustomUserDetailsService implements UserDetailsService {
         User user = userRepository.findByUsername(username)
             .orElseThrow(() -> new UsernameNotFoundException("User not found with username: " + username));
 
-        // Build authorities with ROLE_ prefix matching SecurityConfig
-        String roleName = "ROLE_" + user.getRoleName();  // Use getter that returns role name string
+        // Build authorities - Spring Security's hasRole() automatically adds ROLE_ prefix
+        // So we pass the role name directly (e.g., "ADMIN" for hasRole("ADMIN") to work)
+        String roleName = user.getRoleName();
         return org.springframework.security.core.userdetails.User.builder()
             .username(user.getUsername())
             .password(user.getPassword())
-            .authorities(roleName)
+            .authorities("ROLE_" + roleName)
             .accountLocked(false)
             .disabled(false)
             .build();

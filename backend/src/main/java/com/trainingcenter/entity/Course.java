@@ -66,6 +66,7 @@ public class Course {
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
         if (currentEnrollment == null) {
             currentEnrollment = 0;
         }
