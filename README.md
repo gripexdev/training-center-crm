@@ -1,205 +1,338 @@
 # Training Center CRM
 
-A comprehensive training center management system built with a professional SaaS dashboard interface.
+<div align="center">
 
-## Table of Contents
+![Training Center CRM](https://img.shields.io/badge/Training%20Center%20CRM-%23111111?style=for-the-badge&logo=react&logoColor=white&labelColor=111111)
 
-- [Overview](#overview)
-- [Features](#features)
-- [Technology Stack](#technology-stack)
-- [Architecture](#architecture)
-- [Prerequisites](#prerequisites)
-- [Quick Start](#quick-start)
-- [Docker Deployment](#docker-deployment)
-- [Environment Variables](#environment-variables)
-- [API Endpoints](#api-endpoints)
-- [Database Schema](#database-schema)
-- [Development](#development)
-- [Project Structure](#project-structure)
-- [Contributing](#contributing)
-- [License](#license)
+![Java 17](https://img.shields.io/badge/Java-17-%23ED8B00?logo=java&style=flat-square)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x-6DB33F?logo=spring&style=flat-square)
+![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&style=flat-square)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&style=flat-square)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&style=flat-square)
+![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED?logo=docker&style=flat-square)
+
+</div>
 
 ## Overview
 
-Training Center CRM is a full-stack web application designed to manage training programs, student enrollments, trainer assignments, payments, and reporting for educational institutions. The application features a modern, responsive admin dashboard with role-based access control.
+Training Center CRM is a **professional SaaS dashboard application** built with React 19 and Spring Boot for managing training programs, student enrollments, trainer assignments, payments, and reporting for educational institutions.
+
+It features a **modern, high-end dashboard interface** with role-based access control, comprehensive data visualization, and seamless user experience.
+
+---
 
 ## Features
 
-### Module Management
-- **Students**: Manage student profiles, contact information, and enrollment history
-- **Trainers**: Track trainer specializations, schedules, and assigned courses
-- **Courses**: Create and manage training courses with different levels and categories
-- **Groups**: Organize students into learning groups with member tracking
-- **Attendance**: Record daily attendance with present/absent/late tracking
+### 📊 Management Modules
 
-### Administrative Tools
-- **Enrollments**: Track student course registrations and progress
-- **Payments**: Manage payment records with multiple payment methods
-- **Leads**: Track potential students through the sales pipeline
-- **Tasks**: Assign and track tasks with priority indicators
-- **Notifications**: System-wide notifications with read/unread status
-- **Reports**: Generate and manage training reports
+| Module | Description |
+|--------|-------------|
+| **Students** | Manage student profiles, contact information, levels, and enrollment history |
+| **Trainers** | Track trainer specializations, schedules, and assigned courses |
+| **Courses** | Create and manage training courses with different levels and categories |
+| **Groups** | Organize students into learning groups with member tracking |
+| **Attendance** | Record daily attendance with present/absent/late tracking |
+
+### 🔧 Administrative Tools
+
+| Tool | Description |
+|------|-------------|
+| **Enrollments** | Track student course registrations and progress with visual progress bars |
+| **Payments** | Manage payment records with multiple payment methods and status indicators |
+| **Leads** | Track potential students through the sales pipeline (New → Contacted → Scheduled) |
+| **Tasks** | Assign and track tasks with priority indicators and assignment tracking |
+| **Notifications** | System-wide notifications with read/unread status and type categorization |
+| **Reports** | Generate and manage training reports with category display |
+
+---
 
 ## Technology Stack
 
-### Frontend
-- **React 19** with TypeScript
-- **Vite 8** for build tooling
-- **Tailwind CSS v4** with CSS variables
-- **React Router v7** for client-side routing
-- **Lucide React** for iconography
+### Frontend Architecture
 
-### Backend
-- **Java 17** with Spring Boot 3
-- **Spring Data JPA** for database access
-- **Spring Security** with JWT authentication
-- **Flyway** for database migrations
-- **PostgreSQL 16** database
+<img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&style= plastic" alt="React">
+<img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&style=plastic" alt="TypeScript">
+<img src="https://img.shields.io/badge/Vite-5.x-646CFF?logo=vite&style=plastic" alt="Vite">
+<img src="https://img.shields.io/badge/Tailwind%20CSS-v4-06B6D4?logo=tailwindcss&style=plastic" alt="Tailwind CSS">
+<img src="https://img.shields.io/badge/React%20Router-7.x-CA425E?logo=reactrouter&style=plastic" alt="React Router">
+<img src="https://img.shields.io/badge/Lucide%20React-CC66AB?logo=icons8&style=plastic" alt="Lucide Icons">
 
-### DevOps
-- **Docker** containerization
-- **Docker Compose** orchestration
-- **Maven** for build management
+### Backend Architecture
+
+<img src="https://img.shields.io/badge/Java-17-ED8B00?logo=java&style=plastic" alt="Java">
+<img src="https://img.shields.io/badge/Spring%20Boot-3.x-6DB33F?logo=spring&style=plastic" alt="Spring Boot">
+<img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&style=plastic" alt="PostgreSQL">
+<img src="https://img.shields.io/badge/Flyway-Database%20Migrations-FF7400?logo=database&style=plastic" alt="Flyway">
+
+### DevOps & Deployment
+
+<img src="https://img.shields.io/badge/Docker-Containerized-2496ED?logo=docker&style=plastic" alt="Docker">
+<img src="https://img.shields.io/badge/Docker%20Compose-Orchastration-92CEBC?logo=docker&style=plastic" alt="Docker Compose">
+<img src="https://img.shields.io/badge/Maven-Build%20Tool-C7A8FE?logo=apache-maven&style=plastic" alt="Maven">
+
+---
 
 ## Architecture
 
 ```
-training-center/
-├── backend/                 # Spring Boot backend
-│   ├── src/main/java/       # Java source code
-│   ├── src/main/resources/  # Configuration and migrations
-│   └── Dockerfile           # Backend container
-├── frontend/                  # React frontend
-│   └── training-center-frontend/
-│       ├── src/components/   # Reusable UI components
-│       ├── src/pages/        # Page-level components
-│       └── Dockerfile       # Frontend container (Nginx)
-├── docker/                   # Docker Compose configuration
-└── README.md                # This file
+┌─────────────────────────────────────────────────────────────────┐
+│                    TRAINING CENTER CRM                           │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  ┌─────────────────┐     ┌─────────────────┐     ┌─────────────┐ │
+│  │   FRONTEND      │     │   BACKEND       │     │   DATABASE  │ │
+│  │   (React 19)    │◄───►│   (Spring Boot) │◄───►│ PostgreSQL  │ │
+│  │   TypeScript    │     │   Java 17       │     │             │ │
+│  └─────────────────┘     └─────────────────┘     └─────────────┘ │
+│           │                        │                │             │
+│           ▼                        ▼                ▼             │
+│  ┌─────────────────┐     ┌─────────────────┐                   │
+│  │   Nginx         │     │   Docker        │                   │
+│  │   (Port 80)     │     │   Containers    │                   │
+│  └─────────────────┘     └─────────────────┘                   │
+│                                                                  │
+└─────────────────────────────────────────────────────────────────┘
 ```
+
+### Project Structure
+
+```bash
+training-center/
+├── backend/                              # Spring Boot backend (Java 17)
+│   ├── src/main/java/com/trainingcenter/
+│   │   ├── config/                       # Configuration classes
+│   │   ├── controller/                   # REST API controllers
+│   │   ├── dto/                          # Data Transfer Objects
+│   │   ├── entity/                       # JPA entities
+│   │   ├── repository/                   # Database repositories
+│   │   └── service/                      # Business logic services
+│   ├── src/main/resources/
+│   │   └── db/migration/V1__InitialSchema.sql
+│   └── Dockerfile                       # Backend container config
+│
+├── frontend/
+│   └── training-center-frontend/         # React frontend (TypeScript)
+│       ├── src/
+│       │   ├── components/               # Reusable UI components
+│       │   │   ├── StudentTable.tsx      # Student management table
+│       │   │   ├── CourseTable.tsx       # Course management table
+│       │   │   ├── TrainerTable.tsx      # Trainer management table
+│       │   │   ├── EnrollmentTable.tsx   # Enrollment tracking table
+│       │   │   ├── AttendanceTable.tsx   # Attendance records table
+│       │   │   ├── PaymentTable.tsx      # Payment processing table
+│       │   │   ├── LeadTable.tsx         # Lead management table
+│       │   │   ├── TaskTable.tsx         # Task tracking table
+│       │   │   ├── NotificationTable.tsx # Notifications table
+│       │   │   ├── ReportTable.tsx       # Reports table
+│       │   │   └── GroupTable.tsx        # Groups management table
+│       │   ├── App.tsx                   # Main application router
+│       │   └── index.css                 # Global styles & Tailwind config
+│       └── Dockerfile                   # Frontend container (Nginx)
+│
+├── docker/
+│   └── docker-compose.yml               # Container orchestration
+└── README.md
+```
+
+---
 
 ## Prerequisites
 
 Before running this project, ensure you have the following installed:
 
-- **Docker** >= 24.0
-- **Docker Compose** >= 2.0
-- **Node.js** >= 18 (for frontend development)
-- **Java 17** (for backend development)
-- **Maven** (for backend builds)
+| Tool | Version | Purpose |
+|------|---------|---------|
+| **Docker** | >= 24.0 | Container runtime |
+| **Docker Compose** | >= 2.0 | Multi-container orchestration |
+| **Node.js** | >= 18 | Frontend development |
+| **Java JDK 17** | 17.x | Backend compilation |
+| **Maven** | 3.9.x | Build automation |
+
+---
 
 ## Quick Start
 
-### Run with Docker (Production)
+### 🚀 Run with Docker (Production)
 
 ```bash
+# Clone and navigate to project
 cd training-center
+
+# Start all services
 docker-compose -f docker/docker-compose.yml up --build
 ```
 
-### Access the Application
+### 📱 Application Access
 
-- **Frontend**: http://localhost:80
-- **Backend API**: http://localhost:8080
+| Service | URL | Description |
+|---------|-----|-------------|
+| **Frontend Dashboard** | `http://localhost:80` | Admin dashboard UI |
+| **Backend API** | `http://localhost:8080` | REST API server |
+| **Database Admin** | `localhost:5432` | PostgreSQL database |
+
+---
 
 ## Docker Deployment
 
-The application uses Docker Compose for easy local development and deployment.
-
 ### Available Services
 
-| Service | Port | Description |
-|---------|------|-------------|
-| `db` | 5432 | PostgreSQL database |
-| `backend` | 8080 | Spring Boot API server |
-| `frontend` | 80 | Nginx serving React frontend |
+<div align="center">
 
-### Running Commands
+| Service | Port | Image | Description |
+|:-------:|:----:|:-----:|-------------|
+| `db` | 5432 | postgres:16-alpine | PostgreSQL database |
+| `backend` | 8080 | docker-backend | Spring Boot API |
+| `frontend` | 80 | docker-frontend | Nginx React app |
+
+</div>
+
+### Docker Commands
 
 ```bash
 # Start all services
 docker-compose -f docker/docker-compose.yml up
 
-# Build and start
+# Build and start (fresh start)
 docker-compose -f docker/docker-compose.yml up --build
 
 # Stop all services
 docker-compose -f docker/docker-compose.yml down
 
-# View logs
+# View logs (live)
 docker-compose -f docker/docker-compose.yml logs -f
 
 # Start in detached mode
 docker-compose -f docker/docker-compose.yml up -d
+
+# Rebuild specific service
+docker-compose -f docker/docker-compose.yml up --build backend
 ```
+
+---
 
 ## Environment Variables
 
-### Backend
+### Backend Configuration
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `SPRING_DATASOURCE_URL` | Database connection URL | jdbc:postgresql://db:5432/training_center_db |
-| `SPRING_DATASOURCE_USERNAME` | Database username | admin |
-| `SPRING_DATASOURCE_PASSWORD` | Database password | admin_password |
-| `SPRING_FLYWAY_ENABLED` | Enable database migrations | false |
+| Variable | Description | Default Value |
+|:---------|:------------|:--------------|
+| `SPRING_DATASOURCE_URL` | Database connection URL | `jdbc:postgresql://db:5432/training_center_db` |
+| `SPRING_DATASOURCE_USERNAME` | Database username | `admin` |
+| `SPRING_DATASOURCE_PASSWORD` | Database password | `admin_password` |
+| `SPRING_FLYWAY_ENABLED` | Enable migrations | `false` |
 
-### Database
+### Database Configuration
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `POSTGRES_DB` | Database name | training_center_db |
-| `POSTGRES_USER` | Database user | admin |
-| `POSTGRES_PASSWORD` | Database password | admin_password |
+| Variable | Description | Default Value |
+|:---------|:------------|:--------------|
+| `POSTGRES_DB` | Database name | `training_center_db` |
+| `POSTGRES_USER` | Database user | `admin` |
+| `POSTGRES_PASSWORD` | Database password | `admin_password` |
+
+---
 
 ## API Endpoints
 
 ### Authentication
-- `POST /api/auth/login` - User authentication
-- `POST /api/auth/logout` - User logout
 
-### Students
-- `GET /api/students` - List all students
-- `GET /api/students/{id}` - Get student by ID
-- `POST /api/students` - Create new student
-- `PUT /api/students/{id}` - Update student
-- `DELETE /api/students/{id}` - Delete student
+```bash
+POST /api/auth/login    # User login
+POST /api/auth/logout   # User logout
+```
 
-### Courses
-- `GET /api/courses` - List all courses
-- `GET /api/courses/{id}` - Get course by ID
-- `POST /api/courses` - Create new course
-- `PUT /api/courses/{id}` - Update course
-- `DELETE /api/courses/{id}` - Delete course
+### Students API
 
-### Trainers
-- `GET /api/trainers` - List all trainers
-- `GET /api/trainers/{id}` - Get trainer by ID
-- `POST /api/trainers` - Create new trainer
-- `PUT /api/trainers/{id}` - Update trainer
-- `DELETE /api/trainers/{id}` - Delete trainer
+```bash
+GET    /api/students           # List all students
+GET    /api/students/{id}      # Get student by ID
+POST   /api/students           # Create new student
+PUT    /api/students/{id}      # Update student
+DELETE /api/students/{id}      # Delete student
+```
 
-Additional endpoints available for Enrollments, Attendance, Payments, Leads, Tasks, Notifications, Reports, and Groups.
+### Courses API
+
+```bash
+GET    /api/courses            # List all courses
+GET    /api/courses/{id}       # Get course by ID
+POST   /api/courses            # Create new course
+PUT    /api/courses/{id}       # Update course
+DELETE /api/courses/{id}       # Delete course
+```
+
+### Trainers API
+
+```bash
+GET    /api/trainers           # List all trainers
+GET    /api/trainers/{id}      # Get trainer by ID
+POST   /api/trainers           # Create new trainer
+PUT    /api/trainers/{id}      # Update trainer
+DELETE /api/trainers/{id}      # Delete trainer
+```
+
+### Additional Endpoints
+
+| Resource | Endpoints |
+|----------|-----------|
+| Enrollments | `GET/POST/PUT/DELETE /api/enrollments` |
+| Attendance | `GET/POST/PUT/DELETE /api/attendance` |
+| Payments | `GET/POST/PUT/DELETE /api/payments` |
+| Leads | `GET/POST/PUT/DELETE /api/leads` |
+| Tasks | `GET/POST/PUT/DELETE /api/tasks` |
+| Notifications | `GET/POST/PUT/DELETE /api/notifications` |
+| Reports | `GET/POST/PUT/DELETE /api/reports` |
+| Groups | `GET/POST/PUT/DELETE /api/groups` |
+
+---
 
 ## Database Schema
 
 ### Core Tables
 
-- `users` - User accounts and authentication
-- `roles` - User roles (ADMIN, MANAGER, TRAINER, ACCOUNTANT, RECEPTIONIST)
-- `students` - Student profiles
-- `trainers` - Trainer profiles
-- `courses` - Training courses
-- `enrollments` - Student course registrations
-- `attendance` - Daily attendance records
-- `payments` - Payment transactions
-- `leads` - Sales lead tracking
-- `tasks` - Task assignments
-- `notifications` - System notifications
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                        DATABASE LAYERS                           │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐               │
+│  │ users       │  │ roles       │  │ permissions │               │
+│  │ - id        │  │ - id        │  │ - id        │               │
+│  │ - username  │  │ - name      │  │ - role_id   │               │
+│  │ - email     │  │ - desc      │  │ - resource  │               │
+│  │ - password  │  └─────────────┘  └─────────────┘               │
+│  └─────────────┘                                                  │
+│                                                                  │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐               │
+│  │ students    │  │ trainers    │  │ courses     │               │
+│  │ - id        │  │ - id        │  │ - id        │               │
+│  │ - user_id   │  │ - id        │  │ - title     │               │
+│  │ - level     │  │ - first_... │  │ - desc      │               │
+│  │ - status    │  │ - spec      │  │ - price     │               │
+│  └─────────────┘  └─────────────┘  └─────────────┘               │
+│                                                                  │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐               │
+│  │ enrollments │  │ payments    │  │ attendance  │               │
+│  │ - id        │  │ - id        │  │ - id        │               │
+│  │ - student   │  │ - enrol_id  │  │ - student   │               │
+│  │ - progress  │  │ - amount    │  │ - status    │               │
+│  │ - status    │  │ - method    │  │ - date      │               │
+│  └─────────────┘  └─────────────┘  └─────────────┘               │
+│                                                                  │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐               │
+│  │ leads       │  │ tasks       │  │ notificat.  │               │
+│  │ - id        │  │ - id        │  │ - id        │               │
+│  │ - status    │  │ - title     │  │ - type      │               │
+│  │ - pipeline  │  │ - priority  │  │ - read      │               │
+│  └─────────────┘  └─────────────┘  └─────────────┘               │
+│                                                                  │
+└─────────────────────────────────────────────────────────────────┘
+```
 
 ### Initial Migration
 
 Located at: `backend/src/main/resources/db/migration/V1__InitialSchema.sql`
+
+---
 
 ## Development
 
@@ -207,92 +340,130 @@ Located at: `backend/src/main/resources/db/migration/V1__InitialSchema.sql`
 
 ```bash
 cd frontend/training-center-frontend
-npm install    # Install dependencies
-npm run dev    # Start development server (http://localhost:5173)
-npm run build  # Build for production
-npm run lint   # Run linter
+
+# Install dependencies
+npm install
+
+# Start development server (http://localhost:5173)
+npm run dev
+
+# Build for production
+npm run build
+
+# Run linter
+npm run lint
 ```
 
 ### Backend Development
 
 ```bash
 cd backend
-mvn clean install    # Build the project
-mvn spring-boot:run # Run development server
-mvn test             # Run tests
-```
 
-### Database Migrations
+# Build the project
+mvn clean install
 
-```bash
-# Run Flyway migrations
+# Run development server
 mvn spring-boot:run
 
+# Run tests
+mvn test
+
+# Generate Docker image
+mvn spring-boot:build-image
+```
+
+### Database Management
+
+```bash
+# View database schema
+# Connect to PostgreSQL: localhost:5432
+# Database: training_center_db
+
 # Reset database (development only)
-# Use DBeaver or pgAdmin to connect to postgres:5432
+# Use DBeaver, pgAdmin, or psql CLI
 ```
 
-## Project Structure
+---
 
-### Frontend Components
+## Design System
 
-All table components follow a consistent design pattern:
+### Color Palette
 
-```tsx
-// Standard table component structure
-export const TableComponent: React.FC = () => {
-  return (
-    <div className="space-y-6">
-      {/* Header with title and actions */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-[#111111]">Title</h1>
-          <p className="text-sm text-[#858585]">Subtitle</p>
-        </div>
-        <button className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#111111] text-white">Action</button>
-      </div>
+| Variable | Value | Usage |
+|----------|-------|-------|
+| `--color-primary` | `#111111` | Primary text, headings |
+| `--color-secondary` | `#858585` | Secondary text, subtitles |
+| `--color-background` | `#FAFAF8` | Light background elements |
+| `--color-border` | `#EAEAEA` | Borders, dividers |
+| `--color-card` | `#FFFFFF` | Card backgrounds |
 
-      {/* Card container */}
-      <div className="bg-white rounded-2xl p-6 border border-[#EAEAEA] shadow-sm">
-        {/* Search and filters */}
-        {/* Table with status badges */}
-        {/* Pagination */}
-      </div>
-    </div>
-  )
-}
+### Component Patterns
+
+```css
+/* Card Container */
+.bg-white.\ rounded-2xl.border.border-[#EAEAEA].shadow-sm
+
+/* Status Badges */
+/* Active: emerald-50/700 with green dot */
+/* Inactive: rose-50/700 with red dot */
+/* Completed: teal-50/700 with teal dot */
+
+/* Action Buttons */
+.p-1.5.text-[#858585].hover:text-[#111111].hover:bg-[#FAFAF8].rounded-lg.transition-all
 ```
 
-### Design System
-
-#### Colors
-- Primary: `#111111` (text), `#FAFAF8` (background)
-- Border: `#EAEAEA`
-- Accent: Employed with Tailwind's emerald, teal, rose color scales
-
-#### Component Patterns
-- Cards: `bg-white rounded-2xl border border-[#EAEAEA] shadow-sm`
-- Badges: Gradient backgrounds with colored dots (`inline-flex items-center gap-1.5`)
-- Buttons: Rounded with hover states (`rounded-xl`, `transition-all`)
+---
 
 ## Contributing
 
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/my-feature`
-3. Commit changes: `git commit -m "Add feature description"`
-4. Push to branch: `git push origin feature/my-feature`
-5. Open a Pull Request
+### Development Workflow
+
+1. **Fork** the repository
+2. **Create** a feature branch:
+   ```bash
+   git checkout -b feature/my-feature
+   ```
+3. **Make** your changes following the design system
+4. **Commit** using concise messages:
+   ```bash
+   git commit -m "Add feature description"
+   ```
+5. **Push** to your branch:
+   ```bash
+   git push origin feature/my-feature
+   ```
+6. **Open** a Pull Request
 
 ### Commit Guidelines
-- Use concise, one-sentence commit messages
-- Commit by feature (atomic commits)
-- Do not include Claude as a collaborator
-- Only push tested and working code
+
+- ✅ Use concise, one-sentence commit messages
+- ✅ Commit by feature (atomic commits)
+- ✅ Do not include Claude as a collaborator
+- ✅ Only push tested and working code
+- ✅ Follow the design system patterns
+
+---
 
 ## License
 
-This project is licensed under the MIT License.
+This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) file for details.
+
+---
 
 ## Support
 
-For issues and questions, please open an issue on the GitHub repository.
+For issues and questions, please open an issue on the [GitHub repository](https://github.com/gripexdev/training-center-crm/issues).
+
+---
+
+## Credentials
+
+### Default Admin Account
+
+| Field | Value |
+|-------|-------|
+| Username | `admin` |
+| Password | `admin123` |
+| Email | `admin@trainingcenter.ma` |
+
+**⚠️ IMPORTANT**: Change the default password in production!
