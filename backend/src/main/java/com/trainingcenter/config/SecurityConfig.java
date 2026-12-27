@@ -59,7 +59,9 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         return request -> {
             CorsConfiguration config = new CorsConfiguration();
-            config.setAllowedOrigins(List.of("http://localhost:5173", "http://localhost:3000"));
+            // Allow all origins for Docker deployment - the frontend is served by Nginx on port 80
+            // and the backend is on port 8080, both accessible via localhost from browser
+            config.setAllowedOrigins(List.of("http://localhost:80", "http://localhost:5173", "http://localhost:3000", "*"));
             config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
             config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
             config.setAllowCredentials(true);
