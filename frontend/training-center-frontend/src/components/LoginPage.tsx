@@ -3,7 +3,7 @@ import { Lock, User } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 
 export const LoginPage: React.FC = () => {
-  const [email, setEmail] = useState('')
+  const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
@@ -17,7 +17,7 @@ export const LoginPage: React.FC = () => {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ email, password })
+        body: JSON.stringify({ username, password })
       })
       const data = await response.json()
 
@@ -25,7 +25,8 @@ export const LoginPage: React.FC = () => {
         // Store token in localStorage
         localStorage.setItem('token', data.token)
         localStorage.setItem('userRole', data.role)
-        localStorage.setItem('userEmail', email)
+        localStorage.setItem('userEmail', data.email)
+        localStorage.setItem('username', data.email)
         navigate('/')
       } else {
         alert(data.error || 'Login failed')
@@ -49,17 +50,17 @@ export const LoginPage: React.FC = () => {
 
         <form onSubmit={handleLogin} className="space-y-6">
           <div>
-            <label htmlFor="email" className="text-xs font-semibold text-[#858585] block mb-2">
-              Email address
+            <label htmlFor="username" className="text-xs font-semibold text-[#858585] block mb-2">
+              Username
             </label>
             <div className="relative">
               <User className="absolute left-3 top-3.5 w-5 h-5 text-[#858585]" />
               <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Enter your email"
+                id="username"
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="Enter your username"
                 className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#EAEAEA] bg-white text-[#111111] text-sm focus:outline-none focus:border-[#111111]"
               />
             </div>

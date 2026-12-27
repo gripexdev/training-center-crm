@@ -2,6 +2,7 @@ package com.trainingcenter.controller;
 
 import com.trainingcenter.entity.User;
 import com.trainingcenter.exception.JwtAuthenticationEntryPoint;
+import com.trainingcenter.repository.UserRepository;
 import com.trainingcenter.service.CustomUserDetailsService;
 import com.trainingcenter.util.JwtTokenProvider;
 import jakarta.servlet.http.HttpServletRequest;
@@ -36,6 +37,9 @@ public class AuthController {
     @Autowired
     private JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
 
+    @Autowired
+    private UserRepository userRepository;
+
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest loginRequest, HttpServletResponse response) {
         try {
@@ -55,7 +59,10 @@ public class AuthController {
                 .map(a -> a.getAuthority().replace("ROLE_", ""))
                 .orElse("USER");
 
-            return ResponseEntity.ok(new AuthResponse(token, role, userDetails.getUsername()));
+            // Get the email from the User entity
+            User user = userRepository.findByUsername(loginRequest.getUsername()).orElse(null);
+            String email = user != null ? user.getEmail() : userDetails.getUsername();
+            return ResponseEntity.ok(new AuthResponse(token, role, email));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(new AuthResponse(null, null, null, "Invalid credentials"));
@@ -73,8 +80,12 @@ public class AuthController {
                 .findFirst()
                 .map(a -> a.getAuthority().replace("ROLE_", ""))
                 .orElse("USER");
-            return ResponseEntity.ok(new UserInfo(
+            // Get the email from the User entity
+            User user = userRepository.findByUsername(username).orElse(null);
+            String email = user != null ? user.getEmail() : null;
+            return ResponseEntity.ok(new UserInfoWithEmail(
                     userDetails.getUsername(),
+                    email,
                     role,
                     userDetails.getAuthorities().stream()
                             .map(a -> a.getAuthority())
@@ -147,6 +158,33 @@ public class AuthController {
 
         public String getUsername() { return username; }
         public void setUsername(String username) { this.username = username; }
+        public String getRole() { return role; }
+        public void setRole(String role) { this.role = role; }
+        public List<String> getRoles() { return roles; }
+        public void setRoles(List<String> roles) { this.roles = roles; }
+        public boolean isEnabled() { return enabled; }
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
+    }
+
+    public static class UserInfoWithEmail {
+        private String username;
+        private String email;
+        private String role;
+        private List<String> roles;
+        private boolean enabled;
+
+        public UserInfoWithEmail(String username, String email, String role, List<String> roles, boolean enabled) {
+            this.username = username;
+            this.email = email;
+            this.role = role;
+            this.roles = roles;
+            this.enabled = enabled;
+        }
+
+        public String getUsername() { return username; }
+        public void setUsername(String username) { this.username = username; }
+        public String getEmail() { return email; }
+        public void setEmail(String email) { this.email = email; }
         public String getRole() { return role; }
         public void setRole(String role) { this.role = role; }
         public List<String> getRoles() { return roles; }
