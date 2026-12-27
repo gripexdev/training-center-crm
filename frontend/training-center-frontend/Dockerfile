@@ -3,17 +3,17 @@ FROM node:20-alpine AS build
 WORKDIR /app
 
 # Copy package files and install dependencies
-COPY frontend/training-center-frontend/package.json frontend/training-center-frontend/package-lock.json ./
-COPY frontend/training-center-frontend/tailwind.config.mjs ./
-COPY frontend/training-center-frontend/postcss.config.cjs ./
+COPY package.json package-lock.json ./
+COPY tailwind.config.mjs ./
+COPY postcss.config.cjs ./
 RUN npm ci
 
 # Copy source files
-COPY frontend/training-center-frontend/vite.config.ts ./
-COPY frontend/training-center-frontend/tsconfig*.json ./
-COPY frontend/training-center-frontend/index.html ./
-COPY frontend/training-center-frontend/public ./public
-COPY frontend/training-center-frontend/src ./src
+COPY vite.config.ts ./
+COPY tsconfig*.json ./
+COPY index.html ./
+COPY public ./public
+COPY src ./src
 
 # Build the application
 RUN npm run build
