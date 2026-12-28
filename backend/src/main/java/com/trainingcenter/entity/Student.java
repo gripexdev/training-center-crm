@@ -83,6 +83,9 @@ public class Student {
     @Column(name = "national_id")
     private String nationalId;
 
+    @Column(name = "user_id")
+    private Long userId;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -173,4 +176,7 @@ public class Student {
     public void setAttendanceRecords(Set<Attendance> attendanceRecords) { this.attendanceRecords = attendanceRecords; }
     public Set<Payment> getPayments() { return payments; }
     public void setPayments(Set<Payment> payments) { this.payments = payments; }
+
+    public Long getUserId() { return userId; }
+    public void setUserId(Long userId) { this.userId = userId; }
 }

@@ -15,9 +15,12 @@ public class CustomUserDetailsService implements UserDetailsService {
     private UserRepository userRepository;
 
     @Override
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        User user = userRepository.findByUsername(username)
-            .orElseThrow(() -> new UsernameNotFoundException("User not found with username: " + username));
+    public UserDetails loadUserByUsername(String usernameOrEmail) throws UsernameNotFoundException {
+        // Try to find user by username first, then by email
+        // This allows students to log in with their email address
+        User user = userRepository.findByUsername(usernameOrEmail)
+            .or(() -> userRepository.findByEmail(usernameOrEmail))
+            .orElseThrow(() -> new UsernameNotFoundException("User not found with username or email: " + usernameOrEmail));
 
         // Build authorities - Spring Security's hasRole() automatically adds ROLE_ prefix
         // So we pass the role name directly (e.g., "ADMIN" for hasRole("ADMIN") to work)
@@ -27,7 +30,7 @@ public class CustomUserDetailsService implements UserDetailsService {
             .password(user.getPassword())
             .authorities("ROLE_" + roleName)
             .accountLocked(false)
-            .disabled(false)
+            .disabled(!user.isActive())
             .build();
     }
 }

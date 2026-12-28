@@ -33,6 +33,14 @@ public class StudentController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @GetMapping("/by-email")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'STUDENT')")
+    public ResponseEntity<Student> getStudentByEmail(@RequestParam String email) {
+        return studentRepository.findByEmail(email)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     @PostMapping("")
     public ResponseEntity<Student> createStudent(@Valid @RequestBody StudentDTO studentDTO) {
@@ -54,7 +62,6 @@ public class StudentController {
         student.setNationalId(studentDTO.getNationalId());
         student.setEmergencyContactName(studentDTO.getEmergencyContactName());
         student.setEmergencyContactPhone(studentDTO.getEmergencyContactPhone());
-        student.setNationalId(studentDTO.getNationalId());
         student.setParentContactName(studentDTO.getParentContactName());
         student.setParentContactPhone(studentDTO.getParentContactPhone());
         return ResponseEntity.ok(studentRepository.save(student));
