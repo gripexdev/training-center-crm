@@ -129,6 +129,17 @@ public class EnumUtils {
         }
     }
 
+    public static ConferenceStatus toConferenceStatus(String value) {
+        if (value == null || value.trim().isEmpty()) {
+            return ConferenceStatus.SCHEDULED;
+        }
+        try {
+            return ConferenceStatus.valueOf(value.toUpperCase().replace("-", "_"));
+        } catch (IllegalArgumentException e) {
+            return ConferenceStatus.SCHEDULED;
+        }
+    }
+
     private EnumUtils() {
         // Utility class - prevent instantiation
     }
