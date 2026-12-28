@@ -2,22 +2,21 @@ import React, { useState, useEffect } from 'react'
 import { Button } from './ui/button'
 import { Dialog, DialogFooter } from './ui/dialog'
 import { Card } from './ui/card'
-import type { Conference, UserRole } from '../types'
+import type { Conference } from '../types'
+import { useAuth } from './AuthContext'
 
 interface ConferenceJoinProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   conference: Conference
-  userRole: UserRole
 }
 
-export const ConferenceJoin: React.FC<ConferenceJoinProps> = ({ open, onOpenChange, conference, userRole }) => {
+export const ConferenceJoin: React.FC<ConferenceJoinProps> = ({ open, onOpenChange, conference }) => {
   const [joinUrl, setJoinUrl] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [username, setUsername] = useState('')
-
-  const isTrainer = userRole === 'ADMIN' || userRole === 'MANAGER' || userRole === 'TRAINER'
+  const { token } = useAuth()
 
   useEffect(() => {
     setUsername('')
@@ -30,10 +29,10 @@ export const ConferenceJoin: React.FC<ConferenceJoinProps> = ({ open, onOpenChan
     setLoading(true)
     setError(null)
     try {
-      const role = isTrainer ? 'moderator' : 'attendee'
+      const role = 'attendee'
       const response = await fetch(`/api/conferences/${conference.id}/join-url?role=${role}`, {
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
+          'Authorization': `Bearer ${token}`
         }
       })
       if (!response.ok) {

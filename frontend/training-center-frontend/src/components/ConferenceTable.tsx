@@ -145,7 +145,6 @@ export const ConferenceTable: React.FC = () => {
           open={joinOpen}
           onOpenChange={setJoinOpen}
           conference={conferenceToJoin}
-          userRole={userRole ?? 'STUDENT'}
         />
       )}
     </>

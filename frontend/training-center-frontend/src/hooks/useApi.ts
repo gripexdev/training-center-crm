@@ -2,8 +2,7 @@ import { useAuth } from '../components/AuthContext'
 import { useState, useEffect, useCallback } from 'react'
 
 export function useApi<T>(endpoint: string) {
-  const { token: contextToken } = useAuth()
-  const token = contextToken || localStorage.getItem('token')
+  const { token } = useAuth()
   const [data, setData] = useState<T | null>(null)
   const [loading, setLoading] = useState<boolean>(true)
   const [error, setError] = useState<string | null>(null)
