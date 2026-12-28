@@ -1,6 +1,6 @@
 import React from 'react'
 
-export type StatusType = 'active' | 'pending' | 'inactive' | 'completed' | 'warning' | 'error' | 'success'
+export type StatusType = 'active' | 'pending' | 'inactive' | 'completed' | 'warning' | 'error' | 'success' | 'enrollment' | 'group' | 'payment' | 'attendance' | 'conference'
 
 export interface StatusBadgeProps {
   status: string
@@ -16,15 +16,20 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, type }) => {
       switch (type) {
         case 'active':
         case 'success':
+        case 'enrollment':
           return 'bg-emerald-50 text-emerald-700'
         case 'pending':
         case 'warning':
           return 'bg-amber-50 text-amber-700'
         case 'inactive':
         case 'error':
-        return 'bg-rose-50 text-rose-700'
+        case 'group':
+          return 'bg-rose-50 text-rose-700'
         case 'completed':
+        case 'payment':
           return 'bg-emerald-50 text-emerald-700'
+        case 'conference':
+          return 'bg-blue-50 text-blue-700'
         default:
           return 'bg-gray-50 text-gray-700'
       }

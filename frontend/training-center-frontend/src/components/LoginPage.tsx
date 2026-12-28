@@ -27,7 +27,12 @@ export const LoginPage: React.FC = () => {
         localStorage.setItem('userRole', data.role)
         localStorage.setItem('userEmail', data.email)
         localStorage.setItem('username', data.email)
-        navigate('/')
+        // Redirect based on role
+        if (data.role === 'STUDENT') {
+          navigate('/student')
+        } else {
+          navigate('/')
+        }
       } else {
         alert(data.error || 'Login failed')
       }

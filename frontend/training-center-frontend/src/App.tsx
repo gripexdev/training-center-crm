@@ -1,7 +1,8 @@
 import { BrowserRouter as Router, Routes, Route, Link, useLocation, Navigate } from 'react-router-dom'
 import { useState } from 'react'
-import { LayoutDashboard, Users, BookOpen, UserCheck, CreditCard, Calendar, BarChart3, CheckSquare, Bell, ChevronLeft, ChevronRight, Search, UserPlus, Video } from 'lucide-react'
+import { LayoutDashboard, Users, BookOpen, UserCheck, CreditCard, Calendar, BarChart3, CheckSquare, Bell, ChevronLeft, ChevronRight, Search, UserPlus, Video, GraduationCap } from 'lucide-react'
 import { Dashboard } from './components/Dashboard'
+import { useAuth } from './components/AuthContext'
 import { StudentTable } from './components/StudentTable'
 import { CourseTable } from './components/CourseTable'
 import { AttendanceTable } from './components/AttendanceTable'
@@ -17,6 +18,7 @@ import { ConferenceTable } from './components/ConferenceTable'
 import { LoginPage } from './components/LoginPage'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { AuthProvider } from './components/AuthContext'
+import { StudentDashboard } from './components/StudentDashboard'
 import './index.css'
 
 const SidebarItem = ({ to, icon: Icon, label, collapsed }: { to: string; icon: any; label: string; collapsed: boolean }) => {
@@ -32,6 +34,7 @@ const SidebarItem = ({ to, icon: Icon, label, collapsed }: { to: string; icon: a
 
 function MainLayout() {
   const [collapsed, setCollapsed] = useState(false)
+  const { userRole, logout } = useAuth()
 
   return (
     <div className="min-h-screen bg-[#FAFAF8] text-[#111111] font-inter">
@@ -56,6 +59,9 @@ function MainLayout() {
           <SidebarItem to="/conferences" icon={Video} label="Conferences" collapsed={collapsed} />
           <SidebarItem to="/trainers" icon={Users} label="Trainers" collapsed={collapsed} />
           <SidebarItem to="/notifications" icon={Bell} label="Notifications" collapsed={collapsed} />
+          {userRole === 'STUDENT' && (
+            <SidebarItem to="/student" icon={GraduationCap} label="My Dashboard" collapsed={collapsed} />
+          )}
         </nav>
       </aside>
 
@@ -72,12 +78,9 @@ function MainLayout() {
               <span className="absolute top-2 right-2 w-2 h-2 bg-accent rounded-full border border-white" />
             </button>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold px-2.5 py-1 bg-accent/20 rounded-full text-[#111111]">ADMIN</span>
+              <span className="text-xs font-semibold px-2.5 py-1 bg-accent/20 rounded-full text-[#111111]">{userRole}</span>
               <button
-                onClick={() => {
-                  localStorage.clear();
-                  window.location.href = '/login';
-                }}
+                onClick={() => logout()}
                 className="text-xs text-secondary hover:text-red-600 font-medium px-2 py-1"
               >
                 Logout
@@ -91,6 +94,7 @@ function MainLayout() {
       <main className={`pt-24 px-8 pb-12 transition-all duration-300 ${collapsed ? 'ml-20' : 'ml-64'}`}>
         <Routes>
           <Route path="/" element={<Dashboard />} />
+          <Route path="/student" element={<StudentDashboard />} />
           <Route path="/students" element={<StudentTable />} />
           <Route path="/leads" element={<LeadTable />} />
           <Route path="/courses" element={<CourseTable />} />
