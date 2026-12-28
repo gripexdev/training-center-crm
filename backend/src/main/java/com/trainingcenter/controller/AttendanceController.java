@@ -28,6 +28,12 @@ public class AttendanceController {
         return ResponseEntity.ok(attendanceRepository.findAll());
     }
 
+    @GetMapping("/student/{studentId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'STUDENT')")
+    public ResponseEntity<List<Attendance>> getAttendanceByStudentId(@PathVariable Long studentId) {
+        return ResponseEntity.ok(attendanceRepository.findByStudentId(studentId));
+    }
+
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public ResponseEntity<Attendance> getAttendanceById(@PathVariable Long id) {

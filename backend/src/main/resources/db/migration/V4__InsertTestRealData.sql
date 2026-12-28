@@ -33,10 +33,10 @@ INSERT INTO enrollments (student_id, course_id, group_id, enrollment_date, statu
 ((SELECT id FROM students WHERE email = 'doha.essahi@email.com'), 2, 2, '2026-01-20', 'ACTIVE', 4000.00, 0.00, 'full');
 
 -- Insert payments
-INSERT INTO payments (student_id, payment_method, payment_date, amount_mad, status, due_date, receipt_number, related_entity_type, related_entity_id) VALUES
-((SELECT id FROM students WHERE email = 'ahmed.elami@trainingcenter.ma'), 'BankTransfer', '2026-01-15', 2000.00, 'PAID', '2026-01-15', 'REC-001', 'enrollment', (SELECT id FROM enrollments WHERE student_id = (SELECT id FROM students WHERE email = 'ahmed.elami@trainingcenter.ma')), (SELECT CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)),
-((SELECT id FROM students WHERE email = 'ali.bouyahya@email.com'), 'Card', '2026-01-15', 3500.00, 'PAID', '2026-01-15', 'REC-002', 'enrollment', (SELECT id FROM enrollments WHERE student_id = (SELECT id FROM students WHERE email = 'ali.bouyahya@email.com')), (SELECT CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)),
-((SELECT id FROM students WHERE email = 'hassan.mansouri@gmail.com'), 'Card', CURRENT_DATE, 100.00, 'PAID', CURRENT_DATE, 'REC-003', 'lead', (SELECT id FROM leads WHERE email = 'hassan.mansouri@gmail.com'), (SELECT CURRENT_TIMESTAMP, CURRENT_TIMESTAMP));
+INSERT INTO payments (student_id, payment_method, payment_date, amount_mad, status, due_date, receipt_number, related_entity_type, related_entity_id, created_at, updated_at) VALUES
+((SELECT id FROM students WHERE email = 'ahmed.elami@trainingcenter.ma'), 'BankTransfer', '2026-01-15', 2000.00, 'PAID', '2026-01-15', 'REC-001', 'enrollment', (SELECT id FROM enrollments WHERE student_id = (SELECT id FROM students WHERE email = 'ahmed.elami@trainingcenter.ma')), CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+((SELECT id FROM students WHERE email = 'ali.bouyahya@email.com'), 'Card', '2026-01-15', 3500.00, 'PAID', '2026-01-15', 'REC-002', 'enrollment', (SELECT id FROM enrollments WHERE student_id = (SELECT id FROM students WHERE email = 'ali.bouyahya@email.com')), CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+((SELECT id FROM students WHERE email = 'hassan.mansouri@gmail.com'), 'Card', CURRENT_DATE, 100.00, 'PAID', CURRENT_DATE, 'REC-003', 'lead', (SELECT id FROM leads WHERE email = 'hassan.mansouri@gmail.com'), CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
 -- Insert attendance records
 INSERT INTO attendance (student_id, group_id, session_date, status, notes) VALUES

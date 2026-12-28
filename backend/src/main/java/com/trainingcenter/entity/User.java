@@ -80,6 +80,7 @@ public class User {
                 case 3: return "RECEPTIONIST";
                 case 4: return "TRAINER";
                 case 5: return "ACCOUNTANT";
+                case 6: return "STUDENT";
                 default: return "USER";
             }
         }

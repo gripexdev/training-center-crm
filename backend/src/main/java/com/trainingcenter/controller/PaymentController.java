@@ -28,6 +28,12 @@ public class PaymentController {
         return ResponseEntity.ok(paymentRepository.findAll());
     }
 
+    @GetMapping("/student/{studentId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'STUDENT')")
+    public ResponseEntity<List<Payment>> getPaymentsByStudentId(@PathVariable Long studentId) {
+        return ResponseEntity.ok(paymentRepository.findByStudentId(studentId));
+    }
+
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public ResponseEntity<Payment> getPaymentById(@PathVariable Long id) {

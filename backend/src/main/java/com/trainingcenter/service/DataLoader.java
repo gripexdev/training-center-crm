@@ -63,7 +63,7 @@ public class DataLoader {
     CommandLineRunner loadData() {
         return args -> {
             // Seed roles if they don't exist
-            Stream.of("ADMIN", "MANAGER", "RECEPTIONIST", "TRAINER", "ACCOUNTANT")
+            Stream.of("ADMIN", "MANAGER", "RECEPTIONIST", "TRAINER", "ACCOUNTANT", "STUDENT")
                     .forEach(roleName -> {
                         if (roleRepository.findByName(roleName).isEmpty()) {
                             Role role = new Role();
