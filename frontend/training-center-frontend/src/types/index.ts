@@ -162,6 +162,23 @@ export interface Task {
   updatedAt?: string
 }
 
+export interface Conference {
+  id?: number
+  title: string
+  description?: string
+  meetingId: string
+  bbbMeetingUrl?: string
+  bbbAttendeeUrl?: string
+  bbbModeratorUrl?: string
+  groupId?: number
+  trainerId?: number
+  scheduledDate?: string
+  durationMinutes?: number
+  status?: string
+  createdAt?: string
+  updatedAt?: string
+}
+
 export interface Notification {
   id?: number
   userId: number
@@ -187,3 +204,6 @@ export interface SimpleEntity {
 // Status badge types
 export type BadgeVariant = 'default' | 'destructive' | 'outline' | 'secondary' | 'accent' | 'success'
 export type PriorityLevel = 'low' | 'medium' | 'high' | 'urgent'
+
+// Type alias for UserRole (imported from AuthContext)
+export type { UserRole } from '../components/AuthContext'

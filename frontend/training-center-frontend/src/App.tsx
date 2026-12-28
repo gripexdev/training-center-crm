@@ -1,6 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, Link, useLocation, Navigate } from 'react-router-dom'
 import { useState } from 'react'
-import { LayoutDashboard, Users, BookOpen, UserCheck, CreditCard, Calendar, BarChart3, CheckSquare, Bell, ChevronLeft, ChevronRight, Search, UserPlus } from 'lucide-react'
+import { LayoutDashboard, Users, BookOpen, UserCheck, CreditCard, Calendar, BarChart3, CheckSquare, Bell, ChevronLeft, ChevronRight, Search, UserPlus, Video } from 'lucide-react'
 import { Dashboard } from './components/Dashboard'
 import { StudentTable } from './components/StudentTable'
 import { CourseTable } from './components/CourseTable'
@@ -13,6 +13,7 @@ import { PaymentTable } from './components/PaymentTable'
 import { ReportsTable } from './components/ReportsTable'
 import { TaskTable } from './components/TaskTable'
 import { EnrollmentTable } from './components/EnrollmentTable'
+import { ConferenceTable } from './components/ConferenceTable'
 import { LoginPage } from './components/LoginPage'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { AuthProvider } from './components/AuthContext'
@@ -52,6 +53,7 @@ function MainLayout() {
           <SidebarItem to="/groups" icon={Calendar} label="Scheduling" collapsed={collapsed} />
           <SidebarItem to="/reports" icon={BarChart3} label="Reports" collapsed={collapsed} />
           <SidebarItem to="/tasks" icon={CheckSquare} label="Tasks" collapsed={collapsed} />
+          <SidebarItem to="/conferences" icon={Video} label="Conferences" collapsed={collapsed} />
           <SidebarItem to="/trainers" icon={Users} label="Trainers" collapsed={collapsed} />
           <SidebarItem to="/notifications" icon={Bell} label="Notifications" collapsed={collapsed} />
         </nav>
@@ -97,6 +99,7 @@ function MainLayout() {
           <Route path="/groups" element={<GroupsTable />} />
           <Route path="/reports" element={<ReportsTable />} />
           <Route path="/tasks" element={<TaskTable />} />
+          <Route path="/conferences" element={<ConferenceTable />} />
           <Route path="/notifications" element={<NotificationTable />} />
           <Route path="/trainers" element={<TrainerTable />} />
           <Route path="/enrollments" element={<EnrollmentTable />} />
