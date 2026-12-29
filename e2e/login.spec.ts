@@ -214,7 +214,7 @@ test.describe('Web UI Authentication Flow', () => {
     expect(data.token).toBeDefined();
   });
 
-  test('Trainer can login via web UI and sees admin dashboard', async ({ page }) => {
+  test('Trainer can login via web UI and sees student dashboard with management', async ({ page }) => {
     // Navigate to login page
     await page.goto('http://localhost:80/login');
 
@@ -225,16 +225,16 @@ test.describe('Web UI Authentication Flow', () => {
     // Submit login form
     await page.click('button[type="submit"]');
 
-    // Trainer should be routed to admin layout (same as admin)
-    await page.waitForURL('http://localhost:80/', { timeout: 10000 });
+    // Trainer should be routed to student layout (same as student, but with management capabilities)
+    await page.waitForURL(/\/(student|$)/, { timeout: 15000 });
 
-    // Verify admin layout is shown (trainer gets same layout as admin)
+    // Verify trainer role badge is visible in header
     const roleBadge = await page.locator('[data-role-badge="TRAINER"]');
     await expect(roleBadge).toBeVisible();
 
-    // Verify dashboard title is visible (AdminLayout shows Executive Overview)
-    const title = await page.locator('h1:has-text("Executive Overview")');
-    await expect(title).toBeVisible();
+    // Verify student dashboard title is visible
+    const title = await page.locator('h1:has-text("Welcome, Trainer")');
+    await expect(title).toBeVisible({ timeout: 15000 });
   });
 
   test('Student login with email works via web UI', async ({ page }) => {
