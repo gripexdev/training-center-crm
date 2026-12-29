@@ -200,6 +200,43 @@ test.describe('Web UI Authentication Flow', () => {
     await expect(roleBadge).toBeVisible();
   });
 
+  test('Trainer login returns correct role and can access admin layout', async ({ request }) => {
+    const response = await request.post('http://localhost:8080/api/auth/login', {
+      data: { username: 'trainer@training.local', password: 'Admin123' },
+      headers: { 'Content-Type': 'application/json' }
+    });
+
+    const data = await response.json();
+    console.log('Trainer login response:', JSON.stringify(data, null, 2));
+
+    expect(data.role).toBe('TRAINER');
+    expect(data.email).toBe('trainer@training.local');
+    expect(data.token).toBeDefined();
+  });
+
+  test('Trainer can login via web UI and sees admin dashboard', async ({ page }) => {
+    // Navigate to login page
+    await page.goto('http://localhost:80/login');
+
+    // Fill in credentials
+    await page.fill('input[id="username"]', 'trainer@training.local');
+    await page.fill('input[id="password"]', 'Admin123');
+
+    // Submit login form
+    await page.click('button[type="submit"]');
+
+    // Trainer should be routed to admin layout (same as admin)
+    await page.waitForURL('http://localhost:80/', { timeout: 10000 });
+
+    // Verify admin layout is shown (trainer gets same layout as admin)
+    const roleBadge = await page.locator('[data-role-badge="TRAINER"]');
+    await expect(roleBadge).toBeVisible();
+
+    // Verify dashboard title is visible (AdminLayout shows Executive Overview)
+    const title = await page.locator('h1:has-text("Executive Overview")');
+    await expect(title).toBeVisible();
+  });
+
   test('Student login with email works via web UI', async ({ page }) => {
     // Navigate to login page
     await page.goto('http://localhost:80/login');
