@@ -146,7 +146,7 @@ export function App() {
 
 function RoleRouter() {
   const { userRole } = useAuth()
-  if (userRole === 'STUDENT' || userRole === 'TRAINEE') {
+  if (userRole === 'STUDENT' || userRole === 'TRAINEE' || userRole === 'TRAINER') {
     return <StudentLayout />
   }
   return <AdminLayout />

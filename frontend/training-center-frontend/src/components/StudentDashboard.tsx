@@ -198,6 +198,13 @@ export const StudentDashboard: React.FC = () => {
         'Authorization': `Bearer ${token}`
       }
 
+      // For editors (teachers/trainers/admins), skip student-specific data loading
+      // and just show the course portal and content management
+      if (editor) {
+        setLoading(false)
+        return
+      }
+
       try {
         // Fetch student info first to get student id
         const studentRes = await fetch(`/api/students/by-email?email=${encodeURIComponent(userEmail)}`, {
@@ -385,8 +392,23 @@ export const StudentDashboard: React.FC = () => {
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
           <div className="animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full mx-auto" />
-          <p className="mt-4 text-secondary">Loading student dashboard...</p>
+          <p className="mt-4 text-secondary">Loading dashboard...</p>
         </div>
+      </div>
+    )
+  }
+
+  // For editors (teachers/trainers), show course content manager without student-specific data
+  if (editor) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl font-bold text-[#111111]">
+            Welcome, {userRole === 'TRAINER' ? 'Trainer' : userRole}
+          </h1>
+          <p className="text-secondary">Course Content Management Portal</p>
+        </div>
+        <CoursePortal />
       </div>
     )
   }
