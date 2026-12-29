@@ -44,11 +44,11 @@ INSERT INTO students (first_name, last_name, email, phone, address, city, postal
 
 -- Insert test leads
 INSERT INTO leads (first_name, last_name, email, phone, company, position, source, status, assigned_to, notes) VALUES
-('Hassan', 'Mansouri', 'hassan.mansouri@gmail.com', '+212 6 1111 3333', 'Tech Solutions Maroc', 'IT Manager', 'Website', 'NEW', 1, 'Interested in Java Programming course'),
-('Fatima', 'Rashid', 'fatima.rashid@outlook.com', '+212 6 2222 4444', 'Marketing Pro', 'Marketing Director', 'LinkedIn', 'NEW', 1, 'Looking for Digital Marketing course'),
-('Ibrahim', 'El Mokri', 'ibrahim.elmokri@yahoo.com', '+212 6 3333 5555', 'Startup Innovate', 'Founder', 'Phone', 'CONTACTED', 1, 'Called back for course info'),
-('Leila', 'Tahar', 'leila.tahar@icloud.com', '+212 6 4444 6666', 'Business Solutions', 'CEO', 'Referral', 'NEW', 4, 'Referred by current student'),
-('Younes', 'Zian', 'younes.zian@protonmail.com', '+212 6 5555 7777', 'Finance & Co', 'Accountant', 'WhatsApp', 'NEW', 5, 'Interested in Accounting Fundamentals');
+('Hassan', 'Mansouri', 'hassan.mansouri@gmail.com', '+212 6 1111 3333', 'Tech Solutions Maroc', 'IT Manager', 'Website', 'NEW', NULL, 'Interested in Java Programming course'),
+('Fatima', 'Rashid', 'fatima.rashid@outlook.com', '+212 6 2222 4444', 'Marketing Pro', 'Marketing Director', 'LinkedIn', 'NEW', NULL, 'Looking for Digital Marketing course'),
+('Ibrahim', 'El Mokri', 'ibrahim.elmokri@yahoo.com', '+212 6 3333 5555', 'Startup Innovate', 'Founder', 'Phone', 'CONTACTED', NULL, 'Called back for course info'),
+('Leila', 'Tahar', 'leila.tahar@icloud.com', '+212 6 4444 6666', 'Business Solutions', 'CEO', 'Referral', 'NEW', NULL, 'Referred by current student'),
+('Younes', 'Zian', 'younes.zian@protonmail.com', '+212 6 5555 7777', 'Finance & Co', 'Accountant', 'WhatsApp', 'NEW', NULL, 'Interested in Accounting Fundamentals');
 
 -- Insert test enrollments
 INSERT INTO enrollments (student_id, course_id, group_id, enrollment_date, status, paid_fees_mad, remaining_fees_mad, installment_plan) VALUES
@@ -60,34 +60,28 @@ INSERT INTO enrollments (student_id, course_id, group_id, enrollment_date, statu
 
 -- Insert test payments
 INSERT INTO payments (student_id, lead_id, related_entity_type, related_entity_id, amount_mad, payment_method, payment_date, due_date, status, receipt_number) VALUES
-((SELECT id FROM students WHERE email = 'mohamed.alami@email.com'), NULL, 'enrollment', (SELECT id FROM enrollments WHERE student_id = (SELECT id FROM students WHERE email = 'mohamed.alami@email.com')), 2000.00, 'BankTransfer', '2026-01-15', '2026-01-15', 'PAID', 'REC-001'),
-((SELECT id FROM students WHERE email = 'yassine.tahiri@email.com'), NULL, 'enrollment', (SELECT id FROM enrollments WHERE student_id = (SELECT id FROM students WHERE email = 'yassine.tahiri@email.com')), 3500.00, 'Card', '2026-01-15', '2026-01-15', 'PAID', 'REC-002'),
-((SELECT id FROM students WHERE email = 'amina.habbi@email.com'), NULL, 'enrollment', (SELECT id FROM enrollments WHERE student_id = (SELECT id FROM students WHERE email = 'amina.habbi@email.com')), 4000.00, 'BankTransfer', '2026-01-20', '2026-01-20', 'PAID', 'REC-003'),
-((SELECT id FROM students WHERE email = 'karim.jahid@email.com'), NULL, 'enrollment', (SELECT id FROM enrollments WHERE student_id = (SELECT id FROM students WHERE email = 'karim.jahid@email.com')), 1500.00, 'Cash', '2026-01-10', '2026-01-10', 'PAID', 'REC-004'),
-((SELECT id FROM students WHERE email = 'hassan.mansouri@gmail.com'), (SELECT id FROM leads WHERE email = 'hassan.mansouri@gmail.com'), 'lead', (SELECT id FROM leads WHERE email = 'hassan.mansouri@gmail.com'), 100.00, 'Card', CURRENT_DATE, CURRENT_DATE, 'PAID', 'REC-005');
+((SELECT id FROM students WHERE email = 'mohamed.alami@email.com'), NULL, 'enrollment', (SELECT id FROM enrollments WHERE student_id = (SELECT id FROM students WHERE email = 'mohamed.alami@email.com')), 2000.00, 'BANK_TRANSFER', '2026-01-15', '2026-01-15', 'COMPLETED', 'REC-001'),
+((SELECT id FROM students WHERE email = 'yassine.tahiri@email.com'), NULL, 'enrollment', (SELECT id FROM enrollments WHERE student_id = (SELECT id FROM students WHERE email = 'yassine.tahiri@email.com')), 3500.00, 'Card', '2026-01-15', '2026-01-15', 'COMPLETED', 'REC-002'),
+((SELECT id FROM students WHERE email = 'amina.habbi@email.com'), NULL, 'enrollment', (SELECT id FROM enrollments WHERE student_id = (SELECT id FROM students WHERE email = 'amina.habbi@email.com')), 4000.00, 'BANK_TRANSFER', '2026-01-20', '2026-01-20', 'COMPLETED', 'REC-003'),
+((SELECT id FROM students WHERE email = 'karim.jahid@email.com'), NULL, 'enrollment', (SELECT id FROM enrollments WHERE student_id = (SELECT id FROM students WHERE email = 'karim.jahid@email.com')), 1500.00, 'Cash', '2026-01-10', '2026-01-10', 'COMPLETED', 'REC-004');
 
 -- Insert test attendance records
 INSERT INTO attendance (student_id, group_id, session_date, status, notes, recorded_by) VALUES
-((SELECT id FROM students WHERE email = 'mohamed.alami@email.com'), (SELECT id FROM groups WHERE name = 'Java Beginners - Group A'), '2026-01-17', 'PRESENT', 'On time', 1),
-((SELECT id FROM students WHERE email = 'mohamed.alami@email.com'), (SELECT id FROM groups WHERE name = 'Java Beginners - Group A'), '2026-01-19', 'PRESENT', 'Late by 15 min', 1),
-((SELECT id FROM students WHERE email = 'yassine.tahiri@email.com'), (SELECT id FROM groups WHERE name = 'Java Beginners - Group A'), '2026-01-17', 'PRESENT', NULL, 1),
-((SELECT id FROM students WHERE email = 'amina.habbi@email.com'), (SELECT id FROM groups WHERE name = 'Python for Data Science - Cohort 1'), '2026-01-20', 'PRESENT', NULL, 1),
-((SELECT id FROM students WHERE email = 'amina.habbi@email.com'), (SELECT id FROM groups WHERE name = 'Python for Data Science - Cohort 1'), '2026-01-22', 'ABSENT', 'Student sick', 1),
-((SELECT id FROM students WHERE email = 'karim.jahid@email.com'), (SELECT id FROM groups WHERE name = 'Web Dev Bootcamp'), '2026-01-12', 'PRESENT', 'Excused absence', 1),
-((SELECT id FROM students WHERE email = 'karim.jahid@email.com'), (SELECT id FROM groups WHERE name = 'Web Dev Bootcamp'), '2026-01-14', 'PRESENT', NULL, 1);
+((SELECT id FROM students WHERE email = 'mohamed.alami@email.com'), (SELECT id FROM groups WHERE name = 'Java Beginners - Group A'), '2026-01-17', 'PRESENT', 'On time', NULL),
+((SELECT id FROM students WHERE email = 'mohamed.alami@email.com'), (SELECT id FROM groups WHERE name = 'Java Beginners - Group A'), '2026-01-19', 'PRESENT', 'Late by 15 min', NULL),
+((SELECT id FROM students WHERE email = 'yassine.tahiri@email.com'), (SELECT id FROM groups WHERE name = 'Java Beginners - Group A'), '2026-01-17', 'PRESENT', NULL, NULL),
+((SELECT id FROM students WHERE email = 'amina.habbi@email.com'), (SELECT id FROM groups WHERE name = 'Python for Data Science - Cohort 1'), '2026-01-20', 'PRESENT', NULL, NULL),
+((SELECT id FROM students WHERE email = 'amina.habbi@email.com'), (SELECT id FROM groups WHERE name = 'Python for Data Science - Cohort 1'), '2026-01-22', 'ABSENT', 'Student sick', NULL),
+((SELECT id FROM students WHERE email = 'karim.jahid@email.com'), (SELECT id FROM groups WHERE name = 'Web Dev Bootcamp'), '2026-01-12', 'PRESENT', 'Excused absence', NULL),
+((SELECT id FROM students WHERE email = 'karim.jahid@email.com'), (SELECT id FROM groups WHERE name = 'Web Dev Bootcamp'), '2026-01-14', 'PRESENT', NULL, NULL);
 
 -- Insert test tasks
 INSERT INTO tasks (title, description, assigned_to, priority, status, due_date, entity_type, entity_id, created_by) VALUES
-('Send welcome email to new students', 'Prepare welcome package and send email to recently enrolled students', 1, 'HIGH', 'OPEN', '2026-01-25', 'student', (SELECT id FROM students WHERE email = 'mohamed.alami@email.com'), 1),
-('Prepare course materials for Java Programming', 'Create slides and exercises for Week 2 topics', 1, 'MEDIUM', 'OPEN', '2026-01-20', 'course', (SELECT id FROM courses WHERE title = 'Java Programming'), 1),
-('Follow up with lead Hassan Mansouri', 'Call lead to discuss course options', 1, 'HIGH', 'OPEN', '2026-01-18', 'lead', (SELECT id FROM leads WHERE email = 'hassan.mansouri@gmail.com'), 1),
-('Send payment reminder to Karim Jahid', 'Student has pending fees, send reminder', 5, 'HIGH', 'OPEN', '2026-01-22', 'student', (SELECT id FROM students WHERE email = 'karim.jahid@email.com'), 5);
+('Send welcome email to new students', 'Prepare welcome package and send email to recently enrolled students', NULL, 'HIGH', 'OPEN', '2026-01-25', 'student', (SELECT id FROM students WHERE email = 'mohamed.alami@email.com'), NULL),
+('Prepare course materials for Java Programming', 'Create slides and exercises for Week 2 topics', NULL, 'MEDIUM', 'OPEN', '2026-01-20', 'course', (SELECT id FROM courses WHERE title = 'Java Programming'), NULL),
+('Follow up with lead Hassan Mansouri', 'Call lead to discuss course options', NULL, 'HIGH', 'OPEN', '2026-01-18', 'lead', (SELECT id FROM leads WHERE email = 'hassan.mansouri@gmail.com'), NULL),
+('Send payment reminder to Karim Jahid', 'Student has pending fees, send reminder', NULL, 'HIGH', 'OPEN', '2026-01-22', 'student', (SELECT id FROM students WHERE email = 'karim.jahid@email.com'), NULL);
 
--- Insert test notifications
-INSERT INTO notifications (user_id, type, title, message, related_entity_type, related_entity_id, is_read) VALUES
-(1, 'payment', 'Payment Received', 'Mohamed Alami has paid 2000 MAD for Java Programming', 'student', (SELECT id FROM students WHERE email = 'mohamed.alami@email.com'), TRUE),
-(1, 'attendance', 'Missed Session', 'Amina Habbi was absent on 2026-01-22', 'student', (SELECT id FROM students WHERE email = 'amina.habbi@email.com'), TRUE),
-(1, 'followup', 'Lead Follow-up Required', 'Call Hassan Mansouri to schedule consultation', 'lead', (SELECT id FROM leads WHERE email = 'hassan.mansouri@gmail.com'), FALSE);
 
 -- Update current_enrollment counts
 UPDATE courses SET current_enrollment = (SELECT COUNT(*) FROM enrollments WHERE course_id = courses.id AND status = 'ACTIVE');
