@@ -375,7 +375,7 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
               <div>
                 <label className="text-sm font-medium text-[#111111] mb-1.5 block">Content Type</label>
                 <Select value={itemForm.itemType} onValueChange={(v) => setItemForm(prev => ({ ...prev, itemType: v as ItemType }))}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger><SelectValue>{ITEM_TYPE_META[itemForm.itemType]?.label}</SelectValue></SelectTrigger>
                   <SelectContent>
                     {Object.entries(ITEM_TYPE_META).map(([k, m]) => (
                       <SelectItem key={k} value={k}>{m.label}</SelectItem>
