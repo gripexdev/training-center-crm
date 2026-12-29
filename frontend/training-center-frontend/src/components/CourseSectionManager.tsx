@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import {
   Plus, Trash2, Edit3, ChevronDown, ChevronRight, ChevronLeft, FileText, Presentation,
   Image, Video, Download, Link as LinkIcon, Megaphone, Video as VideoIcon,
-  Upload, X, Save, Loader2
+  Upload, X, Save, Loader2, AlertCircle
 } from 'lucide-react'
 import { Card } from './ui/card'
 import { Button } from './ui/button'
@@ -50,6 +50,7 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
     contentUrl: '', fileName: '', fileSize: '', conferenceId: null as number | null,
   })
   const [uploading, setUploading] = useState(false)
+  const [uploadError, setUploadError] = useState('')
   const [conferences, setConferences] = useState<any[]>([])
 
   const authHeaders = (token ? { 'Authorization': `Bearer ${token}` } : {}) as Record<string, string>
@@ -144,6 +145,7 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
   // ---- Item CRUD ----
   const openItemEditor = (sectionId: number, item: CourseSectionItem | null) => {
     setEditingItem({ sectionId, item })
+    setUploadError('')
     if (item) {
       setItemForm({
         title: item.title,
@@ -163,6 +165,7 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
     const file = e.target.files?.[0]
     if (!file || !token) return
     setUploading(true)
+    setUploadError('')
     try {
       const formData = new FormData()
       formData.append('file', file)
@@ -174,9 +177,17 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
       if (res.ok) {
         const data = await res.json()
         setItemForm(prev => ({ ...prev, contentUrl: data.url, fileName: data.fileName, fileSize: data.fileSize }))
+      } else {
+        const data = await res.json().catch(() => null)
+        setUploadError(data?.error || `Upload failed (HTTP ${res.status})`)
       }
-    } catch (err) { console.error(err) }
-    finally { setUploading(false) }
+    } catch (err) {
+      console.error(err)
+      setUploadError('Network error: the file could not be uploaded. Please check your connection and try again.')
+    } finally {
+      setUploading(false)
+      e.target.value = '' // allow selecting the same file again
+    }
   }
 
   const saveItem = async () => {
@@ -454,8 +465,20 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
                           <span className="text-xs text-[#858585]">PDF, images, presentations, etc.</span>
                         </>
                       )}
-                      <input type="file" className="hidden" onChange={handleFileUpload} disabled={uploading} />
+                      <input
+                        type="file"
+                        className="hidden"
+                        accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.mp4,.webm"
+                        onChange={handleFileUpload}
+                        disabled={uploading}
+                      />
                     </label>
+                  )}
+                  {uploadError && (
+                    <p role="alert" className="mt-2 flex items-start gap-1.5 text-xs text-red-600">
+                      <AlertCircle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+                      <span>{uploadError}</span>
+                    </p>
                   )}
                 </div>
               )}
