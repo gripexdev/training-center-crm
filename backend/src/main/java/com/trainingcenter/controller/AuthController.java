@@ -59,8 +59,9 @@ public class AuthController {
                 .map(a -> a.getAuthority().replace("ROLE_", ""))
                 .orElse("USER");
 
-            // Get the email from the User entity
-            User user = userRepository.findByUsername(loginRequest.getUsername()).orElse(null);
+            // Get the email from the User entity - try by username first, then by email
+            User user = userRepository.findByUsername(loginRequest.getUsername()).orElseGet(() ->
+                userRepository.findByEmail(loginRequest.getUsername()).orElse(null));
             String email = user != null ? user.getEmail() : userDetails.getUsername();
             return ResponseEntity.ok(new AuthResponse(token, role, email));
         } catch (Exception e) {
@@ -80,8 +81,9 @@ public class AuthController {
                 .findFirst()
                 .map(a -> a.getAuthority().replace("ROLE_", ""))
                 .orElse("USER");
-            // Get the email from the User entity
-            User user = userRepository.findByUsername(username).orElse(null);
+            // Get the email from the User entity - try by username first, then by email
+            User user = userRepository.findByUsername(username).orElseGet(() ->
+                userRepository.findByEmail(username).orElse(null));
             String email = user != null ? user.getEmail() : null;
             return ResponseEntity.ok(new UserInfoWithEmail(
                     userDetails.getUsername(),
