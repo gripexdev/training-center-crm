@@ -1,43 +1,34 @@
 import React, { useState } from 'react'
-import { Lock, User } from 'lucide-react'
+import { Lock, User, AlertCircle } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import { useAuth } from './AuthContext'
 
 export const LoginPage: React.FC = () => {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const { login } = useAuth()
   const navigate = useNavigate()
 
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setLoading(true)
+    setError(null)
     try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ username, password })
-      })
-      const data = await response.json()
+      // login() updates AuthContext state AND localStorage atomically,
+      // so role-dependent UI (header badge, routing) stays in sync.
+      await login(username, password)
 
-      if (response.ok) {
-        // Store token in localStorage
-        localStorage.setItem('token', data.token)
-        localStorage.setItem('userRole', data.role)
-        localStorage.setItem('userEmail', data.email)
-        localStorage.setItem('username', data.email)
-        // Redirect based on role
-        if (data.role === 'STUDENT') {
-          navigate('/student')
-        } else {
-          navigate('/')
-        }
+      // Read the role that was just persisted to decide the landing page.
+      const role = localStorage.getItem('userRole')
+      if (role === 'STUDENT' || role === 'TRAINEE') {
+        navigate('/student', { replace: true })
       } else {
-        alert(data.error || 'Login failed')
+        navigate('/', { replace: true })
       }
-    } catch (error) {
-      alert('An error occurred. Please try again.')
+    } catch (err: any) {
+      setError(err?.message || 'Invalid credentials. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -53,6 +44,13 @@ export const LoginPage: React.FC = () => {
           </button>
         </div>
 
+        {error && (
+          <div className="mb-5 flex items-start gap-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3">
+            <AlertCircle className="w-4 h-4 text-[#EF4444] mt-0.5 shrink-0" />
+            <p className="text-sm text-[#B91C1C]">{error}</p>
+          </div>
+        )}
+
         <form onSubmit={handleLogin} className="space-y-6">
           <div>
             <label htmlFor="username" className="text-xs font-semibold text-[#858585] block mb-2">
@@ -66,6 +64,7 @@ export const LoginPage: React.FC = () => {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="Enter your username"
+                autoComplete="username"
                 className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#EAEAEA] bg-white text-[#111111] text-sm focus:outline-none focus:border-[#111111]"
               />
             </div>
@@ -83,6 +82,7 @@ export const LoginPage: React.FC = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter your password"
+                autoComplete="current-password"
                 className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#EAEAEA] bg-white text-[#111111] text-sm focus:outline-none focus:border-[#111111]"
               />
             </div>

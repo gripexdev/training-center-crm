@@ -4,12 +4,16 @@ import { Calendar, User, GraduationCap, CreditCard } from 'lucide-react'
 import { StatusBadge } from './shared/StatusBadge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card'
 import { Button } from './ui/button'
+import { CoursePortal } from './CoursePortal'
+import { CourseDetailView } from './CourseDetailView'
+import { CourseSectionManager } from './CourseSectionManager'
+import { isEditorRole } from '../types/courseSection'
 
 // API response types use snake_case (Spring REST default)
 interface StudentAPI {
   id: number
-  first_name: string
-  last_name: string
+  firstName: string
+  lastName: string
   email: string
   phone: string
   level: string
@@ -18,14 +22,14 @@ interface StudentAPI {
 
 interface EnrollmentAPI {
   id: number
-  student_id: number
-  course_id: number
-  group_id: number
-  enrollment_date: string
+  studentId: number
+  courseId: number
+  groupId: number
+  enrollmentDate: string
   status: string
-  paid_fees_mad: number
-  remaining_fees_mad: number
-  installment_plan: string | null
+  paidFeesMad: number
+  remainingFeesMad: number
+  installmentPlan: string | null
 }
 
 interface CourseAPI {
@@ -35,38 +39,38 @@ interface CourseAPI {
   category: string
   level: string
   status: string
-  trainer_id: number
+  trainerId: number
 }
 
 interface GroupAPI {
   id: number
   name: string
   description: string
-  course_id: number
-  trainer_id: number
-  start_date: string
-  end_date: string
+  courseId: number
+  trainerId: number
+  startDate: string
+  endDate: string
   status: string
   capacity: number
-  current_students: number
+  currentStudents: number
 }
 
 interface AttendanceAPI {
   id: number
-  student_id: number
-  group_id: number
-  session_date: string
+  studentId: number
+  groupId: number
+  sessionDate: string
   status: string
   notes: string | null
 }
 
 interface PaymentAPI {
   id: number
-  student_id: number
-  amount_mad: number
-  payment_method: string
-  payment_date: string
-  due_date: string
+  studentId: number
+  amountMad: number
+  paymentMethod: string
+  paymentDate: string
+  dueDate: string
   status: string
   description: string | null
 }
@@ -74,13 +78,13 @@ interface PaymentAPI {
 interface ConferenceAPI {
   id: number
   title: string
-  meeting_id: string
-  scheduled_date: string
-  duration_minutes: number
+  meetingId: string
+  scheduledDate: string
+  durationMinutes: number
   status: 'SCHEDULED' | 'RUNNING' | 'ENDED' | 'CANCELLED'
-  group_id: number | null
-  bbb_attendee_url: string | null
-  bbb_moderator_url: string | null
+  groupId: number | null
+  bbbAttendeeUrl: string | null
+  bbbModeratorUrl: string | null
 }
 
 // Internal UI types (camelCase)
@@ -177,10 +181,14 @@ interface StudentWithDetails extends Student {
 }
 
 export const StudentDashboard: React.FC = () => {
-  const { userEmail, token } = useAuth()
+  const { userEmail, token, userRole } = useAuth()
+  const editor = isEditorRole(userRole)
   const [student, setStudent] = useState<StudentWithDetails | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [selectedCourseId, setSelectedCourseId] = useState<number | null>(null)
+  const [selectedCourseTitle, setSelectedCourseTitle] = useState<string>('')
+  const [editingCourse, setEditingCourse] = useState(false)
 
   useEffect(() => {
     const loadStudentData = async () => {
@@ -241,32 +249,32 @@ export const StudentDashboard: React.FC = () => {
         // Convert to UI types
         const enrollments: Enrollment[] = apiEnrollments.map(e => ({
           id: e.id,
-          studentId: e.student_id,
-          courseId: e.course_id,
-          groupId: e.group_id,
-          enrollmentDate: e.enrollment_date,
+          studentId: e.studentId,
+          courseId: e.courseId,
+          groupId: e.groupId,
+          enrollmentDate: e.enrollmentDate,
           status: e.status,
-          paidFeesMad: e.paid_fees_mad,
-          remainingFeesMad: e.remaining_fees_mad,
-          installmentPlan: e.installment_plan
+          paidFeesMad: e.paidFeesMad,
+          remainingFeesMad: e.remainingFeesMad,
+          installmentPlan: e.installmentPlan
         }))
 
         const payments: Payment[] = apiPayments.map(p => ({
           id: p.id,
-          studentId: p.student_id,
-          amountMad: p.amount_mad,
-          paymentMethod: p.payment_method,
-          paymentDate: p.payment_date,
-          dueDate: p.due_date,
+          studentId: p.studentId,
+          amountMad: p.amountMad,
+          paymentMethod: p.paymentMethod,
+          paymentDate: p.paymentDate,
+          dueDate: p.dueDate,
           status: p.status,
           description: p.description
         }))
 
         const attendances: Attendance[] = apiAttendances.map(a => ({
           id: a.id,
-          studentId: a.student_id,
-          groupId: a.group_id,
-          sessionDate: a.session_date,
+          studentId: a.studentId,
+          groupId: a.groupId,
+          sessionDate: a.sessionDate,
           status: a.status,
           notes: a.notes
         }))
@@ -275,17 +283,17 @@ export const StudentDashboard: React.FC = () => {
         const groupIds = enrollments.map(e => e.groupId).filter(Boolean) as number[]
 
         const conferences: Conference[] = apiConferences
-          .filter(c => c.group_id === null || c.group_id === undefined || groupIds.includes(c.group_id))
+          .filter(c => c.groupId === null || c.groupId === undefined || groupIds.includes(c.groupId))
           .map(c => ({
             id: c.id,
             title: c.title,
-            meetingId: c.meeting_id,
-            scheduledDate: c.scheduled_date,
-            durationMinutes: c.duration_minutes,
+            meetingId: c.meetingId,
+            scheduledDate: c.scheduledDate,
+            durationMinutes: c.durationMinutes,
             status: mapConferenceStatus(c.status),
-            groupId: c.group_id,
-            bbbAttendeeUrl: c.bbb_attendee_url,
-            bbbModeratorUrl: c.bbb_moderator_url
+            groupId: c.groupId,
+            bbbAttendeeUrl: c.bbbAttendeeUrl,
+            bbbModeratorUrl: c.bbbModeratorUrl
           }))
 
         // Get courses that the student is enrolled in
@@ -304,7 +312,7 @@ export const StudentDashboard: React.FC = () => {
               category: c.category,
               level: c.level,
               status: c.status,
-              trainerId: c.trainer_id
+              trainerId: c.trainerId
             }))
 
           // Get groups that the student's enrollments belong to
@@ -316,21 +324,21 @@ export const StudentDashboard: React.FC = () => {
                 id: g.id,
                 name: g.name,
                 description: g.description,
-                courseId: g.course_id,
-                trainerId: g.trainer_id,
-                startDate: g.start_date,
-                endDate: g.end_date,
+                courseId: g.courseId,
+                trainerId: g.trainerId,
+                startDate: g.startDate,
+                endDate: g.endDate,
                 status: g.status,
                 capacity: g.capacity,
-                currentStudents: g.current_students
+                currentStudents: g.currentStudents
               }))
           }
         }
 
         const uiStudent: StudentWithDetails = {
           id: studentAPI.id,
-          firstName: studentAPI.first_name,
-          lastName: studentAPI.last_name,
+          firstName: studentAPI.firstName,
+          lastName: studentAPI.lastName,
           email: studentAPI.email,
           phone: studentAPI.phone,
           level: studentAPI.level,
@@ -401,6 +409,28 @@ export const StudentDashboard: React.FC = () => {
     ? (student.attendances.filter(a => a.status === 'PRESENT').length / student.attendances.length) * 100
     : 0
 
+  // If a course is selected, show course detail view (or editor for teachers)
+  if (selectedCourseId) {
+    if (editingCourse && editor) {
+      return (
+        <CourseSectionManager
+          courseId={selectedCourseId}
+          courseTitle={selectedCourseTitle}
+          onBack={() => setEditingCourse(false)}
+        />
+      )
+    }
+    return (
+      <CourseDetailView
+        courseId={selectedCourseId}
+        courseTitle={selectedCourseTitle}
+        onBack={() => { setSelectedCourseId(null); setSelectedCourseTitle(''); setEditingCourse(false) }}
+        isEditor={editor}
+        onEdit={() => setEditingCourse(true)}
+      />
+    )
+  }
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -459,40 +489,11 @@ export const StudentDashboard: React.FC = () => {
         </Card>
       </div>
 
-      {/* My Groups & Courses */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>My Courses</CardTitle>
-            <CardDescription>Active course enrollments</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {student.courses.length === 0 ? (
-              <p className="text-secondary text-sm">No courses enrolled</p>
-            ) : (
-              <div className="space-y-3">
-                {student.courses.map(course => {
-                  const enrollment = student.enrollments.find(e => e.courseId === course.id)
-                  const group = student.groups.find(g => g.courseId === course.id)
-                  return (
-                    <div key={course.id} className="p-3 border border-border rounded-lg">
-                      <h3 className="font-medium text-[#111111]">{course.title}</h3>
-                      <p className="text-xs text-secondary mt-1">{course.description}</p>
-                      {group && (
-                        <p className="text-xs text-secondary mt-1">Group: {group.name}</p>
-                      )}
-                      <div className="flex items-center gap-2 mt-2">
-                        <StatusBadge status={enrollment?.status || 'ACTIVE'} type="enrollment" />
-                        <span className="text-xs text-secondary">{enrollment?.paidFeesMad || 0} MAD paid</span>
-                      </div>
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+      {/* Courses */}
+      <CoursePortal />
 
+      {/* My Groups */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
           <CardHeader>
             <CardTitle>My Groups</CardTitle>
@@ -525,6 +526,7 @@ export const StudentDashboard: React.FC = () => {
             )}
           </CardContent>
         </Card>
+
       </div>
 
       {/* Live & Upcoming Conferences */}
