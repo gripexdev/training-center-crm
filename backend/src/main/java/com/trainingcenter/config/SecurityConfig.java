@@ -30,7 +30,7 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .authorizeHttpRequests(authz -> authz
-                .requestMatchers("/api/auth/**", "/api/students/public/**", "/api/leads/public/", "/api/courses/public/**", "/api/health").permitAll()
+                .requestMatchers("/api/auth/**", "/api/students/public/**", "/api/leads/public/", "/api/courses/public/**", "/api/health", "/uploads/**").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/manager/**").hasAnyRole("ADMIN", "MANAGER")
                 .requestMatchers("/api/receptionist/**").hasAnyRole("ADMIN", "MANAGER", "RECEPTIONIST")
@@ -62,8 +62,8 @@ public class SecurityConfig {
         return request -> {
             CorsConfiguration config = new CorsConfiguration();
             // Allow specific origins for Docker deployment - frontend is served by Nginx on port 80, backend on port 8080
-            // Note: Cannot use "*" with allowCredentials=true - using explicit origins instead
-            config.setAllowedOrigins(List.of("http://localhost:80", "http://localhost:5173", "http://localhost:3000"));
+            // Also allow Vite dev server and other origins
+            config.setAllowedOrigins(List.of("http://localhost:80", "http://localhost:5173", "http://localhost:3000", "http://localhost:8080"));
             config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
             config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
             config.setAllowCredentials(true);

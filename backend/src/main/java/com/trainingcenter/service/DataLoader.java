@@ -73,20 +73,22 @@ public class DataLoader {
                         }
                     });
 
-            // Seed admin user if not exists
-            if (userRepository.findByUsername("admin").isEmpty()) {
-                Role adminRole = roleRepository.findByName("ADMIN").orElseThrow();
-                User admin = new User();
-                admin.setUsername("admin");
-                admin.setEmail("admin@trainingcenter.ma");
-                admin.setPassword(passwordEncoder.encode("admin123"));
-                admin.setFirstName("Admin");
-                admin.setLastName("User");
-                admin.setPhone("+212600000000");
-                admin.setRoleId(adminRole.getId());
-                admin.setActive(true);
-                userRepository.save(admin);
+            // Seed admin user if not exists - ensure admin@training.local exists with correct credentials
+            // Find by email to ensure we update any existing admin user
+            User adminUser = userRepository.findByEmail("admin@training.local").orElse(null);
+            Role adminRole = roleRepository.findByName("ADMIN").orElseThrow();
+            if (adminUser == null) {
+                adminUser = new User();
+                adminUser.setUsername("admin");
             }
+            adminUser.setEmail("admin@training.local");
+            adminUser.setPassword(passwordEncoder.encode("Admin123"));
+            adminUser.setFirstName("Admin");
+            adminUser.setLastName("User");
+            adminUser.setPhone("+212600000000");
+            adminUser.setRoleId(adminRole.getId());
+            adminUser.setActive(true);
+            userRepository.save(adminUser);
 
             // Seed sample trainers if not exist
             if (trainerRepository.count() == 0) {
@@ -220,7 +222,7 @@ public class DataLoader {
 
             // Seed leads if not exist
             if (leadRepository.count() == 0) {
-                User adminUser = userRepository.findByUsername("admin").orElseThrow();
+                User createdByAdmin = userRepository.findByUsername("admin").orElseThrow();
 
                 Lead lead1 = new Lead();
                 lead1.setFirstName("Imane");
@@ -231,7 +233,8 @@ public class DataLoader {
                 lead1.setPosition("Director");
                 lead1.setSource("WEBSITE");
                 lead1.setStatus(LeadStatus.NEW);
-                lead1.setAssignedTo(adminUser.getId());
+                lead1.setAssignedTo(createdByAdmin.getId());
+                lead1.setCreatedBy(createdByAdmin);
                 lead1.setFollowUpDate(LocalDate.now().plusDays(7));
                 lead1.setExpectedConversionDate(LocalDate.now().plusMonths(3));
                 lead1.setNotes("Interested in Java training for team");
@@ -247,7 +250,8 @@ public class DataLoader {
                 lead2.setPosition("Manager");
                 lead2.setSource("REFERRAL");
                 lead2.setStatus(LeadStatus.CONTACTED);
-                lead2.setAssignedTo(adminUser.getId());
+                lead2.setAssignedTo(createdByAdmin.getId());
+                lead2.setCreatedBy(createdByAdmin);
                 lead2.setFollowUpDate(LocalDate.now().plusDays(3));
                 lead2.setExpectedConversionDate(LocalDate.now().plusMonths(2));
                 lead2.setNotes("Good fit for Python course");
@@ -263,7 +267,8 @@ public class DataLoader {
                 lead3.setPosition("Professor");
                 lead3.setSource("EVENT");
                 lead3.setStatus(LeadStatus.INTERESTED);
-                lead3.setAssignedTo(adminUser.getId());
+                lead3.setAssignedTo(createdByAdmin.getId());
+                lead3.setCreatedBy(createdByAdmin);
                 lead3.setFollowUpDate(LocalDate.now().plusDays(5));
                 lead3.setExpectedConversionDate(LocalDate.now().plusMonths(1));
                 lead3.setNotes("Looking for corporate training solution");
