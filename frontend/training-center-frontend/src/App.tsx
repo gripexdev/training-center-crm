@@ -32,13 +32,12 @@ const SidebarItem = ({ to, icon: Icon, label, collapsed }: { to: string; icon: a
   )
 }
 
-function MainLayout() {
+function AdminLayout() {
   const [collapsed, setCollapsed] = useState(false)
   const { userRole, logout } = useAuth()
 
   return (
     <div className="min-h-screen bg-[#FAFAF8] text-[#111111] font-inter">
-      {/* Sidebar */}
       <aside className={`fixed top-0 left-0 h-screen bg-white border-r border-border transition-all duration-300 ${collapsed ? 'w-20' : 'w-64'}`}>
         <div className="flex items-center justify-between p-4 h-16 border-b border-border">
           {!collapsed && <span className="text-lg font-bold">Training CRM</span>}
@@ -59,13 +58,9 @@ function MainLayout() {
           <SidebarItem to="/conferences" icon={Video} label="Conferences" collapsed={collapsed} />
           <SidebarItem to="/trainers" icon={Users} label="Trainers" collapsed={collapsed} />
           <SidebarItem to="/notifications" icon={Bell} label="Notifications" collapsed={collapsed} />
-          {userRole === 'STUDENT' && (
-            <SidebarItem to="/student" icon={GraduationCap} label="My Dashboard" collapsed={collapsed} />
-          )}
+          <SidebarItem to="/enrollments" icon={GraduationCap} label="Enrollments" collapsed={collapsed} />
         </nav>
       </aside>
-
-      {/* Top Navbar */}
       <header className={`fixed top-0 left-0 right-0 h-16 bg-white/85 backdrop-blur-md border-b border-border transition-all duration-300 z-10 ${collapsed ? 'ml-20' : 'ml-64'}`}>
         <div className="flex items-center justify-between px-6 h-full">
           <div className="relative w-96">
@@ -78,23 +73,15 @@ function MainLayout() {
               <span className="absolute top-2 right-2 w-2 h-2 bg-accent rounded-full border border-white" />
             </button>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold px-2.5 py-1 bg-accent/20 rounded-full text-[#111111]">{userRole}</span>
-              <button
-                onClick={() => logout()}
-                className="text-xs text-secondary hover:text-red-600 font-medium px-2 py-1"
-              >
-                Logout
-              </button>
+              <span data-role-badge={userRole} className="text-xs font-semibold px-2.5 py-1 bg-accent/20 rounded-full text-[#111111]">{userRole}</span>
+              <button onClick={() => logout()} className="text-xs text-secondary hover:text-red-600 font-medium px-2 py-1">Logout</button>
             </div>
           </div>
         </div>
       </header>
-
-      {/* Content */}
       <main className={`pt-24 px-8 pb-12 transition-all duration-300 ${collapsed ? 'ml-20' : 'ml-64'}`}>
         <Routes>
           <Route path="/" element={<Dashboard />} />
-          <Route path="/student" element={<StudentDashboard />} />
           <Route path="/students" element={<StudentTable />} />
           <Route path="/leads" element={<LeadTable />} />
           <Route path="/courses" element={<CourseTable />} />
@@ -104,10 +91,36 @@ function MainLayout() {
           <Route path="/reports" element={<ReportsTable />} />
           <Route path="/tasks" element={<TaskTable />} />
           <Route path="/conferences" element={<ConferenceTable />} />
-          <Route path="/notifications" element={<NotificationTable />} />
           <Route path="/trainers" element={<TrainerTable />} />
+          <Route path="/notifications" element={<NotificationTable />} />
           <Route path="/enrollments" element={<EnrollmentTable />} />
           <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+    </div>
+  )
+}
+
+function StudentLayout() {
+  const { userRole, logout } = useAuth()
+  return (
+    <div className="min-h-screen bg-[#FAFAF8] text-[#111111] font-inter">
+      <header className="fixed top-0 left-0 right-0 h-16 bg-white/85 backdrop-blur-md border-b border-border z-10">
+        <div className="flex items-center justify-between px-6 h-full max-w-7xl mx-auto">
+          <div className="flex items-center gap-3">
+            <GraduationCap className="w-6 h-6 text-[#111111]" />
+            <span className="text-lg font-bold">My Learning Portal</span>
+          </div>
+          <div className="flex items-center gap-4">
+            <span data-role-badge={userRole} className="text-xs font-semibold px-2.5 py-1 bg-accent/20 rounded-full text-[#111111]">{userRole}</span>
+            <button onClick={() => logout()} className="text-xs text-secondary hover:text-red-600 font-medium px-2 py-1">Logout</button>
+          </div>
+        </div>
+      </header>
+      <main className="pt-24 px-6 pb-12 max-w-7xl mx-auto">
+        <Routes>
+          <Route path="/student" element={<StudentDashboard />} />
+          <Route path="*" element={<Navigate to="/student" replace />} />
         </Routes>
       </main>
     </div>
@@ -122,13 +135,21 @@ export function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/*" element={
             <ProtectedRoute>
-              <MainLayout />
+              <RoleRouter />
             </ProtectedRoute>
           } />
         </Routes>
       </Router>
     </AuthProvider>
   )
+}
+
+function RoleRouter() {
+  const { userRole } = useAuth()
+  if (userRole === 'STUDENT' || userRole === 'TRAINEE') {
+    return <StudentLayout />
+  }
+  return <AdminLayout />
 }
 
 export default App
