@@ -3,3 +3,6 @@ playwright-report/
 test-results/
 *.png
 .DS_Store
+docker/
+node_modules/
+!
