@@ -2,6 +2,8 @@ package com.trainingcenter.controller;
 
 import com.trainingcenter.dto.ConferenceDTO;
 import com.trainingcenter.entity.Conference;
+import com.trainingcenter.repository.EnrollmentRepository;
+import com.trainingcenter.repository.StudentRepository;
 import com.trainingcenter.service.ConferenceService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,9 +23,34 @@ public class ConferenceController {
     @Autowired
     private ConferenceService conferenceService;
 
+    @Autowired
+    private StudentRepository studentRepository;
+
+    @Autowired
+    private EnrollmentRepository enrollmentRepository;
+
     @GetMapping("")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'TRAINER', 'STUDENT')")
-    public ResponseEntity<List<Conference>> getAllConferences() {
+    public ResponseEntity<List<Conference>> getAllConferences(Authentication authentication) {
+        // Students only see conferences for groups they are enrolled in
+        boolean isStudent = authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_STUDENT"));
+        if (isStudent) {
+            Long studentId = studentRepository.findByUserUsername(authentication.getName())
+                    .map(s -> s.getId())
+                    .orElse(null);
+            if (studentId == null) {
+                return ResponseEntity.ok(List.of());
+            }
+            List<Long> groupIds = enrollmentRepository.findByStudentId(studentId).stream()
+                    .map(e -> e.getGroupId())
+                    .filter(java.util.Objects::nonNull)
+                    .toList();
+            if (groupIds.isEmpty()) {
+                return ResponseEntity.ok(List.of());
+            }
+            return ResponseEntity.ok(conferenceService.getConferencesByGroups(groupIds));
+        }
         return ResponseEntity.ok(conferenceService.getAllConferences());
     }
 
@@ -80,6 +107,31 @@ public class ConferenceController {
     public ResponseEntity<Map<String, String>> getJoinUrl(@PathVariable Long id,
                                                           @RequestParam(defaultValue = "attendee") String role,
                                                           Authentication authentication) {
+        // Security: students can only ever join as attendees, regardless of the requested role
+        boolean isStudent = authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_STUDENT"));
+        if (isStudent) {
+            role = "attendee";
+        }
+        // Students may only join conferences of groups they are enrolled in
+        if (isStudent) {
+            Long studentId = studentRepository.findByEmail(authentication.getName())
+                    .map(s -> s.getId())
+                    .orElse(null);
+            // authentication.getName() returns username; fall back to lookup by user email
+            if (studentId == null) {
+                studentId = studentRepository.findByUserUsername(authentication.getName())
+                        .map(s -> s.getId())
+                        .orElse(null);
+            }
+            Long groupId = conferenceService.getConferenceById(id)
+                    .map(Conference::getGroupId)
+                    .orElse(null);
+            if (groupId == null || studentId == null ||
+                    !enrollmentRepository.existsByStudentIdAndGroupId(studentId, groupId)) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+            }
+        }
         String username = authentication.getName();
         String joinUrl = conferenceService.generateJoinUrl(id, username, role);
         return ResponseEntity.ok(Map.of("joinUrl", joinUrl));

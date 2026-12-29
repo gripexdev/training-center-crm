@@ -114,6 +114,10 @@ public class ConferenceService {
         return conferenceRepository.findByGroupId(groupId);
     }
 
+    public List<Conference> getConferencesByGroups(List<Long> groupIds) {
+        return conferenceRepository.findByGroupIdIn(groupIds);
+    }
+
     /**
      * Generates a join URL for a user to enter the conference.
      * role can be "attendee" (for students) or "moderator" (for trainers/admins).

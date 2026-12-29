@@ -22,6 +22,9 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
     @Query("SELECT s FROM Student s WHERE s.email = :email")
     Optional<Student> findByEmail(@Param("email") String email);
 
+    @Query("SELECT s FROM Student s WHERE s.userId = (SELECT u.id FROM User u WHERE u.username = :username)")
+    Optional<Student> findByUserUsername(@Param("username") String username);
+
     @Query("SELECT s FROM Student s WHERE s.phone = :phone")
     Optional<Student> findByPhone(@Param("phone") String phone);
 }

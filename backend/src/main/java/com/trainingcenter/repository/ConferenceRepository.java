@@ -14,6 +14,8 @@ public interface ConferenceRepository extends JpaRepository<Conference, Long> {
 
     List<Conference> findByGroupId(Long groupId);
 
+    List<Conference> findByGroupIdIn(List<Long> groupIds);
+
     List<Conference> findByStatus(ConferenceStatus status);
 
     Optional<Conference> findByMeetingId(String meetingId);
