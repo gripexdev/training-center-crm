@@ -77,6 +77,9 @@ public class Conference {
     @PreUpdate
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
+        if (status == null) {
+            status = ConferenceStatus.SCHEDULED;
+        }
     }
 
     // Getters and setters

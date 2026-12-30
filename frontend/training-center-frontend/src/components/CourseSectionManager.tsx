@@ -564,7 +564,7 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
 
               <DialogFooter>
                 <Button variant="ghost" onClick={() => setEditingItem(null)}>Cancel</Button>
-                <Button onClick={saveItem} disabled={!itemForm.title.trim() || (['DOCUMENT','PRESENTATION','IMAGE','FILE'].includes(itemForm.itemType) && !itemForm.contentUrl && itemForm.itemType !== 'ANNOUNCEMENT')}>
+                <Button onClick={saveItem} disabled={!itemForm.title.trim() || (['DOCUMENT','PRESENTATION','IMAGE','FILE'].includes(itemForm.itemType) && !itemForm.contentUrl)}>
                   {editingItem.item ? 'Save Changes' : 'Add Content'}
                 </Button>
               </DialogFooter>
