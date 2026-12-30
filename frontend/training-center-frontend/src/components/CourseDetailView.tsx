@@ -9,6 +9,7 @@ import { Card } from './ui/card'
 import { Button } from './ui/button'
 import { Badge } from './ui/badge'
 import { useAuth } from './AuthContext'
+import { isEditorRole } from '../types/courseSection'
 
 interface CourseSectionItem {
   id: number
@@ -63,7 +64,8 @@ const itemTypeConfig: Record<string, { icon: React.ElementType; color: string; l
 
 export const CourseDetailView: React.FC<CourseDetailViewProps> = ({ courseId, courseTitle, onBack, isEditor, onEdit }) => {
   const [activeTab, setActiveTab] = React.useState<'course' | 'notes' | 'competences'>('course')
-  const { token } = useAuth()
+  const { token, userRole } = useAuth()
+  const trainerRole = isEditorRole(userRole)
   const [sections, setSections] = useState<CourseSection[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -106,7 +108,10 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({ courseId, co
   const joinConference = async (conferenceId: number) => {
     if (!token) return
     try {
-      const res = await fetch(`/api/conferences/${conferenceId}/join-url?role=attendee`, {
+      // Trainers join as moderator to have management capabilities,
+      // students join as attendee
+      const role = trainerRole ? 'moderator' : 'attendee'
+      const res = await fetch(`/api/conferences/${conferenceId}/join-url?role=${role}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       })
       if (res.ok) {

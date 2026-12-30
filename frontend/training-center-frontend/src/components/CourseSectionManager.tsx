@@ -416,7 +416,7 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
             <div className="space-y-4 max-h-[70vh] overflow-y-auto">
               <div>
                 <label className="text-sm font-medium text-[#111111] mb-2 block">Content Type</label>
-                <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {Object.entries(ITEM_TYPE_META).map(([k, m]) => {
                     const Icon = m.icon
                     const isSelected = itemForm.itemType === k
@@ -426,21 +426,21 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
                         key={k}
                         type="button"
                         onClick={() => setItemForm(prev => ({ ...prev, itemType: k as ItemType }))}
-                        className={`relative flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all duration-200 ${
+                        className={`relative flex flex-col items-center gap-1 p-2.5 rounded-lg border-2 transition-all duration-200 ${
                           isSelected
-                            ? `border-current ${textColor} ${bgColor} shadow-lg`
+                            ? `border-current ${textColor} ${bgColor} shadow-md`
                             : 'border-[#EAEAEA] hover:border-[#A4E45B] hover:bg-[#FAFAF8] text-[#858585]'
                         }`}
                         title={m.label}
                       >
-                        <div className={`p-2 rounded-lg ${isSelected ? 'bg-white/30' : ''}`}>
-                          <Icon className={`w-5 h-5 ${isSelected ? textColor : 'text-[#858585]'} transition-colors`} />
+                        <div className={`p-1.5 rounded-lg ${isSelected ? 'bg-white/30' : ''}`}>
+                          <Icon className={`w-4 h-4 ${isSelected ? textColor : 'text-[#858585]'} transition-colors`} />
                         </div>
-                        <span className="text-xs font-medium truncate max-w-[70px] text-center">{m.label}</span>
+                        <span className="text-xs font-medium truncate max-w-[60px] text-center">{m.label}</span>
                         {isSelected && (
-                          <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-current text-white flex items-center justify-center">
-                            <svg className="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg></div>
-                        )}
+                          <div className="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-current text-white flex items-center justify-center">
+                            <svg className="w-2 h-2" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg></div>
+                          )}
                       </button>
                     )
                   })}
