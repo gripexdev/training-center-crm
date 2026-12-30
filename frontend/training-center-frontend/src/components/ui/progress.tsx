@@ -8,11 +8,11 @@ interface ProgressProps extends React.HTMLAttributes<HTMLDivElement> {
 export function Progress({ value = 0, className, ...props }: ProgressProps) {
   return (
     <div
-      className={cn("h-2 w-full overflow-hidden rounded-full bg-[#EAEAEA]", className)}
+      className={cn("h-2 w-full overflow-hidden rounded-full bg-border", className)}
       {...props}
     >
       <div
-        className="h-full bg-[#A4E45B] transition-all duration-500 ease-out"
+        className="h-full bg-accent transition-all duration-500 ease-out"
         style={{ width: `${Math.min(100, Math.max(0, value))}%` }}
       />
     </div>

@@ -11,7 +11,7 @@ const SelectTrigger = React.forwardRef<
 >(({ className, children, ...props }, ref) => (
   <SelectPrimitive.Trigger
     className={cn(
-      "flex h-10 w-full items-center justify-between rounded-xl border border-[#EAEAEA] bg-white px-3 py-2 text-sm text-[#111111] hover:bg-[#FAFAF8] focus:outline-none focus:ring-2 focus:ring-[#A4E45B] disabled:cursor-not-allowed disabled:opacity-50",
+      "flex h-10 w-full items-center justify-between rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground hover:bg-accent focus:outline-none focus:ring-2 focus:ring-accent disabled:cursor-not-allowed disabled:opacity-50",
       className
     )}
     ref={ref}
@@ -38,7 +38,7 @@ const SelectContent = React.forwardRef<
   <SelectPrimitive.Portal>
     <SelectPrimitive.Content
       className={cn(
-        "absolute z-[9999] max-h-96 w-full overflow-y-auto rounded-xl bg-white border border-[#EAEAEA] shadow-lg data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+        "absolute z-[9999] max-h-96 w-full overflow-y-auto rounded-xl bg-card border border-border shadow-lg data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
         className
       )}
       ref={ref}
@@ -56,7 +56,7 @@ const SelectItem = React.forwardRef<
 >(({ className, children, ...props }, ref) => (
   <SelectPrimitive.Item
     className={cn(
-      "relative flex cursor-default select-none items-center rounded-lg py-2 px-3 text-sm font-medium text-[#111111] hover:bg-[#FAFAF8] focus:bg-[#FAFAF8] focus:outline-none",
+      "relative flex cursor-default select-none items-center rounded-lg py-2 px-3 text-sm font-medium text-foreground hover:bg-accent focus:bg-accent focus:outline-none",
       "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className
     )}
