@@ -155,6 +155,57 @@ public class BigBlueButtonService {
         }
     }
 
+    /**
+     * Retrieves recordings for a given meeting ID.
+     * Returns raw API response as a map containing recordings array.
+     */
+    public Map<String, Object> getRecordings(String meetingId) {
+        Map<String, String> params = new LinkedHashMap<>();
+        if (meetingId != null && !meetingId.isEmpty()) {
+            params.put("meetingID", meetingId);
+        }
+
+        String url = buildSignedUrl("getRecordings", params);
+        ResponseEntity<Map> response = restTemplate.getForEntity(url, Map.class);
+        return response.getBody();
+    }
+
+    /**
+     * Retrieves recordings with pagination support.
+     * @param meetingId The meeting ID to filter by
+     * @param offset Number of recordings to skip (optional)
+     * @param limit Maximum number of recordings to return (optional)
+     */
+    public Map<String, Object> getRecordings(String meetingId, Integer offset, Integer limit) {
+        Map<String, String> params = new LinkedHashMap<>();
+        if (meetingId != null && !meetingId.isEmpty()) {
+            params.put("meetingID", meetingId);
+        }
+        if (offset != null) {
+            params.put("offset", offset.toString());
+        }
+        if (limit != null) {
+            params.put("limit", limit.toString());
+        }
+
+        String url = buildSignedUrl("getRecordings", params);
+        ResponseEntity<Map> response = restTemplate.getForEntity(url, Map.class);
+        return response.getBody();
+    }
+
+    /**
+     * Publishes a recording (makes it available for playback).
+     * @param recordId The recording ID to publish
+     */
+    public Map<String, Object> publishRecording(String recordId) {
+        Map<String, String> params = new LinkedHashMap<>();
+        params.put("recordID", recordId);
+
+        String url = buildSignedUrl("publishRecording", params);
+        ResponseEntity<Map> response = restTemplate.getForEntity(url, Map.class);
+        return response.getBody();
+    }
+
     public String getBbbUrl() {
         return bbbUrl;
     }

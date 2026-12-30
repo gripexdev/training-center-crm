@@ -158,4 +158,22 @@ public class ConferenceController {
         boolean reachable = conferenceService.isBbbServerReachable();
         return ResponseEntity.ok(Map.of("reachable", reachable));
     }
+
+    @GetMapping("/{id}/recordings")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'TRAINER', 'STUDENT')")
+    public ResponseEntity<List<Map<String, Object>>> getRecordings(@PathVariable Long id) {
+        List<Map<String, Object>> recordings = conferenceService.getRecordingsByMeetingId(id);
+        return ResponseEntity.ok(recordings);
+    }
+
+    @PostMapping("/{id}/recordings/{recordingId}/publish")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'TRAINER')")
+    public ResponseEntity<Map<String, Object>> publishRecording(@PathVariable Long id,
+                                                                 @PathVariable String recordingId) {
+        Map<String, Object> result = conferenceService.publishRecording(id, recordingId);
+        if (result == null) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+        return ResponseEntity.ok(result);
+    }
 }

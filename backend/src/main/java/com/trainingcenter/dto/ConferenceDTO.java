@@ -24,11 +24,15 @@ public class ConferenceDTO {
 
     private LocalDateTime scheduledDate;
 
-    @Min(value = 15, message = "Duration must be at least 15 minutes")
-    @Max(value = 480, message = "Duration must not exceed 480 minutes (8 hours)")
+    // Duration is optional - null means unscheduled conference with no fixed duration
+    // Validation is done in the service layer when duration is provided
     private Integer durationMinutes;
 
     private String status;
+
+    private String recordingId;
+
+    private String recordingUrl;
 
     // Getters and setters
     public Long getId() { return id; }
@@ -57,4 +61,10 @@ public class ConferenceDTO {
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+
+    public String getRecordingId() { return recordingId; }
+    public void setRecordingId(String recordingId) { this.recordingId = recordingId; }
+
+    public String getRecordingUrl() { return recordingUrl; }
+    public void setRecordingUrl(String recordingUrl) { this.recordingUrl = recordingUrl; }
 }

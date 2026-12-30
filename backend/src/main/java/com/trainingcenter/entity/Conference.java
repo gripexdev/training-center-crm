@@ -40,11 +40,17 @@ public class Conference {
     @Column(name = "trainer_id")
     private Long trainerId;
 
-    @Column(name = "scheduled_date", nullable = false)
+    @Column(name = "scheduled_date")
     private LocalDateTime scheduledDate;
 
     @Column(name = "duration_minutes")
     private Integer durationMinutes;
+
+    @Column(name = "recording_id", length = 255)
+    private String recordingId;
+
+    @Column(name = "recording_url", length = 1000)
+    private String recordingUrl;
 
     @Column(name = "status", length = 20, nullable = false)
     @Enumerated(EnumType.STRING)
@@ -106,6 +112,12 @@ public class Conference {
 
     public Integer getDurationMinutes() { return durationMinutes; }
     public void setDurationMinutes(Integer durationMinutes) { this.durationMinutes = durationMinutes; }
+
+    public String getRecordingId() { return recordingId; }
+    public void setRecordingId(String recordingId) { this.recordingId = recordingId; }
+
+    public String getRecordingUrl() { return recordingUrl; }
+    public void setRecordingUrl(String recordingUrl) { this.recordingUrl = recordingUrl; }
 
     public ConferenceStatus getStatus() { return status; }
     public void setStatus(ConferenceStatus status) { this.status = status; }

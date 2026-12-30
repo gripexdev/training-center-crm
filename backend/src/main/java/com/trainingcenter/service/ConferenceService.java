@@ -55,16 +55,14 @@ public class ConferenceService {
         conference.setMeetingId(meetingId);
         conference.setGroupId(dto.getGroupId() != null ? Long.parseLong(dto.getGroupId()) : null);
         conference.setTrainerId(trainerId);
-        // Set default scheduled date if not provided (1 hour from now)
-        if (dto.getScheduledDate() != null) {
-            conference.setScheduledDate(dto.getScheduledDate());
-        } else {
-            conference.setScheduledDate(LocalDateTime.now().plusHours(1));
-        }
-        conference.setDurationMinutes(dto.getDurationMinutes() != null ? dto.getDurationMinutes() : 60);
+        // Allow scheduled date to be null (unscheduled conference)
+        conference.setScheduledDate(dto.getScheduledDate());
+        conference.setDurationMinutes(dto.getDurationMinutes());
         conference.setStatus(EnumUtils.toConferenceStatus(dto.getStatus()));
 
         // Create meeting in BigBlueButton (if BBB is available)
+        // Use default duration of 60 minutes if not specified for BBB API
+        Integer bbbDuration = dto.getDurationMinutes() != null ? dto.getDurationMinutes() : 60;
         String attendeePin = "1111";
         String moderatorPin = "2222";
         try {
@@ -73,7 +71,7 @@ public class ConferenceService {
                 conference.getTitle(),
                 attendeePin,
                 moderatorPin,
-                conference.getDurationMinutes(),
+                bbbDuration,
                 "Welcome to " + conference.getTitle()
             );
 
@@ -112,12 +110,8 @@ public class ConferenceService {
         if (trainerId != null) {
             conference.setTrainerId(trainerId);
         }
-        // Set default scheduled date if not provided (1 hour from now)
-        if (dto.getScheduledDate() != null) {
-            conference.setScheduledDate(dto.getScheduledDate());
-        } else if (conference.getScheduledDate() == null) {
-            conference.setScheduledDate(LocalDateTime.now().plusHours(1));
-        }
+        // Allow scheduled date to be set to null (unscheduled conference) or updated
+        conference.setScheduledDate(dto.getScheduledDate());
         conference.setDurationMinutes(dto.getDurationMinutes() != null ? dto.getDurationMinutes() : conference.getDurationMinutes());
         conference.setStatus(EnumUtils.toConferenceStatus(dto.getStatus()));
 
@@ -209,5 +203,52 @@ public class ConferenceService {
 
     public boolean isBbbServerReachable() {
         return bbbService.isServerReachable();
+    }
+
+    /**
+     * Gets recordings for a specific conference's meeting.
+     * Extracts the recordings array from BBB API response.
+     */
+    @SuppressWarnings("unchecked")
+    public List<Map<String, Object>> getRecordingsByMeetingId(Long conferenceId) {
+        Conference conference = conferenceRepository.findById(conferenceId)
+            .orElseThrow(() -> new IllegalArgumentException("Conference not found with id: " + conferenceId));
+
+        try {
+            Map<String, Object> response = bbbService.getRecordings(conference.getMeetingId());
+            // BBB getRecordings returns {"recordings": [...], "listReply": {...}}
+            if (response != null && response.containsKey("recordings")) {
+                Object recordingsObj = response.get("recordings");
+                if (recordingsObj instanceof List) {
+                    return (List<Map<String, Object>>) recordingsObj;
+                }
+            }
+            return List.of();
+        } catch (Exception e) {
+            // BBB not available - return empty list
+            System.err.println("BBB getRecordings failed for meeting " + conference.getMeetingId() + ": " + e.getMessage());
+            return List.of();
+        }
+    }
+
+    /**
+     * Publishes a recording to make it publicly available.
+     * Returns the recording info if successful, or null if failed.
+     */
+    public Map<String, Object> publishRecording(Long conferenceId, String recordingId) {
+        Conference conference = conferenceRepository.findById(conferenceId)
+            .orElseThrow(() -> new IllegalArgumentException("Conference not found with id: " + conferenceId));
+
+        try {
+            Map<String, Object> recordingInfo = bbbService.publishRecording(recordingId);
+            if (recordingInfo != null && (Boolean) recordingInfo.getOrDefault("released", false)) {
+                conference.setRecordingId(recordingId);
+                conference.setRecordingUrl((String) recordingInfo.get("download"));
+            }
+            return recordingInfo;
+        } catch (Exception e) {
+            System.err.println("BBB publishRecording failed for recording " + recordingId + ": " + e.getMessage());
+            return null;
+        }
     }
 }
