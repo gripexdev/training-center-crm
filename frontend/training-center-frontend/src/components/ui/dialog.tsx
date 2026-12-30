@@ -17,13 +17,13 @@ export function Dialog({ open, onOpenChange, children, title }: DialogProps) {
         className="fixed inset-0 bg-black/40 backdrop-blur-sm"
         onClick={() => onOpenChange(false)}
       />
-      <div className="relative z-50 w-full max-w-lg rounded-2xl bg-white p-6 shadow-lg border border-[#EAEAEA]">
+      <div className="relative z-50 w-full max-w-lg rounded-2xl bg-card p-6 shadow-lg border border-border">
         {title && (
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-[#111111]">{title}</h2>
+            <h2 className="text-lg font-semibold text-foreground">{title}</h2>
             <button
               onClick={() => onOpenChange(false)}
-              className="p-1.5 text-[#858585] hover:text-[#111111] hover:bg-[#FAFAF8] rounded-lg transition-all"
+              className="p-1.5 text-secondary hover:text-foreground hover:bg-background rounded-lg transition-all"
             >
               <X className="w-4 h-4" />
             </button>
@@ -51,7 +51,7 @@ export function DialogHeader({ className, ...props }: React.HTMLAttributes<HTMLD
 
 export function DialogTitle({ className, children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
-    <h2 className={cn("text-lg font-semibold text-[#111111]", className)} {...props}>
+    <h2 className={cn("text-lg font-semibold text-foreground", className)} {...props}>
       {children}
     </h2>
   )
@@ -59,7 +59,7 @@ export function DialogTitle({ className, children, ...props }: React.HTMLAttribu
 
 export function DialogDescription({ className, children, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
-    <p className={cn("text-sm text-[#858585]", className)} {...props}>
+    <p className={cn("text-sm text-secondary", className)} {...props}>
       {children}
     </p>
   )
