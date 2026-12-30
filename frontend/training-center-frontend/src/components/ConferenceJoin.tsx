@@ -12,17 +12,13 @@ interface ConferenceJoinProps {
 }
 
 export const ConferenceJoin: React.FC<ConferenceJoinProps> = ({ open, onOpenChange, conference }) => {
-  const [joinUrl, setJoinUrl] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const { token, userEmail } = useAuth()
-  const [username, setUsername] = useState(userEmail || '')
 
   useEffect(() => {
-    setUsername(userEmail || '')
-    setJoinUrl(null)
     setError(null)
-  }, [conference, open, userEmail])
+  }, [conference, open])
 
   const handleJoin = async () => {
     if (!conference.id) return
@@ -40,15 +36,16 @@ export const ConferenceJoin: React.FC<ConferenceJoinProps> = ({ open, onOpenChan
         throw new Error(errorData.message || 'Failed to generate join URL')
       }
       const data = await response.json()
-      setJoinUrl(data.joinUrl)
+      if (data.joinUrl) {
+        window.open(data.joinUrl, '_blank')
+        onOpenChange(false)
+      }
     } catch (e: any) {
       setError(e.message || 'Failed to join conference')
     } finally {
       setLoading(false)
     }
   }
-
-  const isJoinButtonDisabled = !username.trim()
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title={`Join Conference: ${conference.title}`}>
@@ -63,38 +60,14 @@ export const ConferenceJoin: React.FC<ConferenceJoinProps> = ({ open, onOpenChan
             <p className="text-xs text-[#858585] font-mono">{conference.meetingId}</p>
           </div>
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Your Name *</label>
-            <input
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="Enter your name to join"
-              className="w-full pl-4 pr-4 py-2 rounded-xl border border-[#EAEAEA] bg-[#FAFAF8] text-xs text-[#111111] outline-none focus:border-[#111111] transition-colors"
-            />
-            {isJoinButtonDisabled && <p className="text-xs text-rose-600 mt-1">Please enter your name</p>}
+            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Joining as</label>
+            <p className="text-xs text-[#858585] font-medium">{userEmail || 'Unknown user'}</p>
           </div>
           {error && <p className="text-xs text-rose-600">{error}</p>}
-          {joinUrl && (
-            <div>
-              <label className="text-sm font-medium text-[#111111] mb-1.5 block">Join Link</label>
-              <div className="flex gap-2">
-                <input
-                  value={joinUrl}
-                  readOnly
-                  className="flex-1 pl-4 pr-4 py-2 rounded-xl border border-[#EAEAEA] bg-[#FAFAF8] text-xs text-[#111111] outline-none"
-                />
-                <button
-                  onClick={() => navigator.clipboard.writeText(joinUrl)}
-                  className="px-4 py-2 rounded-xl border border-[#EAEAEA] bg-[#FAFAF8] text-xs font-medium text-[#111111] hover:bg-[#EAEAEA]/50 transition-colors"
-                >
-                  Copy
-                </button>
-              </div>
-            </div>
-          )}
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-            <Button type="button" onClick={handleJoin} disabled={loading || isJoinButtonDisabled}>
-              {loading ? 'Generating...' : 'Join Conference'}
+            <Button type="button" onClick={handleJoin} disabled={loading}>
+              {loading ? 'Joining...' : 'Join Conference'}
             </Button>
           </DialogFooter>
         </div>
