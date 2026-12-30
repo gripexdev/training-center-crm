@@ -106,6 +106,7 @@ public class ConferenceController {
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'TRAINER', 'STUDENT')")
     public ResponseEntity<Map<String, String>> getJoinUrl(@PathVariable Long id,
                                                           @RequestParam(defaultValue = "attendee") String role,
+                                                          @RequestParam(required = false) String displayName,
                                                           Authentication authentication) {
         // Security: students can only ever join as attendees, regardless of the requested role
         boolean isStudent = authentication.getAuthorities().stream()
@@ -132,7 +133,7 @@ public class ConferenceController {
                 return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
             }
         }
-        String username = authentication.getName();
+        String username = displayName != null && !displayName.isBlank() ? displayName : authentication.getName();
         String joinUrl = conferenceService.generateJoinUrl(id, username, role);
         return ResponseEntity.ok(Map.of("joinUrl", joinUrl));
     }

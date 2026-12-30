@@ -9,11 +9,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.net.URLEncoder;
 
 @Service
 @Transactional
@@ -82,11 +86,13 @@ public class ConferenceService {
                 conference.setBbbModeratorUrl((String) bbbResponse.get("moderatorUrl"));
             }
         } catch (Exception e) {
-            // BBB not available - use placeholder URLs for development
-            System.err.println("BBB not available, using placeholder URLs: " + e.getMessage());
-            conference.setBbbMeetingUrl("http://bbb.example.com/moderator/" + conference.getMeetingId());
-            conference.setBbbAttendeeUrl("http://bbb.example.com/attendee/" + conference.getMeetingId());
-            conference.setBbbModeratorUrl("http://bbb.example.com/moderator/" + conference.getMeetingId());
+            // BBB not available - generate mock join URLs with checksum for development
+            System.err.println("BBB not available, using mock URLs for development: " + e.getMessage());
+            String mockAttendeeUrl = generateMockJoinUrl(conference.getMeetingId(), "Attendee", conference.getTitle());
+            String mockModeratorUrl = generateMockJoinUrl(conference.getMeetingId(), "Moderator", conference.getTitle());
+            conference.setBbbMeetingUrl(mockModeratorUrl);
+            conference.setBbbAttendeeUrl(mockAttendeeUrl);
+            conference.setBbbModeratorUrl(mockModeratorUrl);
         }
 
         return conferenceRepository.save(conference);
@@ -145,12 +151,24 @@ public class ConferenceService {
         Conference conference = conferenceRepository.findById(conferenceId)
             .orElseThrow(() -> new IllegalArgumentException("Conference not found with id: " + conferenceId));
 
-        // If we already have a BBB URL, return it
+        // If we already have a BBB URL, return it with the username
         if ("moderator".equals(role) && conference.getBbbModeratorUrl() != null) {
-            return conference.getBbbModeratorUrl();
+            String baseUrl = conference.getBbbModeratorUrl();
+            // Check if URL already has query params
+            if (baseUrl.contains("?")) {
+                return baseUrl + "&userName=" + URLEncoder.encode(username, StandardCharsets.UTF_8);
+            } else {
+                return baseUrl + "?userName=" + URLEncoder.encode(username, StandardCharsets.UTF_8);
+            }
         }
         if ("attendee".equals(role) && conference.getBbbAttendeeUrl() != null) {
-            return conference.getBbbAttendeeUrl();
+            String baseUrl = conference.getBbbAttendeeUrl();
+            // Check if URL already has query params
+            if (baseUrl.contains("?")) {
+                return baseUrl + "&userName=" + URLEncoder.encode(username, StandardCharsets.UTF_8);
+            } else {
+                return baseUrl + "?userName=" + URLEncoder.encode(username, StandardCharsets.UTF_8);
+            }
         }
 
         // Otherwise generate a fresh join URL (if BBB is available)
@@ -158,8 +176,43 @@ public class ConferenceService {
         try {
             return bbbService.getJoinUrl(conference.getMeetingId(), username, role, userId);
         } catch (Exception e) {
-            // BBB not available - return placeholder URL
-            return "http://bbb.example.com/attendee/" + conference.getMeetingId();
+            // BBB not available - generate mock join URL with checksum
+            return generateMockJoinUrl(conference.getMeetingId(), username, role);
+        }
+    }
+
+    /**
+     * Generates a mock join URL with a valid checksum for development when BBB is unavailable.
+     * This allows the frontend to test conference joining without a real BBB server.
+     */
+    private String generateMockJoinUrl(String meetingId, String username, String role) {
+        try {
+            String bbbUrl = bbbService.getBbbUrl();
+            String secret = bbbService.getBbbSecret();
+
+            // Build params map (sorted alphabetically as per BBB API requirements)
+            String roleCapitalized = "attendee".equals(role.toLowerCase()) ? "Attendee" : "Moderator";
+            String params = "meetingID=" + URLEncoder.encode(meetingId, StandardCharsets.UTF_8) +
+                           "&role=" + URLEncoder.encode(roleCapitalized, StandardCharsets.UTF_8) +
+                           "&userName=" + URLEncoder.encode(username, StandardCharsets.UTF_8);
+
+            // Generate SHA1 checksum
+            String data = params + secret;
+            MessageDigest digest = MessageDigest.getInstance("SHA-1");
+            byte[] hash = digest.digest(data.getBytes(StandardCharsets.UTF_8));
+            StringBuilder checksum = new StringBuilder();
+            for (byte b : hash) {
+                String hex = Integer.toHexString(0xff & b);
+                if (hex.length() == 1) checksum.append('0');
+                checksum.append(hex);
+            }
+
+            return bbbUrl + "/api/join?" + params + "&checksum=" + checksum.toString();
+        } catch (NoSuchAlgorithmException e) {
+            // Fallback to basic mock URL if checksum fails
+            String roleCapitalized = "attendee".equals(role.toLowerCase()) ? "Attendee" : "Moderator";
+            return "http://localhost:8081/api/join?meetingID=" + meetingId +
+                   "&role=" + roleCapitalized + "&userName=" + username;
         }
     }
 

@@ -59,11 +59,12 @@ public class AuthController {
                 .map(a -> a.getAuthority().replace("ROLE_", ""))
                 .orElse("USER");
 
-            // Get the email from the User entity - try by username first, then by email
+            // Get the email and display name from the User entity - try by username first, then by email
             User user = userRepository.findByUsername(loginRequest.getUsername()).orElseGet(() ->
                 userRepository.findByEmail(loginRequest.getUsername()).orElse(null));
             String email = user != null ? user.getEmail() : userDetails.getUsername();
-            return ResponseEntity.ok(new AuthResponse(token, role, email));
+            String displayName = user != null ? buildDisplayName(user) : email;
+            return ResponseEntity.ok(new AuthResponse(token, role, email, displayName));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(new AuthResponse(null, null, null, "Invalid credentials"));
@@ -81,14 +82,16 @@ public class AuthController {
                 .findFirst()
                 .map(a -> a.getAuthority().replace("ROLE_", ""))
                 .orElse("USER");
-            // Get the email from the User entity - try by username first, then by email
+            // Get the email and display name from the User entity - try by username first, then by email
             User user = userRepository.findByUsername(username).orElseGet(() ->
                 userRepository.findByEmail(username).orElse(null));
             String email = user != null ? user.getEmail() : null;
+            String displayName = user != null ? buildDisplayName(user) : email;
             return ResponseEntity.ok(new UserInfoWithEmail(
                     userDetails.getUsername(),
                     email,
                     role,
+                    displayName,
                     userDetails.getAuthorities().stream()
                             .map(a -> a.getAuthority())
                             .collect(Collectors.toList()),
@@ -119,12 +122,22 @@ public class AuthController {
         private String token;
         private String role;
         private String email;
+        private String displayName;
         private String error;
 
         public AuthResponse(String token, String role, String email) {
             this.token = token;
             this.role = role;
             this.email = email;
+            this.displayName = email;
+            this.error = null;
+        }
+
+        public AuthResponse(String token, String role, String email, String displayName) {
+            this.token = token;
+            this.role = role;
+            this.email = email;
+            this.displayName = displayName;
             this.error = null;
         }
 
@@ -132,6 +145,7 @@ public class AuthController {
             this.token = token;
             this.role = role;
             this.email = email;
+            this.displayName = email;
             this.error = error;
         }
 
@@ -141,8 +155,22 @@ public class AuthController {
         public void setRole(String role) { this.role = role; }
         public String getEmail() { return email; }
         public void setEmail(String email) { this.email = email; }
+        public String getDisplayName() { return displayName != null ? displayName : email; }
+        public void setDisplayName(String displayName) { this.displayName = displayName; }
         public String getError() { return error; }
         public void setError(String error) { this.error = error; }
+    }
+
+    private String buildDisplayName(User user) {
+        StringBuilder sb = new StringBuilder();
+        if (user.getFirstName() != null && !user.getFirstName().isBlank()) {
+            sb.append(user.getFirstName());
+        }
+        if (user.getLastName() != null && !user.getLastName().isBlank()) {
+            if (sb.length() > 0) sb.append(' ');
+            sb.append(user.getLastName());
+        }
+        return sb.length() > 0 ? sb.toString() : user.getEmail();
     }
 
     public static class UserInfo {
@@ -171,14 +199,16 @@ public class AuthController {
     public static class UserInfoWithEmail {
         private String username;
         private String email;
+        private String displayName;
         private String role;
         private List<String> roles;
         private boolean enabled;
 
-        public UserInfoWithEmail(String username, String email, String role, List<String> roles, boolean enabled) {
+        public UserInfoWithEmail(String username, String email, String role, String displayName, List<String> roles, boolean enabled) {
             this.username = username;
             this.email = email;
             this.role = role;
+            this.displayName = displayName;
             this.roles = roles;
             this.enabled = enabled;
         }
@@ -187,6 +217,8 @@ public class AuthController {
         public void setUsername(String username) { this.username = username; }
         public String getEmail() { return email; }
         public void setEmail(String email) { this.email = email; }
+        public String getDisplayName() { return displayName != null ? displayName : email; }
+        public void setDisplayName(String displayName) { this.displayName = displayName; }
         public String getRole() { return role; }
         public void setRole(String role) { this.role = role; }
         public List<String> getRoles() { return roles; }
