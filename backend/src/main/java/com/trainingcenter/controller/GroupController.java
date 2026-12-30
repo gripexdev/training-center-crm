@@ -3,7 +3,9 @@ package com.trainingcenter.controller;
 import com.trainingcenter.dto.GroupDTO;
 import com.trainingcenter.entity.Group;
 import com.trainingcenter.entity.GroupStatus;
+import com.trainingcenter.entity.Trainer;
 import com.trainingcenter.repository.GroupRepository;
+import com.trainingcenter.repository.TrainerRepository;
 import com.trainingcenter.util.EnumUtils;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +23,9 @@ public class GroupController {
 
     @Autowired
     private GroupRepository groupRepository;
+
+    @Autowired
+    private TrainerRepository trainerRepository;
 
     @GetMapping("")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'TRAINER', 'STUDENT')")
@@ -50,7 +55,10 @@ public class GroupController {
             group.setName(groupDTO.getName());
             group.setDescription(groupDTO.getDescription());
             group.setCourseId(groupDTO.getCourseId());
-            group.setTrainerId(groupDTO.getTrainerId());
+            if (groupDTO.getTrainerId() != null) {
+                Optional<Trainer> trainerOpt = trainerRepository.findById(groupDTO.getTrainerId());
+                trainerOpt.ifPresent(trainer -> group.setTrainerId(trainer.getId()));
+            }
             group.setStartDate(groupDTO.getStartDate());
             group.setEndDate(groupDTO.getEndDate());
             group.setWeeklySchedule(groupDTO.getWeeklySchedule());
@@ -78,7 +86,10 @@ public class GroupController {
         group.setName(dto.getName());
         group.setDescription(dto.getDescription());
         group.setCourseId(dto.getCourseId());
-        group.setTrainerId(dto.getTrainerId());
+        if (dto.getTrainerId() != null) {
+            Optional<Trainer> trainerOpt = trainerRepository.findById(dto.getTrainerId());
+            trainerOpt.ifPresent(trainer -> group.setTrainerId(trainer.getId()));
+        }
         group.setStartDate(dto.getStartDate());
         group.setEndDate(dto.getEndDate());
         group.setWeeklySchedule(dto.getWeeklySchedule());

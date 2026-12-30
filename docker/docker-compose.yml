@@ -10,17 +10,6 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-
-  bbb:
-    image: bigbluebutton/bigbluebutton:latest
-    container_name: training-center-bbb
-    ports:
-      - "8081:80"
-    environment:
-      - FREE_BBB_HOST=bbb
-      - FREE_BBB_PORT=80
-    volumes:
-      - bbb_data:/var/lib/bigbluebutton
     restart: unless-stopped
 
   backend:
@@ -38,18 +27,19 @@ services:
           target: /app/pom.xml
     depends_on:
       - db
-      - bbb
     ports:
       - "8080:8080"
     environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/training_center_db
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://training-center-db:5432/training_center_db
       - SPRING_DATASOURCE_USERNAME=admin
       - SPRING_DATASOURCE_PASSWORD=admin_password
       - SPRING_FLYWAY_ENABLED=true
-      - BBB_URL=http://bbb:80
+      - BBB_URL=http://localhost:8081
       - BBB_SECRET=8cd4ef46e7a5cc80078c5f9b1d3e2f4a6b5c7d9e0f1a2b3c4d5e6f7a8b9c0d1e
     volumes:
       - maven_repo:/root/.m2
+      - uploads:/app/uploads
+    restart: unless-stopped
 
   frontend:
     build:
@@ -60,16 +50,14 @@ services:
       - backend
     ports:
       - "80:80"
-    develop:
-      watch:
-        - action: rebuild
-          path: ../frontend/training-center-frontend/src
-          target: /app/src
-        - action: rebuild
-          path: ../frontend/training-center-frontend/index.html
-          target: /app/index.html
+    restart: unless-stopped
 
 volumes:
   postgres_data:
   maven_repo:
-  bbb_data:
+  uploads:
+
+networks:
+  default:
+    external: true
+    name: docker_app-network

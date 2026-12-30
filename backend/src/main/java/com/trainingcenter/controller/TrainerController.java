@@ -36,6 +36,14 @@ public class TrainerController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    @GetMapping("/by-email")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'TRAINER', 'STUDENT')")
+    public ResponseEntity<Trainer> getTrainerByEmail(@RequestParam String email) {
+        return trainerRepository.findByEmail(email)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     @PostMapping("")
     public ResponseEntity<Trainer> createTrainer(@Valid @RequestBody TrainerDTO trainerDTO) {

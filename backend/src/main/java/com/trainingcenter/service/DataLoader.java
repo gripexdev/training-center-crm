@@ -90,6 +90,90 @@ public class DataLoader {
             adminUser.setActive(true);
             userRepository.save(adminUser);
 
+            // Seed trainer user if not exists - ensure trainer@training.local exists with correct credentials
+            // Find by email to ensure we update any existing trainer user
+            User trainerUser = userRepository.findByEmail("trainer@training.local").orElse(null);
+            Role trainerRole = roleRepository.findByName("TRAINER").orElseThrow();
+            if (trainerUser == null) {
+                trainerUser = new User();
+                trainerUser.setUsername("trainer");
+            }
+            trainerUser.setEmail("trainer@training.local");
+            trainerUser.setPassword(passwordEncoder.encode("Trainer123"));
+            trainerUser.setFirstName("Trainer");
+            trainerUser.setLastName("User");
+            trainerUser.setPhone("+212600000001");
+            trainerUser.setRoleId(trainerRole.getId());
+            trainerUser.setActive(true);
+            userRepository.save(trainerUser);
+
+            // Seed student user if not exists - ensure student@training.local exists with correct credentials
+            User studentUser = userRepository.findByEmail("student@training.local").orElse(null);
+            Role studentRole = roleRepository.findByName("STUDENT").orElseThrow();
+            if (studentUser == null) {
+                studentUser = new User();
+                studentUser.setUsername("student");
+            }
+            studentUser.setEmail("student@training.local");
+            studentUser.setPassword(passwordEncoder.encode("Student123"));
+            studentUser.setFirstName("Student");
+            studentUser.setLastName("User");
+            studentUser.setPhone("+212600000002");
+            studentUser.setRoleId(studentRole.getId());
+            studentUser.setActive(true);
+            userRepository.save(studentUser);
+
+            // Create Student entity for the user so frontend can fetch enrolled courses
+            if (studentRepository.findByEmail("student@training.local").isEmpty()) {
+                Student studentEntity = new Student();
+                studentEntity.setFirstName("Student");
+                studentEntity.setLastName("User");
+                studentEntity.setEmail("student@training.local");
+                studentEntity.setPhone("+212600000002");
+                studentEntity.setAddress("123 Student Street");
+                studentEntity.setCity("Casablanca");
+                studentEntity.setPostalCode("20000");
+                studentEntity.setCountry("Maroc");
+                studentEntity.setDateOfBirth(LocalDate.of(1995, 6, 15));
+                studentEntity.setGender("Male");
+                studentEntity.setLevel("BEGINNER");
+                studentEntity.setStatus(StudentStatus.ACTIVE);
+                studentRepository.save(studentEntity);
+            }
+
+            // Create Trainer entity for the user so frontend can fetch courses via /api/trainers/by-email
+            Trainer trainerEntity = trainerRepository.findByEmail("trainer@training.local").orElseGet(() -> {
+                Trainer t = new Trainer();
+                t.setFirstName("Trainer");
+                t.setLastName("User");
+                t.setEmail("trainer@training.local");
+                t.setPhone("+212600000001");
+                t.setSpecialization("General Training");
+                t.setBio("Primary trainer account for course management");
+                t.setHireDate(LocalDate.now());
+                t.setStatus(TrainerStatus.ACTIVE);
+                t.setSalaryMad(new BigDecimal("35000.00"));
+                return t;
+            });
+            Trainer savedTrainer = trainerRepository.save(trainerEntity);
+
+            // Ensure trainer has at least one course assigned
+            boolean trainerHasCourse = courseRepository.existsByTrainerId(savedTrainer.getId());
+            if (!trainerHasCourse) {
+                Course course1 = new Course();
+                course1.setTitle("Java Full Stack Development");
+                course1.setDescription("Complete Java full stack training covering Spring Boot, REST API, and React");
+                course1.setCategory("Programming");
+                course1.setLevel("BEGINNER");
+                course1.setDurationWeeks(12);
+                course1.setDurationHours(120);
+                course1.setPriceMad(new BigDecimal("35000.00"));
+                course1.setCapacity(20);
+                course1.setTrainerId(savedTrainer.getId());
+                course1.setStatus(CourseStatus.ACTIVE);
+                courseRepository.save(course1);
+            }
+
             // Seed sample trainers if not exist
             if (trainerRepository.count() == 0) {
                 Trainer trainer1 = new Trainer();

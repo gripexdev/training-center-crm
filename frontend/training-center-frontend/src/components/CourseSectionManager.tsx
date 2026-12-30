@@ -468,7 +468,7 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
                       <input
                         type="file"
                         className="hidden"
-                        accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.mp4,.webm"
+                        accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.mp4,.webm,.zip"
                         onChange={handleFileUpload}
                         disabled={uploading}
                       />

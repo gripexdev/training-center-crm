@@ -4,7 +4,7 @@ import { Calendar, User, GraduationCap, CreditCard } from 'lucide-react'
 import { StatusBadge } from './shared/StatusBadge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card'
 import { Button } from './ui/button'
-import { CoursePortal } from './CoursePortal'
+import CoursePortal from './CoursePortal'
 import { CourseDetailView } from './CourseDetailView'
 import { CourseSectionManager } from './CourseSectionManager'
 import { isEditorRole } from '../types/courseSection'
@@ -198,8 +198,9 @@ export const StudentDashboard: React.FC = () => {
         'Authorization': `Bearer ${token}`
       }
 
-      // For editors (teachers/trainers/admins), skip student-specific data loading
-      // and just show the course portal and content management
+      // For editors (teachers/trainers), skip student-specific data loading
+      // They will see the CoursePortal via the editor flow
+      // Set loading to false so the CoursePortal will be shown
       if (editor) {
         setLoading(false)
         return
@@ -398,27 +399,21 @@ export const StudentDashboard: React.FC = () => {
     )
   }
 
-  // For editors (teachers/trainers), show course content manager without student-specific data
-  if (editor) {
-    return (
-      <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold text-[#111111]">
-            Welcome, {userRole === 'TRAINER' ? 'Trainer' : userRole}
-          </h1>
-          <p className="text-secondary">Course Content Management Portal</p>
-        </div>
-        <CoursePortal />
-      </div>
-    )
-  }
-
   if (error || !student) {
+    // For editors, show the CoursePortal
+    if (editor) {
+      return <CoursePortal />
+    }
     return (
       <div className="p-6">
         <p className="text-rose-600">{error || 'Student not found'}</p>
       </div>
     )
+  }
+
+  // For editors, show the CoursePortal
+  if (editor) {
+    return <CoursePortal />
   }
 
   const liveConferences = student.conferences.filter(c => c.status === 'LIVE')

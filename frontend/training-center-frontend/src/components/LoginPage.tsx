@@ -11,8 +11,8 @@ export const LoginPage: React.FC = () => {
   const { login } = useAuth()
   const navigate = useNavigate()
 
-  const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault()  // Prevent default form submission
     setLoading(true)
     setError(null)
     try {
@@ -21,8 +21,9 @@ export const LoginPage: React.FC = () => {
       await login(username, password)
 
       // Read the role that was just persisted to decide the landing page.
+      // TRAINER and STUDENT both see the same student dashboard layout
       const role = localStorage.getItem('userRole')
-      if (role === 'STUDENT' || role === 'TRAINEE') {
+      if (role === 'STUDENT' || role === 'TRAINER' || role === 'TRAINEE') {
         navigate('/student', { replace: true })
       } else {
         navigate('/', { replace: true })

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+﻿import React, { useState, useEffect } from 'react'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Dialog, DialogFooter } from './ui/dialog'
@@ -39,8 +39,7 @@ export const ConferenceForm: React.FC<ConferenceFormProps> = ({ open, onOpenChan
   const validate = (): boolean => {
     const e: Record<string, string> = {}
     if (!title.trim()) e.title = 'Conference title is required'
-    if (!meetingId.trim()) e.meetingId = 'Meeting ID is required'
-    else if (!/^[a-zA-Z0-9_-]+$/.test(meetingId)) e.meetingId = 'Meeting ID must contain only letters, numbers, hyphens, and underscores'
+    if (meetingId && !/^[a-zA-Z0-9_-]+$/.test(meetingId)) e.meetingId = 'Meeting ID must contain only letters, numbers, hyphens, and underscores'
     if (!scheduledDate) e.scheduledDate = 'Scheduled date is required'
     if (!durationMinutes.trim()) e.durationMinutes = 'Duration is required'
     else if (isNaN(Number(durationMinutes)) || Number(durationMinutes) < 15) e.durationMinutes = 'Duration must be at least 15 minutes'
@@ -79,8 +78,8 @@ export const ConferenceForm: React.FC<ConferenceFormProps> = ({ open, onOpenChan
             <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Description of the live session..." />
           </div>
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Meeting ID *</label>
-            <Input value={meetingId} onChange={(e) => setMeetingId(e.target.value)} placeholder="weekly-session-101" />
+            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Meeting ID</label>
+            <Input value={meetingId} onChange={(e) => setMeetingId(e.target.value)} placeholder="weekly-session-101 (optional)" />
             {errors.meetingId && <p className="text-xs text-rose-600 mt-1">{errors.meetingId}</p>}
           </div>
           <div className="grid grid-cols-2 gap-4">

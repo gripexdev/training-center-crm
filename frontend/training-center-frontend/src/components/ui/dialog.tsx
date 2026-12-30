@@ -35,6 +35,36 @@ export function Dialog({ open, onOpenChange, children, title }: DialogProps) {
   )
 }
 
+export function DialogContent({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={cn("space-y-4", className)} {...props}>
+      {children}
+    </div>
+  )
+}
+
+export function DialogHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={cn("flex items-center justify-between mb-4", className)} {...props} />
+  )
+}
+
+export function DialogTitle({ className, children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
+  return (
+    <h2 className={cn("text-lg font-semibold text-[#111111]", className)} {...props}>
+      {children}
+    </h2>
+  )
+}
+
+export function DialogDescription({ className, children, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
+  return (
+    <p className={cn("text-sm text-[#858585]", className)} {...props}>
+      {children}
+    </p>
+  )
+}
+
 export function DialogFooter({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return <div className={cn("flex justify-end gap-2 mt-6", className)} {...props} />
 }

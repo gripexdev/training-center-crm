@@ -34,7 +34,7 @@ public class StudentController {
     }
 
     @GetMapping("/by-email")
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'STUDENT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'STUDENT', 'TRAINER')")
     public ResponseEntity<Student> getStudentByEmail(@RequestParam String email) {
         return studentRepository.findByEmail(email)
                 .map(ResponseEntity::ok)

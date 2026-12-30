@@ -15,4 +15,6 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
     List<Course> findByTrainerId(Long trainerId);
 
     List<Course> findByCategory(String category);
+
+    boolean existsByTrainerId(Long trainerId);
 }

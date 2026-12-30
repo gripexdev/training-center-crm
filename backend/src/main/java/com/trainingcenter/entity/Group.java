@@ -27,13 +27,13 @@ public class Group {
     @Column(name = "course_id")
     private Long courseId;
 
-    @Column(name = "trainer_id", insertable = false, updatable = false)
-    private Long trainerId;
-
     @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "trainer_id")
     private Trainer assignedTrainer;
+
+    @Column(name = "trainer_id", insertable = false, updatable = false)
+    private Long trainerId;
 
     @Column(name = "start_date", nullable = false)
     private LocalDate startDate;
@@ -60,7 +60,7 @@ public class Group {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    @Column(name = "updated_at")
+    @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
     @JsonIgnore
@@ -74,6 +74,7 @@ public class Group {
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
         if (currentStudents == null) {
             currentStudents = 0;
         }
@@ -99,8 +100,15 @@ public class Group {
     public void setDescription(String description) { this.description = description; }
     public Long getCourseId() { return courseId; }
     public void setCourseId(Long courseId) { this.courseId = courseId; }
-    public Long getTrainerId() { return trainerId; }
-    public void setTrainerId(Long trainerId) { this.trainerId = trainerId; }
+
+    public Long getTrainerId() {
+        return trainerId;
+    }
+
+    public void setTrainerId(Long trainerId) {
+        this.trainerId = trainerId;
+    }
+
     public LocalDate getStartDate() { return startDate; }
     public void setStartDate(LocalDate startDate) { this.startDate = startDate; }
     public LocalDate getEndDate() { return endDate; }

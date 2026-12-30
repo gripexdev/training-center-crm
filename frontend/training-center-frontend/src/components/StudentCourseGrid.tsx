@@ -1,9 +1,8 @@
-import React, { useState, useMemo } from 'react'
+import React, { useMemo } from 'react'
 import { motion } from 'framer-motion'
-import { BookOpen, Search, ChevronRight } from 'lucide-react'
+import { BookOpen, ChevronRight, Users, BarChart3 } from 'lucide-react'
 import { Card, CardContent } from './ui/card'
 import { Button } from './ui/button'
-import { Input } from './ui/input'
 import { Badge } from './ui/badge'
 import { Progress } from './ui/progress'
 
@@ -14,6 +13,7 @@ interface Course {
   category: string
   level: string
   status: string
+  trainerId?: number
   currentEnrollment?: number
   capacity?: number
 }
@@ -29,7 +29,9 @@ interface Enrollment {
 interface StudentCourseGridProps {
   courses: Course[]
   enrollments: Enrollment[]
-  onSelectCourse: (courseId: number) => void
+  onSelectCourse: (courseId: number, title?: string) => void
+  onEditCourse?: (courseId: number, title?: string) => void
+  isEditor?: boolean
 }
 
 const categoryColors: Record<string, string> = {
@@ -45,23 +47,14 @@ const levelColors: Record<string, string> = {
   Advanced: 'bg-rose-50 text-rose-700',
 }
 
-export const StudentCourseGrid: React.FC<StudentCourseGridProps> = ({ courses, enrollments, onSelectCourse }) => {
-  const [searchQuery, setSearchQuery] = useState('')
-  const [filterCategory, setFilterCategory] = useState<string>('all')
-
-  const categories = useMemo(() => {
-    const cats = new Set(courses.map(c => c.category).filter(Boolean))
-    return ['all', ...Array.from(cats)]
-  }, [courses])
-
-  const filteredCourses = useMemo(() => {
-    return courses.filter(course => {
-      const matchesSearch = course.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (course.description || '').toLowerCase().includes(searchQuery.toLowerCase())
-      const matchesCategory = filterCategory === 'all' || course.category === filterCategory
-      return matchesSearch && matchesCategory
-    })
-  }, [courses, searchQuery, filterCategory])
+export const StudentCourseGrid: React.FC<StudentCourseGridProps> = ({
+  courses,
+  enrollments,
+  onSelectCourse,
+  onEditCourse,
+  isEditor = false,
+}) => {
+  const filteredCourses = useMemo(() => courses, [courses])
 
   const getProgress = (courseId: number) => {
     const enrollment = enrollments.find(e => e.courseId === courseId)
@@ -71,47 +64,25 @@ export const StudentCourseGrid: React.FC<StudentCourseGridProps> = ({ courses, e
     return Math.round(((enrollment.paidFeesMad || 0) / total) * 100)
   }
 
+  const userEnrollments = (courseId: number) => enrollments.find(e => e.courseId === courseId)
+
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-bold text-[#111111]">My Courses</h2>
-          <p className="text-sm text-[#858585] mt-1">Continue your learning journey</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#858585]" />
-            <Input
-              placeholder="Search courses..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 w-64"
-            />
-          </div>
-          <select
-            value={filterCategory}
-            onChange={(e) => setFilterCategory(e.target.value)}
-            className="h-10 rounded-xl border border-[#EAEAEA] bg-white px-3 text-sm text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#A4E45B]"
-          >
-            {categories.map(cat => (
-              <option key={cat} value={cat}>{cat === 'all' ? 'All Categories' : cat}</option>
-            ))}
-          </select>
-        </div>
-      </div>
-
       {/* Course Grid */}
       {filteredCourses.length === 0 ? (
         <div className="text-center py-16">
           <BookOpen className="w-12 h-12 text-[#EAEAEA] mx-auto mb-4" />
-          <p className="text-[#858585]">No courses found</p>
+          <p className="text-[#858585]">
+            {isEditor ? 'No courses found' : 'No courses found'}
+          </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredCourses.map((course, index) => {
             const progress = getProgress(course.id)
-            const enrollment = enrollments.find(e => e.courseId === course.id)
+            const enrollment = userEnrollments(course.id)
+            const instructorMode = isEditor && course.trainerId
+
             return (
               <motion.div
                 key={course.id}
@@ -126,39 +97,76 @@ export const StudentCourseGrid: React.FC<StudentCourseGridProps> = ({ courses, e
                   {/* Cover Graphic */}
                   <div className="h-32 bg-gradient-to-br from-[#111111] to-[#333333] relative flex items-center justify-center">
                     <BookOpen className="w-12 h-12 text-[#A4E45B] opacity-80" />
-                    <div className="absolute top-3 right-3">
+                    <div className="absolute top-3 right-3 flex flex-col gap-1">
                       <Badge className={categoryColors[course.category] || 'bg-gray-100 text-gray-800'}>
                         {course.category || 'General'}
                       </Badge>
-                    </div>
-                    {course.level && (
-                      <div className="absolute bottom-3 left-3">
+                      {course.level && (
                         <Badge className={levelColors[course.level] || 'bg-gray-50 text-gray-700'}>
                           {course.level}
                         </Badge>
-                      </div>
-                    )}
+                      )}
+                      {instructorMode && (
+                        <Badge className="bg-green-100 text-green-800 text-xs">
+                          Your Course
+                        </Badge>
+                      )}
+                    </div>
                   </div>
                   <CardContent className="p-5 flex-1 flex flex-col">
                     <h3 className="font-semibold text-[#111111] text-base leading-tight">{course.title}</h3>
                     <p className="text-xs text-[#858585] mt-2 line-clamp-2 flex-1">{course.description || 'No description available.'}</p>
 
-                    {/* Progress */}
+                    {/* Progress or Instructor Stats */}
                     <div className="mt-4">
-                      <div className="flex items-center justify-between text-xs text-[#858585] mb-1">
-                        <span>Progress</span>
-                        <span className="font-medium text-[#111111]">{progress}%</span>
-                      </div>
-                      <Progress value={progress} className="h-2" />
+                      {isEditor && instructorMode && enrollment ? (
+                        <div className="flex items-center gap-3 text-xs text-[#858585]">
+                          <div className="flex items-center gap-1">
+                            <Users className="w-3 h-3" />
+                            <span>{enrollment.paidFeesMad || 0} enrolled</span>
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <BarChart3 className="w-3 h-3" />
+                            <span>{progress}% complete</span>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="flex items-center justify-between text-xs text-[#858585] mb-1">
+                            <span>Progress</span>
+                            <span className="font-medium text-[#111111]">{progress}%</span>
+                          </div>
+                          <Progress value={progress} className="h-2" />
+                        </>
+                      )}
                     </div>
 
                     {/* Footer */}
                     <div className="flex items-center justify-between mt-4 pt-4 border-t border-[#EAEAEA]">
                       <span className="text-xs text-[#858585]">
-                        {enrollment?.status || 'Enrolled'}
+                        {isEditor && instructorMode
+                          ? (enrollment?.status || 'In Progress')
+                          : (enrollment?.status || 'Enrolled')}
                       </span>
-                      <Button variant="ghost" size="sm" className="gap-1 text-[#111111] hover:text-[#A4E45B]">
-                        Enter <ChevronRight className="w-4 h-4" />
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className={`gap-1 ${
+                          isEditor && instructorMode
+                            ? 'text-[#111111] hover:text-[#A4E45B]'
+                            : 'text-[#111111] hover:text-[#A4E45B]'
+                        }`}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          if (isEditor && instructorMode && onEditCourse) {
+                            onEditCourse(course.id, course.title)
+                          } else {
+                            onSelectCourse(course.id, course.title)
+                          }
+                        }}
+                      >
+                        {isEditor && instructorMode ? 'Edit' : 'Enter'}
+                        <ChevronRight className="w-4 h-4" />
                       </Button>
                     </div>
                   </CardContent>

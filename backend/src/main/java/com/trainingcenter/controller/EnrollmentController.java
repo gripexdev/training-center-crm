@@ -34,6 +34,12 @@ public class EnrollmentController {
         return ResponseEntity.ok(enrollmentRepository.findByStudentId(studentId));
     }
 
+    @GetMapping("/course/{courseId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'TRAINER')")
+    public ResponseEntity<List<Enrollment>> getEnrollmentsByCourseId(@PathVariable Long courseId) {
+        return ResponseEntity.ok(enrollmentRepository.findByCourseId(courseId));
+    }
+
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     public ResponseEntity<Enrollment> getEnrollmentById(@PathVariable Long id) {

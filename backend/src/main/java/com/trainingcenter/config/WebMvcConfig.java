@@ -12,7 +12,9 @@ public class WebMvcConfig implements WebMvcConfigurer {
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         // Serve uploaded course content files from the "uploads" directory
+        // Use absolute path for Docker volume mounting
+        String uploadDir = System.getenv().getOrDefault("UPLOAD_DIR", "/app/uploads");
         registry.addResourceHandler("/uploads/**")
-                .addResourceLocations(Paths.get("uploads").toAbsolutePath().toUri().toString());
+                .addResourceLocations(Paths.get(uploadDir).toUri().toString());
     }
 }

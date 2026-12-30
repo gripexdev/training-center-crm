@@ -39,8 +39,12 @@ public class Attendance {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    @Column(name = "updated_at")
+    @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
+
+    public Attendance() {
+        // Default constructor required by JPA
+    }
 
     @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
@@ -55,6 +59,7 @@ public class Attendance {
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
     }
 
     @PreUpdate

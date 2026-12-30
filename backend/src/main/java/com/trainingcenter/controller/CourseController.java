@@ -2,7 +2,9 @@ package com.trainingcenter.controller;
 
 import com.trainingcenter.dto.CourseDTO;
 import com.trainingcenter.entity.Course;
+import com.trainingcenter.entity.Trainer;
 import com.trainingcenter.repository.CourseRepository;
+import com.trainingcenter.repository.TrainerRepository;
 import com.trainingcenter.util.EnumUtils;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +13,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/courses")
@@ -18,6 +21,9 @@ public class CourseController {
 
     @Autowired
     private CourseRepository courseRepository;
+
+    @Autowired
+    private TrainerRepository trainerRepository;
 
     @GetMapping("")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'TRAINER', 'STUDENT')")
@@ -33,7 +39,7 @@ public class CourseController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'TRAINER')")
     @PostMapping("")
     public ResponseEntity<Course> createCourse(@Valid @RequestBody CourseDTO courseDTO) {
         Course course = new Course();
@@ -45,12 +51,15 @@ public class CourseController {
         course.setDurationHours(courseDTO.getDurationHours());
         course.setPriceMad(courseDTO.getPriceMad());
         course.setCapacity(courseDTO.getCapacity());
-        course.setTrainerId(courseDTO.getTrainerId());
+        if (courseDTO.getTrainerId() != null) {
+            Optional<Trainer> trainerOpt = trainerRepository.findById(courseDTO.getTrainerId());
+            trainerOpt.ifPresent(course::setAssignedTrainer);
+        }
         course.setStatus(EnumUtils.toCourseStatus(courseDTO.getStatus()));
         return ResponseEntity.ok(courseRepository.save(course));
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'TRAINER')")
     @PutMapping("/{id}")
     public ResponseEntity<Course> updateCourse(@PathVariable Long id, @Valid @RequestBody CourseDTO courseDTO) {
         return courseRepository.findById(id).map(course -> {
@@ -62,13 +71,17 @@ public class CourseController {
             course.setDurationHours(courseDTO.getDurationHours());
             course.setPriceMad(courseDTO.getPriceMad());
             course.setCapacity(courseDTO.getCapacity());
-            course.setTrainerId(courseDTO.getTrainerId());
+            if (courseDTO.getTrainerId() != null) {
+                Optional<Trainer> trainerOpt = trainerRepository.findById(courseDTO.getTrainerId());
+                trainerOpt.ifPresent(course::setAssignedTrainer);
+            }
+            course.setStatus(EnumUtils.toCourseStatus(courseDTO.getStatus()));
             final Course updatedCourse = courseRepository.save(course);
             return ResponseEntity.ok(updatedCourse);
         }).orElse(ResponseEntity.notFound().build());
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'TRAINER')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCourse(@PathVariable Long id) {
         if (courseRepository.existsById(id)) {

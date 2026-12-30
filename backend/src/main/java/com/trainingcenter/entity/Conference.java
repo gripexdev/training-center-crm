@@ -21,9 +21,8 @@ public class Conference {
     @Column(name = "description", length = 1000)
     private String description;
 
-    @NotBlank
     @Size(max = 100)
-    @Column(name = "meeting_id", nullable = false, unique = true)
+    @Column(name = "meeting_id", unique = true, updatable = false)
     private String meetingId;
 
     @Column(name = "bbb_meeting_url", length = 500)
@@ -54,7 +53,7 @@ public class Conference {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    @Column(name = "updated_at")
+    @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
     @PrePersist

@@ -103,6 +103,8 @@ function AdminLayout() {
 
 function StudentLayout() {
   const { userRole, logout } = useAuth()
+  const isTrainer = userRole === 'TRAINER' || userRole === 'TRAINEE'
+
   return (
     <div className="min-h-screen bg-[#FAFAF8] text-[#111111] font-inter">
       <header className="fixed top-0 left-0 right-0 h-16 bg-white/85 backdrop-blur-md border-b border-border z-10">
@@ -117,10 +119,23 @@ function StudentLayout() {
           </div>
         </div>
       </header>
-      <main className="pt-24 px-6 pb-12 max-w-7xl mx-auto">
+      {isTrainer && (
+        <nav className="fixed top-16 left-0 right-0 h-12 bg-white border-b border-border z-10">
+          <div className="max-w-7xl mx-auto px-6 flex gap-2">
+            <Link to="." className="px-4 py-2 text-sm font-medium text-secondary hover:text-primary hover:bg-border/50 rounded-lg">
+              Dashboard
+            </Link>
+            <Link to="conferences" className="px-4 py-2 text-sm font-medium text-secondary hover:text-primary hover:bg-border/50 rounded-lg">
+              Conferences
+            </Link>
+          </div>
+        </nav>
+      )}
+      <main className={`pt-36 px-6 pb-12 max-w-7xl mx-auto ${isTrainer ? 'ml-0' : 'ml-0'}`}>
         <Routes>
-          <Route path="/student" element={<StudentDashboard />} />
-          <Route path="*" element={<Navigate to="/student" replace />} />
+          <Route index element={<StudentDashboard />} />
+          {isTrainer && <Route path="conferences" element={<ConferenceTable />} />}
+          <Route path="*" element={<Navigate to=".." replace />} />
         </Routes>
       </main>
     </div>
@@ -146,6 +161,7 @@ export function App() {
 
 function RoleRouter() {
   const { userRole } = useAuth()
+  // Trainer goes to StudentLayout so they see the CourseContent Manager editor UI
   if (userRole === 'STUDENT' || userRole === 'TRAINEE' || userRole === 'TRAINER') {
     return <StudentLayout />
   }

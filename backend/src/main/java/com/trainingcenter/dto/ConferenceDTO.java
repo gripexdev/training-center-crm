@@ -14,7 +14,6 @@ public class ConferenceDTO {
     @Size(max = 1000, message = "Description must not exceed 1000 characters")
     private String description;
 
-    @NotBlank(message = "Meeting ID is required")
     @Size(max = 100, message = "Meeting ID must not exceed 100 characters")
     @Pattern(regexp = "^[a-zA-Z0-9_-]+$", message = "Meeting ID must contain only letters, numbers, hyphens, and underscores")
     private String meetingId;
