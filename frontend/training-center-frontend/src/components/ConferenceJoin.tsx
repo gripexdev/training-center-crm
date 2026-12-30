@@ -15,14 +15,14 @@ export const ConferenceJoin: React.FC<ConferenceJoinProps> = ({ open, onOpenChan
   const [joinUrl, setJoinUrl] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [username, setUsername] = useState('')
-  const { token } = useAuth()
+  const { token, userEmail } = useAuth()
+  const [username, setUsername] = useState(userEmail || '')
 
   useEffect(() => {
-    setUsername('')
+    setUsername(userEmail || '')
     setJoinUrl(null)
     setError(null)
-  }, [conference, open])
+  }, [conference, open, userEmail])
 
   const handleJoin = async () => {
     if (!conference.id) return
