@@ -202,7 +202,7 @@ test.describe('Web UI Authentication Flow', () => {
 
   test('Trainer login returns correct role and can access admin layout', async ({ request }) => {
     const response = await request.post('http://localhost:8080/api/auth/login', {
-      data: { username: 'trainer@training.local', password: 'Admin123' },
+      data: { username: 'trainer@training.local', password: 'Trainer123' },
       headers: { 'Content-Type': 'application/json' }
     });
 
@@ -220,20 +220,20 @@ test.describe('Web UI Authentication Flow', () => {
 
     // Fill in credentials
     await page.fill('input[id="username"]', 'trainer@training.local');
-    await page.fill('input[id="password"]', 'Admin123');
+    await page.fill('input[id="password"]', 'Trainer123');
 
     // Submit login form
     await page.click('button[type="submit"]');
 
-    // Trainer should be routed to student layout (same as student, but with management capabilities)
-    await page.waitForURL(/\/(student|$)/, { timeout: 15000 });
+    // Trainer should be routed to root (student layout with management capabilities)
+    await page.waitForURL(/\/$/, { timeout: 15000 });
 
     // Verify trainer role badge is visible in header
     const roleBadge = await page.locator('[data-role-badge="TRAINER"]');
     await expect(roleBadge).toBeVisible();
 
-    // Verify student dashboard title is visible
-    const title = await page.locator('h1:has-text("Welcome, Trainer")');
+    // Verify course content manager title is visible for trainer
+    const title = await page.locator('h1:has-text("Course Content Manager")');
     await expect(title).toBeVisible({ timeout: 15000 });
   });
 

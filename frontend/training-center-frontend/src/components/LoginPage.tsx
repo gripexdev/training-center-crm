@@ -21,10 +21,10 @@ export const LoginPage: React.FC = () => {
       await login(username, password)
 
       // Read the role that was just persisted to decide the landing page.
-      // TRAINER and STUDENT both see the same student dashboard layout
+      // TRAINER, TRAINEE and STUDENT all see the same student dashboard layout
       const role = localStorage.getItem('userRole')
       if (role === 'STUDENT' || role === 'TRAINER' || role === 'TRAINEE') {
-        navigate('/student', { replace: true })
+        navigate('/', { replace: true })
       } else {
         navigate('/', { replace: true })
       }
