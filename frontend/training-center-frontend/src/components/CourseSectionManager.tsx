@@ -10,7 +10,6 @@ import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Badge } from './ui/badge'
 import { Dialog, DialogFooter } from './ui/dialog'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select'
 import { useAuth } from './AuthContext'
 import type { CourseSection, CourseSectionItem, ItemType } from '../types/courseSection'
 
@@ -416,15 +415,36 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
           <Card className="p-6">
             <div className="space-y-4 max-h-[70vh] overflow-y-auto">
               <div>
-                <label className="text-sm font-medium text-[#111111] mb-1.5 block">Content Type</label>
-                <Select value={itemForm.itemType} onValueChange={(v) => setItemForm(prev => ({ ...prev, itemType: v as ItemType }))}>
-                  <SelectTrigger><SelectValue>{ITEM_TYPE_META[itemForm.itemType]?.label}</SelectValue></SelectTrigger>
-                  <SelectContent>
-                    {Object.entries(ITEM_TYPE_META).map(([k, m]) => (
-                      <SelectItem key={k} value={k}>{m.label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <label className="text-sm font-medium text-[#111111] mb-2 block">Content Type</label>
+                <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
+                  {Object.entries(ITEM_TYPE_META).map(([k, m]) => {
+                    const Icon = m.icon
+                    const isSelected = itemForm.itemType === k
+                    const [textColor, bgColor] = m.color.split(' ')
+                    return (
+                      <button
+                        key={k}
+                        type="button"
+                        onClick={() => setItemForm(prev => ({ ...prev, itemType: k as ItemType }))}
+                        className={`relative flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 transition-all duration-200 ${
+                          isSelected
+                            ? `border-current ${textColor} ${bgColor} shadow-lg`
+                            : 'border-[#EAEAEA] hover:border-[#A4E45B] hover:bg-[#FAFAF8] text-[#858585]'
+                        }`}
+                        title={m.label}
+                      >
+                        <div className={`p-2 rounded-lg ${isSelected ? 'bg-white/30' : ''}`}>
+                          <Icon className={`w-5 h-5 ${isSelected ? textColor : 'text-[#858585]'} transition-colors`} />
+                        </div>
+                        <span className="text-xs font-medium truncate max-w-[70px] text-center">{m.label}</span>
+                        {isSelected && (
+                          <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-current text-white flex items-center justify-center">
+                            <svg className="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" /></svg></div>
+                        )}
+                      </button>
+                    )
+                  })}
+                </div>
               </div>
 
               <div>
@@ -437,29 +457,49 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
                 <Input value={itemForm.description} onChange={e => setItemForm(prev => ({ ...prev, description: e.target.value }))} placeholder="Optional description" />
               </div>
 
-              {/* Conference picker */}
+              {/* Conference picker - icon buttons */}
               {itemForm.itemType === 'CONFERENCE' && (
-                <div>
+                <div className="space-y-3">
                   <div className="flex items-center gap-2 mb-2">
                     <label className="text-sm font-medium text-[#111111]">Select Conference</label>
-                    <Button size="sm" onClick={() => setCreatingConference(true)} disabled={creatingConfLoading}>
-                      <Plus className="w-3 h-3" /> New
+                    <Button size="sm" onClick={() => setCreatingConference(true)} disabled={creatingConfLoading} className="gap-1.5">
+                      <Plus className="w-3 h-3" /> New Conference
                     </Button>
                   </div>
-                  <Select
-                    value={itemForm.conferenceId?.toString() || ''}
-                    onValueChange={(v) => setItemForm(prev => ({ ...prev, conferenceId: v ? Number(v) : null }))}
-                  >
-                    <SelectTrigger><SelectValue placeholder="Choose a conference" /></SelectTrigger>
-                    <SelectContent>
-                      {conferences.length > 0 ? conferences.map(c => (
-                        <SelectItem key={c.id} value={String(c.id)}>{c.title}</SelectItem>
-                      )) : (
-                        <SelectItem value="" disabled>No conferences available</SelectItem>
-                      )}
-                    </SelectContent>
-                  </Select>
-                  <p className="text-xs text-[#858585] mt-1">
+                  <div className="grid grid-cols-1 gap-2">
+                    {conferences.length > 0 ? (
+                      conferences.map(c => (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() => setItemForm(prev => ({ ...prev, conferenceId: c.id }))}
+                          className={`flex items-center gap-3 p-3 rounded-xl border transition-all ${
+                            itemForm.conferenceId === c.id
+                              ? 'border-[#A4E45B] bg-[#FAFAF8]'
+                              : 'border-[#EAEAEA] hover:border-[#A4E45B]'
+                          }`}
+                        >
+                          <div className="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center">
+                            <VideoIcon className="w-4 h-4 text-emerald-600" />
+                          </div>
+                          <div className="flex-1 text-left">
+                            <p className="text-sm font-medium text-[#111111] truncate">{c.title}</p>
+                            {c.status && <p className="text-xs text-[#858585] capitalize">{c.status.toLowerCase()}</p>}
+                          </div>
+                          {itemForm.conferenceId === c.id && (
+                            <svg className="w-4 h-4 text-[#A4E45B] mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
+                            </svg>
+                          )}
+                        </button>
+                      ))
+                    ) : (
+                      <div className="p-3 rounded-xl border border-[#EAEAEA] bg-[#FAFAF8] text-center">
+                        <p className="text-sm text-[#858585]">No conferences available</p>
+                      </div>
+                    )}
+                  </div>
+                  <p className="text-xs text-[#858585]">
                     Don't see your conference? Create one below or in the Conferences tab first.
                   </p>
                 </div>
@@ -480,13 +520,30 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
                     </div>
                     <div>
                       <label className="text-xs font-medium text-[#858585] mb-1 block">Status</label>
-                      <Select value={newConfStatus} onValueChange={setNewConfStatus}>
-                        <SelectTrigger><SelectValue placeholder="Scheduled" /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="SCHEDULED">Scheduled</SelectItem>
-                          <SelectItem value="RUNNING">Running</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setNewConfStatus('SCHEDULED')}
+                          className={`p-2.5 rounded-xl border text-sm font-medium transition-all ${
+                            newConfStatus === 'SCHEDULED'
+                              ? 'border-[#A4E45B] bg-[#FAFAF8] text-[#111111]'
+                              : 'border-[#EAEAEA] text-[#858585] hover:border-[#A4E45B]'
+                          }`}
+                        >
+                          Scheduled
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setNewConfStatus('RUNNING')}
+                          className={`p-2.5 rounded-xl border text-sm font-medium transition-all ${
+                            newConfStatus === 'RUNNING'
+                              ? 'border-[#A4E45B] bg-[#FAFAF8] text-[#111111]'
+                              : 'border-[#EAEAEA] text-[#858585] hover:border-[#A4E45B]'
+                          }`}
+                        >
+                          Running
+                        </button>
+                      </div>
                     </div>
                   </div>
                   <div className="flex gap-2 justify-end pt-2">
