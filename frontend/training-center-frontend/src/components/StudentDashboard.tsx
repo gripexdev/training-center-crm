@@ -181,7 +181,7 @@ interface StudentWithDetails extends Student {
 }
 
 export const StudentDashboard: React.FC = () => {
-  const { userEmail, token, userRole } = useAuth()
+  const { userEmail, token, userRole, displayName } = useAuth()
   const editor = isEditorRole(userRole)
   const [student, setStudent] = useState<StudentWithDetails | null>(null)
   const [loading, setLoading] = useState(true)
@@ -396,7 +396,8 @@ export const StudentDashboard: React.FC = () => {
   const joinConference = async (conferenceId: number) => {
     if (!token) return
     try {
-      const response = await fetch(`/api/conferences/${conferenceId}/join-url?role=attendee`, {
+      const role = 'attendee'
+      const response = await fetch(`/api/conferences/${conferenceId}/join-url?role=${role}&displayName=${encodeURIComponent(displayName || 'User')}`, {
         headers: {
           'Authorization': 'Bearer ' + token
         }
@@ -466,7 +467,7 @@ export const StudentDashboard: React.FC = () => {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-[#111111]">
+        <h1 className="text-2xl font-bold text-foreground">
           Welcome, {student.firstName}
         </h1>
         <p className="text-secondary">Student Dashboard</p>
@@ -480,7 +481,7 @@ export const StudentDashboard: React.FC = () => {
               <GraduationCap className="w-5 h-5 text-accent" />
               <div>
                 <p className="text-xs text-secondary">Enrollments</p>
-                <p className="text-lg font-semibold text-[#111111]">{student.enrollments.length}</p>
+                <p className="text-lg font-semibold text-foreground">{student.enrollments.length}</p>
               </div>
             </div>
           </CardContent>
@@ -491,7 +492,7 @@ export const StudentDashboard: React.FC = () => {
               <Calendar className="w-5 h-5 text-accent" />
               <div>
                 <p className="text-xs text-secondary">Attendance Rate</p>
-                <p className="text-lg font-semibold text-[#111111]">{attendanceRate.toFixed(1)}%</p>
+                <p className="text-lg font-semibold text-foreground">{attendanceRate.toFixed(1)}%</p>
               </div>
             </div>
           </CardContent>
@@ -502,7 +503,7 @@ export const StudentDashboard: React.FC = () => {
               <CreditCard className="w-5 h-5 text-accent" />
               <div>
                 <p className="text-xs text-secondary">Paid</p>
-                <p className="text-lg font-semibold text-[#111111]">{totalPaid} MAD</p>
+                <p className="text-lg font-semibold text-foreground">{totalPaid} MAD</p>
               </div>
             </div>
           </CardContent>
@@ -513,7 +514,7 @@ export const StudentDashboard: React.FC = () => {
               <User className="w-5 h-5 text-accent" />
               <div>
                 <p className="text-xs text-secondary">Level</p>
-                <p className="text-lg font-semibold text-[#111111]">{student.level}</p>
+                <p className="text-lg font-semibold text-foreground">{student.level}</p>
               </div>
             </div>
           </CardContent>
@@ -548,7 +549,7 @@ export const StudentDashboard: React.FC = () => {
                   const course = student.courses.find(c => c.id === group.courseId)
                   return (
                     <div key={group.id} className="p-3 border border-border rounded-lg">
-                      <h3 className="font-medium text-[#111111]">{group.name}</h3>
+                      <h3 className="font-medium text-foreground">{group.name}</h3>
                       <p className="text-xs text-secondary">{course?.title || 'Course'}</p>
                       <p className="text-xs text-secondary">
                         {new Date(group.startDate).toLocaleDateString()} - {new Date(group.endDate).toLocaleDateString()}
@@ -584,7 +585,7 @@ export const StudentDashboard: React.FC = () => {
                 <div key={conf.id} className="p-4 border border-border rounded-lg">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h3 className="font-medium text-[#111111]">{conf.title}</h3>
+                      <h3 className="font-medium text-foreground">{conf.title}</h3>
                       <p className="text-xs text-secondary">Now Live</p>
                       <p className="text-xs text-secondary">Meeting ID: {conf.meetingId}</p>
                     </div>
@@ -602,7 +603,7 @@ export const StudentDashboard: React.FC = () => {
                 <div key={conf.id} className="p-4 border border-border rounded-lg">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h3 className="font-medium text-[#111111]">{conf.title}</h3>
+                      <h3 className="font-medium text-foreground">{conf.title}</h3>
                       <p className="text-xs text-secondary">
                         {new Date(conf.scheduledDate).toLocaleString()}
                       </p>
@@ -632,7 +633,7 @@ export const StudentDashboard: React.FC = () => {
                 <div key={conf.id} className="p-4 border border-border rounded-lg">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h3 className="font-medium text-[#111111]">{conf.title}</h3>
+                      <h3 className="font-medium text-foreground">{conf.title}</h3>
                       <p className="text-xs text-secondary">
                         {new Date(conf.scheduledDate).toLocaleString()}
                       </p>

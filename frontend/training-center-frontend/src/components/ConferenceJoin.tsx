@@ -14,7 +14,7 @@ interface ConferenceJoinProps {
 export const ConferenceJoin: React.FC<ConferenceJoinProps> = ({ open, onOpenChange, conference }) => {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const { token, userEmail } = useAuth()
+  const { token, displayName } = useAuth()
 
   useEffect(() => {
     setError(null)
@@ -26,7 +26,7 @@ export const ConferenceJoin: React.FC<ConferenceJoinProps> = ({ open, onOpenChan
     setError(null)
     try {
       const role = 'attendee'
-      const response = await fetch(`/api/conferences/${conference.id}/join-url?role=${role}`, {
+      const response = await fetch(`/api/conferences/${conference.id}/join-url?role=${role}&displayName=${encodeURIComponent(displayName || 'User')}`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -39,6 +39,8 @@ export const ConferenceJoin: React.FC<ConferenceJoinProps> = ({ open, onOpenChan
       if (data.joinUrl) {
         window.open(data.joinUrl, '_blank')
         onOpenChange(false)
+      } else {
+        setError('No join URL received from server')
       }
     } catch (e: any) {
       setError(e.message || 'Failed to join conference')
@@ -61,7 +63,7 @@ export const ConferenceJoin: React.FC<ConferenceJoinProps> = ({ open, onOpenChan
           </div>
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">Joining as</label>
-            <p className="text-xs text-secondary font-medium">{userEmail || 'Unknown user'}</p>
+            <p className="text-xs text-secondary font-medium">{displayName || 'Unknown user'}</p>
           </div>
           {error && <p className="text-xs text-error">{error}</p>}
           <DialogFooter>

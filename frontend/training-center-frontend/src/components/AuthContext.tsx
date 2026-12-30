@@ -7,6 +7,7 @@ interface AuthContextType {
   isAuthenticated: boolean
   userRole: UserRole | null
   userEmail: string | null
+  displayName: string | null
   login: (username: string, password: string) => Promise<void>
   logout: () => void
   checkAuth: () => Promise<void>
@@ -24,6 +25,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false)
   const [userRole, setUserRole] = useState<UserRole | null>(null)
   const [userEmail, setUserEmail] = useState<string | null>(null)
+  const [displayName, setDisplayName] = useState<string | null>(null)
 
   useEffect(() => {
     const storedToken = localStorage.getItem('token')
@@ -33,11 +35,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // Try to restore user role from localStorage or API
       const storedRole = localStorage.getItem('userRole') as UserRole | null
       const storedEmail = localStorage.getItem('userEmail')
+      const storedDisplayName = localStorage.getItem('displayName')
       if (storedRole) {
         setUserRole(storedRole)
       }
       if (storedEmail) {
         setUserEmail(storedEmail)
+      }
+      if (storedDisplayName) {
+        setDisplayName(storedDisplayName)
       }
     } else {
       setIsAuthenticated(false)
@@ -59,9 +65,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setIsAuthenticated(true)
       setUserRole(data.role as UserRole)
       setUserEmail(data.email)
+      setDisplayName(data.displayName || data.email)
       localStorage.setItem('token', data.token)
       localStorage.setItem('userRole', data.role)
       localStorage.setItem('userEmail', data.email)
+      localStorage.setItem('displayName', data.displayName || data.email)
     } else {
       throw new Error(data.error || 'Login failed')
     }
@@ -72,9 +80,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setIsAuthenticated(false)
     setUserRole(null)
     setUserEmail(null)
+    setDisplayName(null)
     localStorage.removeItem('token')
     localStorage.removeItem('userRole')
     localStorage.removeItem('userEmail')
+    localStorage.removeItem('displayName')
   }
 
   const checkAuth = async () => {
@@ -96,6 +106,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setIsAuthenticated(true)
         setUserRole(data.role as UserRole)
         setUserEmail(data.email)
+        setDisplayName(data.displayName || data.email)
+        localStorage.setItem('displayName', data.displayName || data.email)
       } else {
         logout()
       }
@@ -105,7 +117,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }
 
   return (
-    <AuthContext.Provider value={{ token, isAuthenticated, userRole, userEmail, login, logout, checkAuth }}>
+    <AuthContext.Provider value={{ token, isAuthenticated, userRole, userEmail, displayName, login, logout, checkAuth }}>
       {children}
     </AuthContext.Provider>
   )
