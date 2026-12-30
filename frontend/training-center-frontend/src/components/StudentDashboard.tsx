@@ -5,8 +5,8 @@ import { StatusBadge } from './shared/StatusBadge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card'
 import { Button } from './ui/button'
 import CoursePortal from './CoursePortal'
-import { CourseDetailView } from './CourseDetailView'
 import { CourseSectionManager } from './CourseSectionManager'
+import { StudentCourseGrid } from './StudentCourseGrid'
 import { isEditorRole } from '../types/courseSection'
 
 // API response types use snake_case (Spring REST default)
@@ -189,6 +189,8 @@ export const StudentDashboard: React.FC = () => {
   const [selectedCourseId, setSelectedCourseId] = useState<number | null>(null)
   const [selectedCourseTitle, setSelectedCourseTitle] = useState<string>('')
   const [editingCourse, setEditingCourse] = useState(false)
+  // Track trainer's course IDs for direct edit navigation
+  const [trainerCourseIds, setTrainerCourseIds] = useState<number[]>([])
 
   useEffect(() => {
     const loadStudentData = async () => {
@@ -202,6 +204,26 @@ export const StudentDashboard: React.FC = () => {
       // They will see the CoursePortal via the editor flow
       // Set loading to false so the CoursePortal will be shown
       if (editor) {
+        // For trainers, fetch their course IDs for direct edit navigation
+        if (userRole === 'TRAINER' && userEmail && token) {
+          try {
+            const trainerRes = await fetch(`/api/trainers/by-email?email=${encodeURIComponent(userEmail)}`, {
+              headers: { 'Authorization': `Bearer ${token}` }
+            })
+            if (trainerRes.ok) {
+              const trainer = await trainerRes.json()
+              const trainerId = trainer.id
+              const coursesRes = await fetch('/api/courses', { headers: { 'Authorization': `Bearer ${token}` } })
+              if (coursesRes.ok) {
+                const allCourses: CourseAPI[] = await coursesRes.json()
+                const myCourseIds = allCourses.filter(c => c.trainerId === trainerId).map(c => c.id)
+                setTrainerCourseIds(myCourseIds)
+              }
+            }
+          } catch (err) {
+            console.error('Failed to load trainer courses:', err)
+          }
+        }
         setLoading(false)
         return
       }
@@ -399,21 +421,32 @@ export const StudentDashboard: React.FC = () => {
     )
   }
 
-  if (error || !student) {
-    // For editors, show the CoursePortal
-    if (editor) {
-      return <CoursePortal />
+  if (editor) {
+    // For trainers, if editing a course, show CourseSectionManager
+    if (selectedCourseId && editingCourse) {
+      return <CourseSectionManager courseId={selectedCourseId} courseTitle={selectedCourseTitle} onBack={() => { setSelectedCourseId(null); setSelectedCourseTitle(''); setEditingCourse(false) }} />
     }
+    // For editors (including trainers), show the CoursePortal
+    return (
+      <CoursePortal
+        isEditor={editor}
+        onEditCourse={(courseId, title) => {
+          setSelectedCourseId(courseId)
+          setSelectedCourseTitle(title || '')
+          setEditingCourse(true)
+        }}
+        trainerCourseIds={trainerCourseIds}
+      />
+    )
+  }
+
+  // For students, handle error or missing data
+  if (error || !student) {
     return (
       <div className="p-6">
         <p className="text-rose-600">{error || 'Student not found'}</p>
       </div>
     )
-  }
-
-  // For editors, show the CoursePortal
-  if (editor) {
-    return <CoursePortal />
   }
 
   const liveConferences = student.conferences.filter(c => c.status === 'LIVE')
@@ -426,29 +459,10 @@ export const StudentDashboard: React.FC = () => {
     ? (student.attendances.filter(a => a.status === 'PRESENT').length / student.attendances.length) * 100
     : 0
 
-  // If a course is selected, show course detail view (or editor for teachers)
-  if (selectedCourseId) {
-    if (editingCourse && editor) {
-      return (
-        <CourseSectionManager
-          courseId={selectedCourseId}
-          courseTitle={selectedCourseTitle}
-          onBack={() => setEditingCourse(false)}
-        />
-      )
-    }
+  // For students, show student dashboard
+  // For editors, CoursePortal handles the course selection flow
+  if (!editor) {
     return (
-      <CourseDetailView
-        courseId={selectedCourseId}
-        courseTitle={selectedCourseTitle}
-        onBack={() => { setSelectedCourseId(null); setSelectedCourseTitle(''); setEditingCourse(false) }}
-        isEditor={editor}
-        onEdit={() => setEditingCourse(true)}
-      />
-    )
-  }
-
-  return (
     <div className="space-y-6">
       {/* Header */}
       <div>
@@ -506,8 +520,17 @@ export const StudentDashboard: React.FC = () => {
         </Card>
       </div>
 
-      {/* Courses */}
-      <CoursePortal />
+      {/* Courses - show student's enrolled courses */}
+      <StudentCourseGrid
+        courses={student.courses}
+        enrollments={student.enrollments}
+        isEditor={false}
+        onSelectCourse={(id, title = '') => {
+          setSelectedCourseId(id)
+          setSelectedCourseTitle(title || '')
+          setEditingCourse(false)
+        }}
+      />
 
       {/* My Groups */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -689,5 +712,18 @@ export const StudentDashboard: React.FC = () => {
         </CardContent>
       </Card>
     </div>
+  )}
+
+  // For editors (trainers): redirect to CoursePortal
+  return (
+    <CoursePortal
+      isEditor={editor}
+      onEditCourse={(courseId, title) => {
+        setSelectedCourseId(courseId)
+        setSelectedCourseTitle(title || '')
+        setEditingCourse(true)
+      }}
+      trainerCourseIds={trainerCourseIds}
+    />
   )
 }

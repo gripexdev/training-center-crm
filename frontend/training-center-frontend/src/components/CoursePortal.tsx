@@ -21,6 +21,12 @@ interface CreateCourseDialogProps {
   onCourseCreated: (courseId: number, courseTitle: string) => void
 }
 
+interface CoursePortalProps {
+  isEditor?: boolean
+  onEditCourse?: (courseId: number, title?: string) => void
+  trainerCourseIds?: number[]
+}
+
 export const CreateCourseDialog: React.FC<CreateCourseDialogProps> = ({ isOpen, onClose, trainerId, onCourseCreated }) => {
   const { token } = useAuth()
   const [title, setTitle] = useState('')
@@ -139,9 +145,10 @@ export const CreateCourseDialog: React.FC<CreateCourseDialogProps> = ({ isOpen, 
   )
 }
 
-const CoursePortal: React.FC = () => {
+const CoursePortal: React.FC<CoursePortalProps> = ({ isEditor: editorProp, onEditCourse, trainerCourseIds }) => {
   const { token, userRole, userEmail } = useAuth()
-  const editor = isEditorRole(userRole)
+  // Use prop if provided, otherwise derive from user role
+  const editor = editorProp !== undefined ? editorProp : isEditorRole(userRole)
   const [courses, setCourses] = useState<any[]>([])
   const [enrollments, setEnrollments] = useState<any[]>([])
   const [trainerId, setTrainerId] = useState<number | null>(null)
@@ -155,6 +162,40 @@ const CoursePortal: React.FC = () => {
     const load = async () => {
       if (!token) return
       try {
+        // If trainerCourseIds is provided (from parent), use it directly
+        if (editor && userRole === 'TRAINER' && trainerCourseIds && trainerCourseIds.length > 0) {
+          // Fetch trainer info to get trainerId
+          if (userEmail) {
+            const trainerRes = await fetch(`/api/trainers/by-email?email=${encodeURIComponent(userEmail)}`, {
+              headers: { 'Authorization': `Bearer ${token}` }
+            })
+            if (trainerRes.ok) {
+              const trainer = await trainerRes.json()
+              setTrainerId(trainer.id)
+            }
+          }
+          // Fetch courses and filter to trainer's courses
+          const res = await fetch('/api/courses', { headers: { 'Authorization': `Bearer ${token}` } })
+          if (res.ok) {
+            const all: CourseAPI[] = await res.json()
+            const trainerCourses = all.filter(c => trainerCourseIds.includes(c.id))
+            setCourses(trainerCourses.map(c => ({
+              id: c.id, title: c.title, description: c.description,
+              category: c.category, level: c.level, status: c.status, trainerId: c.trainerId
+            })))
+            // Load enrollments for trainer's courses to show student stats
+            const allEnrollments = await Promise.all(
+              trainerCourses.map(c => fetch(`/api/enrollments/course/${c.id}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+              }).then(r => r.ok ? r.json() : []))
+            )
+            const combinedEnrollments = allEnrollments.flat()
+            setEnrollments(combinedEnrollments)
+          }
+          setLoading(false)
+          return
+        }
+
         const res = await fetch('/api/courses', { headers: { 'Authorization': `Bearer ${token}` } })
         if (res.ok) {
           const all: CourseAPI[] = await res.json()
@@ -205,7 +246,7 @@ const CoursePortal: React.FC = () => {
       }
     }
     load()
-  }, [token, editor, userEmail, userRole])
+  }, [token, editor, userEmail, userRole, trainerCourseIds])
 
   if (loading) {
     return <div className="flex items-center justify-center py-16"><div className="animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full" /></div>
@@ -263,18 +304,18 @@ const CoursePortal: React.FC = () => {
         courses={courses}
         enrollments={enrollments}
         isEditor={editor}
-        onSelectCourse={(id, title = '') => {
+        onSelectCourse={(id, title) => {
           const c = courses.find(x => x.id === id)
           setSelectedCourseId(id)
           setSelectedCourseTitle(c?.title || title || '')
           setEditingCourse(false)
         }}
-        onEditCourse={(id, title = '') => {
+        onEditCourse={onEditCourse || ((id, title = '') => {
           const c = courses.find(x => x.id === id)
           setSelectedCourseId(id)
           setSelectedCourseTitle(c?.title || title || '')
           setEditingCourse(true)
-        }}
+        })}
       />
     </div>
   )
