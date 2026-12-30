@@ -52,18 +52,18 @@ export const ConferenceJoin: React.FC<ConferenceJoinProps> = ({ open, onOpenChan
       <Card className="p-6">
         <div className="space-y-4 max-h-[70vh] overflow-y-auto">
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Conference Title</label>
-            <p className="text-xs text-[#858585]">{conference.title}</p>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Conference Title</label>
+            <p className="text-xs text-secondary">{conference.title}</p>
           </div>
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Meeting ID</label>
-            <p className="text-xs text-[#858585] font-mono">{conference.meetingId}</p>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Meeting ID</label>
+            <p className="text-xs text-secondary font-mono">{conference.meetingId}</p>
           </div>
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Joining as</label>
-            <p className="text-xs text-[#858585] font-medium">{userEmail || 'Unknown user'}</p>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Joining as</label>
+            <p className="text-xs text-secondary font-medium">{userEmail || 'Unknown user'}</p>
           </div>
-          {error && <p className="text-xs text-rose-600">{error}</p>}
+          {error && <p className="text-xs text-error">{error}</p>}
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
             <Button type="button" onClick={handleJoin} disabled={loading}>
