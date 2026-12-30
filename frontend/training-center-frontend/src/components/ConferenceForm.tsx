@@ -20,7 +20,7 @@ export const ConferenceForm: React.FC<ConferenceFormProps> = ({ open, onOpenChan
   const [groupId, setGroupId] = useState(conference?.groupId?.toString() ?? '')
   const [trainerId, setTrainerId] = useState(conference?.trainerId?.toString() ?? '')
   const [scheduledDate, setScheduledDate] = useState(conference?.scheduledDate ? new Date(conference.scheduledDate).toISOString().slice(0, 16) : '')
-  const [durationMinutes, setDurationMinutes] = useState(conference?.durationMinutes ? String(conference.durationMinutes) : '60')
+  const [durationMinutes, setDurationMinutes] = useState(conference?.durationMinutes ? String(conference.durationMinutes) : '')
   const [status, setStatus] = useState(conference?.status ?? 'SCHEDULED')
   const [errors, setErrors] = useState<Record<string, string>>({})
 
@@ -31,7 +31,7 @@ export const ConferenceForm: React.FC<ConferenceFormProps> = ({ open, onOpenChan
     setGroupId(conference?.groupId?.toString() ?? '')
     setTrainerId(conference?.trainerId?.toString() ?? '')
     setScheduledDate(conference?.scheduledDate ? new Date(conference.scheduledDate).toISOString().slice(0, 16) : '')
-    setDurationMinutes(conference?.durationMinutes ? String(conference.durationMinutes) : '60')
+    setDurationMinutes(conference?.durationMinutes ? String(conference.durationMinutes) : '')
     setStatus(conference?.status ?? 'SCHEDULED')
     setErrors({})
   }, [conference, open])
@@ -40,10 +40,10 @@ export const ConferenceForm: React.FC<ConferenceFormProps> = ({ open, onOpenChan
     const e: Record<string, string> = {}
     if (!title.trim()) e.title = 'Conference title is required'
     if (meetingId && !/^[a-zA-Z0-9_-]+$/.test(meetingId)) e.meetingId = 'Meeting ID must contain only letters, numbers, hyphens, and underscores'
-    if (!scheduledDate) e.scheduledDate = 'Scheduled date is required'
-    if (!durationMinutes.trim()) e.durationMinutes = 'Duration is required'
-    else if (isNaN(Number(durationMinutes)) || Number(durationMinutes) < 15) e.durationMinutes = 'Duration must be at least 15 minutes'
-    else if (Number(durationMinutes) > 480) e.durationMinutes = 'Duration must not exceed 480 minutes (8 hours)'
+    if (durationMinutes.trim()) {
+      if (isNaN(Number(durationMinutes)) || Number(durationMinutes) < 15) e.durationMinutes = 'Duration must be at least 15 minutes'
+      else if (Number(durationMinutes) > 480) e.durationMinutes = 'Duration must not exceed 480 minutes (8 hours)'
+    }
     setErrors(e)
     return Object.keys(e).length === 0
   }
@@ -53,12 +53,12 @@ export const ConferenceForm: React.FC<ConferenceFormProps> = ({ open, onOpenChan
     if (!validate()) return
     onSubmit({
       title,
-      description,
-      meetingId,
+      description: description || undefined,
+      meetingId: meetingId || undefined,
       groupId: groupId ? Number(groupId) : undefined,
       trainerId: trainerId ? Number(trainerId) : undefined,
-      scheduledDate: scheduledDate ? new Date(scheduledDate).toISOString() : undefined,
-      durationMinutes: Number(durationMinutes),
+      scheduledDate: scheduledDate || undefined,
+      durationMinutes: durationMinutes ? Number(durationMinutes) : undefined,
       status,
     })
     onOpenChange(false)
@@ -94,12 +94,11 @@ export const ConferenceForm: React.FC<ConferenceFormProps> = ({ open, onOpenChan
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-sm font-medium text-[#111111] mb-1.5 block">Scheduled Date *</label>
-              <Input value={scheduledDate} onChange={(e) => setScheduledDate(e.target.value)} type="datetime-local" />
-              {errors.scheduledDate && <p className="text-xs text-rose-600 mt-1">{errors.scheduledDate}</p>}
+              <label className="text-sm font-medium text-[#111111] mb-1.5 block">Scheduled Date (optional)</label>
+              <Input value={scheduledDate} onChange={(e) => setScheduledDate(e.target.value)} type="datetime-local" placeholder="2024-01-15T10:00" />
             </div>
             <div>
-              <label className="text-sm font-medium text-[#111111] mb-1.5 block">Duration (minutes)</label>
+              <label className="text-sm font-medium text-[#111111] mb-1.5 block">Duration (minutes, optional)</label>
               <Input value={durationMinutes} onChange={(e) => setDurationMinutes(e.target.value)} type="number" placeholder="60" />
               {errors.durationMinutes && <p className="text-xs text-rose-600 mt-1">{errors.durationMinutes}</p>}
             </div>

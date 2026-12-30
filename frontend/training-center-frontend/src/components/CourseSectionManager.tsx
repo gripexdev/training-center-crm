@@ -52,6 +52,11 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
   const [uploading, setUploading] = useState(false)
   const [uploadError, setUploadError] = useState('')
   const [conferences, setConferences] = useState<any[]>([])
+  const [creatingConference, setCreatingConference] = useState(false)
+  const [newConfTitle, setNewConfTitle] = useState('')
+  const [newConfMeetingId, setNewConfMeetingId] = useState('')
+  const [newConfStatus, setNewConfStatus] = useState('SCHEDULED')
+  const [creatingConfLoading, setCreatingConfLoading] = useState(false)
 
   const authHeaders = (token ? { 'Authorization': `Bearer ${token}` } : {}) as Record<string, string>
 
@@ -78,6 +83,33 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
       const res = await fetch('/api/conferences', { headers: authHeaders })
       if (res.ok) setConferences(await res.json())
     } catch { /* ignore */ }
+  }
+
+  const handleCreateConference = async () => {
+    if (!newConfTitle.trim() || !token) return
+    setCreatingConfLoading(true)
+    try {
+      const payload: any = {
+        title: newConfTitle.trim(),
+        meetingId: newConfMeetingId.trim() || `conf-${Date.now()}`,
+        status: newConfStatus,
+      }
+      const res = await fetch('/api/conferences', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...authHeaders },
+        body: JSON.stringify(payload),
+      })
+      if (res.ok) {
+        const created = await res.json()
+        await fetchConferences()
+        setItemForm(prev => ({ ...prev, conferenceId: created.id }))
+        setCreatingConference(false)
+        setNewConfTitle('')
+        setNewConfMeetingId('')
+      }
+    } catch (e) { console.error(e) } finally {
+      setCreatingConfLoading(false)
+    }
   }
 
   useEffect(() => {
@@ -408,21 +440,61 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
               {/* Conference picker */}
               {itemForm.itemType === 'CONFERENCE' && (
                 <div>
-                  <label className="text-sm font-medium text-[#111111] mb-1.5 block">Select Conference</label>
+                  <div className="flex items-center gap-2 mb-2">
+                    <label className="text-sm font-medium text-[#111111]">Select Conference</label>
+                    <Button size="sm" onClick={() => setCreatingConference(true)} disabled={creatingConfLoading}>
+                      <Plus className="w-3 h-3" /> New
+                    </Button>
+                  </div>
                   <Select
                     value={itemForm.conferenceId?.toString() || ''}
                     onValueChange={(v) => setItemForm(prev => ({ ...prev, conferenceId: v ? Number(v) : null }))}
                   >
                     <SelectTrigger><SelectValue placeholder="Choose a conference" /></SelectTrigger>
                     <SelectContent>
-                      {conferences.map(c => (
+                      {conferences.length > 0 ? conferences.map(c => (
                         <SelectItem key={c.id} value={String(c.id)}>{c.title}</SelectItem>
-                      ))}
+                      )) : (
+                        <SelectItem value="" disabled>No conferences available</SelectItem>
+                      )}
                     </SelectContent>
                   </Select>
                   <p className="text-xs text-[#858585] mt-1">
-                    Don't see your conference? Create one in the Conferences tab first.
+                    Don't see your conference? Create one below or in the Conferences tab first.
                   </p>
+                </div>
+              )}
+
+              {/* Create new live conference inline */}
+              {itemForm.itemType === 'CONFERENCE' && creatingConference && (
+                <div className="mt-3 p-3 rounded-xl border border-[#EAEAEA] bg-[#FAFAF8] space-y-3">
+                  <h4 className="text-sm font-semibold text-[#111111]">Create Live Conference</h4>
+                  <div className="space-y-2">
+                    <div>
+                      <label className="text-xs font-medium text-[#858585] mb-1 block">Conference Title</label>
+                      <Input value={newConfTitle} onChange={e => setNewConfTitle(e.target.value)} placeholder="Weekly Live Session" />
+                    </div>
+                    <div>
+                      <label className="text-xs font-medium text-[#858585] mb-1 block">Meeting ID (optional)</label>
+                      <Input value={newConfMeetingId} onChange={e => setNewConfMeetingId(e.target.value)} placeholder="weekly-session-101" />
+                    </div>
+                    <div>
+                      <label className="text-xs font-medium text-[#858585] mb-1 block">Status</label>
+                      <Select value={newConfStatus} onValueChange={setNewConfStatus}>
+                        <SelectTrigger><SelectValue placeholder="Scheduled" /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="SCHEDULED">Scheduled</SelectItem>
+                          <SelectItem value="RUNNING">Running</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <div className="flex gap-2 justify-end pt-2">
+                    <Button size="sm" variant="ghost" onClick={() => setCreatingConference(false)}>Cancel</Button>
+                    <Button size="sm" onClick={handleCreateConference} disabled={creatingConfLoading || !newConfTitle.trim()}>
+                      {creatingConfLoading ? 'Creating...' : 'Create Conference'}
+                    </Button>
+                  </div>
                 </div>
               )}
 

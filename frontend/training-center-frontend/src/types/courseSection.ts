@@ -5,11 +5,14 @@ export interface ConferenceInfo {
   id: number
   title: string
   meetingId: string
-  scheduledDate: string
-  durationMinutes: number
+  scheduledDate: string | null
+  durationMinutes: number | null
   status: string
+  groupId: number | null
   bbbAttendeeUrl: string | null
   bbbModeratorUrl: string | null
+  recordingId: string | null
+  recordingUrl: string | null
 }
 
 export interface CourseSectionItem {

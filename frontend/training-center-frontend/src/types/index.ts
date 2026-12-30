@@ -170,11 +170,13 @@ export interface Conference {
   bbbMeetingUrl?: string
   bbbAttendeeUrl?: string
   bbbModeratorUrl?: string
-  groupId?: number
+  groupId?: number | null
   trainerId?: number
-  scheduledDate?: string
-  durationMinutes?: number
+  scheduledDate?: string | null
+  durationMinutes?: number | null
   status?: string
+  recordingId?: string | null
+  recordingUrl?: string | null
   createdAt?: string
   updatedAt?: string
 }
