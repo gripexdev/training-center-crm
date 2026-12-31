@@ -1,5 +1,5 @@
 import React from 'react'
-import { Search, Filter, ArrowLeft, ArrowRight, Plus, ArrowUp, ArrowDown, Check } from 'lucide-react'
+import { Search, Filter, ArrowLeft, ArrowRight, Plus, Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 export interface Column<T> {
@@ -134,13 +134,6 @@ export function DataTable<T extends Record<string, any>>({
   // Get current row IDs for selection
   const currentRowIds = paginatedData.map(row => (row.id ?? row._id ?? row.index) as string | number)
 
-  const getSortIcon = (key: string) => {
-    if (sortConfig.key !== key) return <ArrowUp className="w-3 h-3 opacity-30 group-hover:opacity-60 transition-opacity" />
-    if (sortConfig.direction === 'asc') return <ArrowUp className="w-3 h-3 text-accent" />
-    if (sortConfig.direction === 'desc') return <ArrowDown className="w-3 h-3 text-accent" />
-    return <ArrowUp className="w-3 h-3 opacity-30 group-hover:opacity-60 transition-opacity" />
-  }
-
   return (
     <div className="space-y-6">
       {/* Header with title and actions */}
@@ -232,7 +225,7 @@ export function DataTable<T extends Record<string, any>>({
                       key={String(column.key)}
                       className={cn(
                         "py-3 font-medium",
-                        column.sortable && "cursor-pointer group hover:bg-foreground/5 transition-colors",
+                        column.sortable && "cursor-pointer",
                         column.className || ''
                       )}
                       onClick={() => column.sortable && handleSort(String(column.key))}
@@ -246,9 +239,11 @@ export function DataTable<T extends Record<string, any>>({
                       <div className="flex items-center gap-1.5">
                         {column.header}
                         {column.sortable && (
-                          <div className="opacity-0 group-hover:opacity-60 transition-opacity">
-                            {getSortIcon(String(column.key))}
-                          </div>
+                          <span className="text-xs opacity-30" aria-hidden="true">
+                            {sortConfig.key === String(column.key) ? (
+                              sortConfig.direction === 'asc' ? '▲' : '▼'
+                            ) : '△'}
+                          </span>
                         )}
                       </div>
                     </th>
