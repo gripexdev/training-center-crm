@@ -519,3 +519,16 @@ All hardcoded Tailwind color classes have been replaced with design tokens acros
 - `StatusBadge.tsx` - Support for custom content inside badges
 - `Dashboard.tsx` - Enhanced percentage badges with proper contrast
 - And all form and table components
+
+### Apple-Style Modal Animations (v1.1.0)
+
+The `dialog.tsx` component has been enhanced with Apple-style spring animations inspired by WWDC 2018 "Designing Fluid Interfaces":
+
+- **Spring-based entry/exit animations**: Using framer-motion's spring physics with damping ratio 0.8 and stiffness 600 for natural, interruptible transitions
+- **Focus management**: Saves last active element on open, traps focus within the dialog, and restores focus on close
+- **Keyboard handling**: Escape key to close, Tab key trap with wrap-around navigation
+- **Reduced motion support**: Cross-fade animation when `prefers-reduced-motion` is enabled
+- **Proper ARIA attributes**: `role="dialog"`, `aria-modal="true"`, and `aria-label` for accessibility
+- **Backdrop blur**: Smooth backdrop with blur effect that animates with spring physics
+
+These animations make dialogs feel responsive and alive, with natural momentum and the ability to be interrupted mid-transition.
