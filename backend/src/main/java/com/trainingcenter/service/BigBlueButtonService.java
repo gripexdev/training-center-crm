@@ -20,6 +20,13 @@ public class BigBlueButtonService {
     @Value("${bbb.url:http://bigbluebutton:80}")
     private String bbbUrl;
 
+    /**
+     * URL the browser uses to reach BigBlueButton. Defaults to bbb.url, but in Docker
+     * the backend talks to BBB over the internal network while users join via the host.
+     */
+    @Value("${bbb.public-url:${bbb.url}}")
+    private String bbbPublicUrl;
+
     @Value("${bbb.secret:}")
     private String bbbSecret;
 
@@ -47,10 +54,10 @@ public class BigBlueButtonService {
     }
 
     /**
-     * Builds a signed BigBlueButton API URL.
+     * Builds a signed BigBlueButton API URL on a given base URL.
      * Parameters are sorted alphabetically by key (BBB requirement).
      */
-    private String buildSignedUrl(String apiEndpoint, Map<String, String> params) {
+    private String buildSignedUrl(String apiEndpoint, Map<String, String> params, String baseUrl) {
         // Sort parameters alphabetically by key (BBB requires this for checksum)
         Map<String, String> sortedParams = new LinkedHashMap<>();
         params.entrySet().stream()
@@ -62,16 +69,28 @@ public class BigBlueButtonService {
         boolean first = true;
         for (Map.Entry<String, String> entry : sortedParams.entrySet()) {
             if (!first) queryString.append("&");
-            queryString.append(URLEncoder.encode(entry.getKey(), StandardCharsets.UTF_8))
+            // URLEncoder encodes spaces as '+' but the mock BBB (and encodeURIComponent-based
+            // clients) use '%20'; match that so checksums agree.
+            String encodedKey = URLEncoder.encode(entry.getKey(), StandardCharsets.UTF_8).replace("+", "%20");
+            String encodedValue = URLEncoder.encode(entry.getValue(), StandardCharsets.UTF_8).replace("+", "%20");
+            queryString.append(encodedKey)
                        .append("=")
-                       .append(URLEncoder.encode(entry.getValue(), StandardCharsets.UTF_8));
+                       .append(encodedValue);
             first = false;
         }
 
         String checksum = generateChecksum(queryString.toString());
         queryString.append("&checksum=").append(URLEncoder.encode(checksum, StandardCharsets.UTF_8));
 
-        return bbbUrl + "/api/" + apiEndpoint + "?" + queryString.toString();
+        return baseUrl + "/api/" + apiEndpoint + "?" + queryString.toString();
+    }
+
+    /**
+     * Builds a signed BigBlueButton API URL on the default bbbUrl base.
+     * Parameters are sorted alphabetically by key (BBB requirement).
+     */
+    private String buildSignedUrl(String apiEndpoint, Map<String, String> params) {
+        return buildSignedUrl(apiEndpoint, params, bbbUrl);
     }
 
     /**
@@ -112,7 +131,7 @@ public class BigBlueButtonService {
             params.put("userID", userId);
         }
 
-        String url = buildSignedUrl("join", params);
+        String url = buildSignedUrl("join", params, bbbPublicUrl);
         return url;
     }
 
