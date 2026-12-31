@@ -53,13 +53,14 @@ export const AttendanceTable: React.FC = () => {
   }
 
   const columns: Column<Attendance>[] = [
-    { key: 'id', header: 'ID' },
+    { key: 'id', header: 'ID', sortable: true },
     {
       key: 'status',
       header: 'Status',
+      sortable: true,
       render: (value) => <StatusBadge status={value || 'PRESENT'} />,
     },
-    { key: 'createdAt', header: 'Date Recorded' },
+    { key: 'createdAt', header: 'Date Recorded', sortable: true },
   ]
 
   if (loading) {
@@ -67,7 +68,7 @@ export const AttendanceTable: React.FC = () => {
   }
 
   if (error) {
-    return <div className="text-center py-8 text-red-600">Error: {error}</div>
+    return <div className="text-center py-8 text-error">Error: {error}</div>
   }
 
   return (

@@ -68,15 +68,17 @@ export const GroupsTable: React.FC = () => {
   }
 
   const columns: Column<Group>[] = [
-    { key: 'name', header: 'Group Name' },
+    { key: 'name', header: 'Group Name', sortable: true },
     {
       key: 'capacity',
       header: 'Capacity',
+      sortable: true,
       render: (_, row) => `${row.currentStudents || 0}/${row.capacity || 0}`,
     },
     {
       key: 'status',
       header: 'Status',
+      sortable: true,
       render: (value) => <StatusBadge status={value || 'ACTIVE'} />,
     },
   ]
@@ -86,7 +88,7 @@ export const GroupsTable: React.FC = () => {
   }
 
   if (error) {
-    return <div className="text-center py-8 text-red-600">Error: {error}</div>
+    return <div className="text-center py-8 text-error">Error: {error}</div>
   }
 
   return (

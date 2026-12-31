@@ -29,6 +29,18 @@ export const CourseForm: React.FC<CourseFormProps> = ({ open, onOpenChange, cour
     setErrors({})
   }, [course])
 
+  // Reset form state when modal closes
+  useEffect(() => {
+    if (!open) {
+      setTitle('')
+      setDescription('')
+      setCategory('')
+      setStatus('ACTIVE')
+      setPrice('')
+      setErrors({})
+    }
+  }, [open])
+
 
   const validate = (): boolean => {
     const e: Record<string, string> = {}

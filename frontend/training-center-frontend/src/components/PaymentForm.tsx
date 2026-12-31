@@ -29,6 +29,18 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({ open, onOpenChange, pa
     setErrors({})
   }, [payment])
 
+  // Reset form state when modal closes
+  useEffect(() => {
+    if (!open) {
+      setStudentId('')
+      setAmountMad('')
+      setStatus(payment?.status ?? 'PENDING')
+      setPaymentDate('')
+      setNotes('')
+      setErrors({})
+    }
+  }, [open])
+
 
   const validate = (): boolean => {
     const e: Record<string, string> = {}

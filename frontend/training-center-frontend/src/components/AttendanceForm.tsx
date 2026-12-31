@@ -16,7 +16,7 @@ interface AttendanceFormProps {
 
 export const AttendanceForm: React.FC<AttendanceFormProps> = ({ open, onOpenChange, attendance, students, groups, onSubmit }) => {
   const [studentId, setStudentId] = useState(attendance?.studentId?.toString() ?? '')
-  const [groupId, setGroupId] = useState(attendance?.groupId?.toString() ?? '')
+  const [groupId, setGroupId] = useState('')
   const [date, setDate] = useState(attendance?.sessionDate?.split('T')[0] ?? new Date().toISOString().split('T')[0])
   const [status, setStatus] = useState(attendance?.status ?? 'PRESENT')
   const [checkInTime, setCheckInTime] = useState(attendance?.checkInTime ?? '')
@@ -26,8 +26,28 @@ export const AttendanceForm: React.FC<AttendanceFormProps> = ({ open, onOpenChan
 
   useEffect(() => {
     setStudentId(attendance?.studentId?.toString() ?? '')
+    setGroupId(attendance?.groupId?.toString() ?? '')
+    setDate(attendance?.sessionDate?.split('T')[0] ?? new Date().toISOString().split('T')[0])
+    setStatus(attendance?.status ?? 'PRESENT')
+    setCheckInTime(attendance?.checkInTime ?? '')
+    setCheckOutTime(attendance?.checkOutTime ?? '')
+    setNotes(attendance?.notes ?? '')
     setErrors({})
   }, [attendance])
+
+  // Reset form state when modal closes
+  useEffect(() => {
+    if (!open) {
+      setStudentId('')
+      setGroupId('')
+      setDate(new Date().toISOString().split('T')[0])
+      setStatus('PRESENT')
+      setCheckInTime('')
+      setCheckOutTime('')
+      setNotes('')
+      setErrors({})
+    }
+  }, [open])
 
 
   const validate = (): boolean => {

@@ -36,6 +36,21 @@ export const ConferenceForm: React.FC<ConferenceFormProps> = ({ open, onOpenChan
     setErrors({})
   }, [conference])
 
+  // Reset form state when modal closes
+  useEffect(() => {
+    if (!open) {
+      setTitle('')
+      setDescription('')
+      setMeetingId('')
+      setGroupId('')
+      setTrainerId('')
+      setScheduledDate('')
+      setDurationMinutes('')
+      setStatus('SCHEDULED')
+      setErrors({})
+    }
+  }, [open])
+
   const validate = (): boolean => {
     const e: Record<string, string> = {}
     if (!title.trim()) e.title = 'Conference title is required'

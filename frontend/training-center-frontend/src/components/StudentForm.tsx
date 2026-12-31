@@ -21,6 +21,7 @@ export const StudentForm: React.FC<StudentFormProps> = ({ open, onOpenChange, st
   const [errors, setErrors] = useState<Record<string, string>>({})
 
   useEffect(() => {
+    // Reset form when student changes or modal reopens
     setFirstName(student?.firstName ?? '')
     setLastName(student?.lastName ?? '')
     setEmail(student?.email ?? '')
@@ -29,6 +30,20 @@ export const StudentForm: React.FC<StudentFormProps> = ({ open, onOpenChange, st
     setLevel(student?.level ?? '')
     setErrors({})
   }, [student])
+
+  // Reset form state when modal closes and reopens
+  useEffect(() => {
+    if (!open) {
+      // Reset to empty/default state when closing
+      setFirstName('')
+      setLastName('')
+      setEmail('')
+      setPhone('')
+      setCity('')
+      setLevel('')
+      setErrors({})
+    }
+  }, [open])
 
   const validate = (): boolean => {
     const e: Record<string, string> = {}

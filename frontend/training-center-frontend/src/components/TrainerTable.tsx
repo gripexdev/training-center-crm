@@ -70,18 +70,20 @@ export const TrainerTable: React.FC = () => {
     {
       key: 'id',
       header: 'Name',
+      sortable: true,
       render: (_, row) => (
         <span className="font-medium text-foreground">
           {row.firstName} {row.lastName}
         </span>
       ),
     },
-    { key: 'email', header: 'Email' },
-    { key: 'phone', header: 'Phone' },
-    { key: 'specialization', header: 'Specialization' },
+    { key: 'email', header: 'Email', sortable: true },
+    { key: 'phone', header: 'Phone', sortable: true },
+    { key: 'specialization', header: 'Specialization', sortable: true },
     {
       key: 'status',
       header: 'Status',
+      sortable: true,
       render: (value) => <StatusBadge status={value || 'Active'} />,
     },
   ]
@@ -91,7 +93,7 @@ export const TrainerTable: React.FC = () => {
   }
 
   if (error) {
-    return <div className="text-center py-8 text-red-600">Error: {error}</div>
+    return <div className="text-center py-8 text-error">Error: {error}</div>
   }
 
   return (

@@ -80,23 +80,26 @@ export const EnrollmentTable: React.FC = () => {
   }
 
   const columns: Column<Enrollment>[] = [
-    { key: 'id', header: 'Enrollment ID' },
+    { key: 'id', header: 'Enrollment ID', sortable: true },
     {
       key: 'status',
       header: 'Status',
+      sortable: true,
       render: (_value, row) => <StatusBadge status={row.status || 'ACTIVE'} />,
     },
     {
       key: 'paidFeesMad',
       header: 'Paid (MAD)',
+      sortable: true,
       render: (value) => `${value?.toLocaleString() || '0'} MAD`,
     },
     {
       key: 'remainingFeesMad',
       header: 'Remaining (MAD)',
+      sortable: true,
       render: (value) => `${value?.toLocaleString() || '0'} MAD`,
     },
-    { key: 'enrollmentDate', header: 'Enrolled' },
+    { key: 'enrollmentDate', header: 'Enrolled', sortable: true },
   ]
 
   if (loading) {
@@ -104,7 +107,7 @@ export const EnrollmentTable: React.FC = () => {
   }
 
   if (error) {
-    return <div className="text-center py-8 text-red-600">Error: {error}</div>
+    return <div className="text-center py-8 text-error">Error: {error}</div>
   }
 
   return (

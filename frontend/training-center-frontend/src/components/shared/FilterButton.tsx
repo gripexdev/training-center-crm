@@ -1,5 +1,6 @@
 import React from 'react'
 import { Filter } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
 export interface FilterButtonProps {
   onClick?: () => void
@@ -11,11 +12,14 @@ export const FilterButton: React.FC<FilterButtonProps> = ({ onClick, active = fa
   return (
     <button
       onClick={onClick}
-      className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl border transition-all text-xs font-medium ${
+      className={cn(
+        "inline-flex items-center gap-2 px-3 py-2 rounded-xl border transition-all text-xs font-medium",
+        "focus:ring-2 focus:ring-accent focus:ring-offset-2",
         active
-          ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
-          : 'border-border bg-background text-foreground hover:bg-surface/50'
-      }`}
+          ? 'bg-success/15 border-success/30 text-success-dark'
+          : 'border-material-border bg-material/50 text-foreground hover:bg-foreground/10',
+        'apple-press'
+      )}
     >
       <Filter size={14} />
       {label}

@@ -67,22 +67,24 @@ export const NotificationTable: React.FC = () => {
   }
 
   const columns: Column<Notification>[] = [
-    { key: 'id', header: 'ID' },
-    { key: 'type', header: 'Type', render: (_, row) => <StatusBadge status={row.type || 'info'} type="pending" /> },
-    { key: 'title', header: 'Title' },
+    { key: 'id', header: 'ID', sortable: true },
+    { key: 'type', header: 'Type', sortable: true, render: (_, row) => <StatusBadge status={row.type || 'info'} type="pending" /> },
+    { key: 'title', header: 'Title', sortable: true },
     {
       key: 'message',
       header: 'Message',
+      sortable: false,
       render: (_, row) => (
         <span className="max-w-[300px] block truncate" title={row.message}>
           {row.message?.substring(0, 50)}{row.message && row.message.length > 50 ? '...' : ''}
         </span>
       ),
     },
-    { key: 'read', header: 'Status', render: (_, row) => <StatusBadge status={(row.read || row.is_read) ? 'completed' : 'pending'} /> },
+    { key: 'read', header: 'Status', sortable: true, render: (_, row) => <StatusBadge status={(row.read || row.is_read) ? 'completed' : 'pending'} /> },
     {
       key: 'createdAt',
       header: 'Created',
+      sortable: true,
       render: (value) => new Date(value || '').toLocaleDateString(),
     },
   ]
@@ -92,7 +94,7 @@ export const NotificationTable: React.FC = () => {
   }
 
   if (error) {
-    return <div className="text-center py-8 text-red-600">Error: {error}</div>
+    return <div className="text-center py-8 text-error">Error: {error}</div>
   }
 
   return (

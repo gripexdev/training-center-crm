@@ -19,14 +19,13 @@ import { LoginPage } from './components/LoginPage'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { AuthProvider } from './components/AuthContext'
 import { StudentDashboard } from './components/StudentDashboard'
-import { MockMeeting } from './components/MockMeeting'
 import './index.css'
 
 const SidebarItem = ({ to, icon: Icon, label, collapsed }: { to: string; icon: any; label: string; collapsed: boolean }) => {
   const location = useLocation()
   const active = location.pathname === to
   return (
-    <Link to={to} className={`flex items-center gap-3 px-3 py-2 rounded-lg transition-all ${active ? 'bg-accent text-black font-semibold' : 'text-secondary hover:bg-border/50 hover:text-primary'}`}>
+    <Link to={to} className={`flex items-center gap-3 px-3 py-2 rounded-xl transition-all apple-press ${active ? 'bg-accent/90 text-foreground font-semibold shadow-sm' : 'text-secondary hover:bg-white/50 hover:text-primary'}`}>
       <Icon className="w-5 h-5" />
       {!collapsed && <span className="text-sm">{label}</span>}
     </Link>
@@ -38,15 +37,15 @@ function AdminLayout() {
   const { userRole, logout } = useAuth()
 
   return (
-    <div className="min-h-screen bg-background text-foreground font-inter">
-      <aside className={`fixed top-0 left-0 h-screen bg-white border-r border-border transition-all duration-300 ${collapsed ? 'w-20' : 'w-64'}`}>
-        <div className="flex items-center justify-between p-4 h-16 border-b border-border">
-          {!collapsed && <span className="text-lg font-bold">Training CRM</span>}
-          <button onClick={() => setCollapsed(!collapsed)} className="p-2 rounded-md hover:bg-border/50">
+    <div className="min-h-screen bg-background text-foreground font-system">
+      <aside className={`fixed top-0 left-0 h-screen bg-material-strong backdrop-blur-md border-r border-material-border transition-all duration-300 shadow-material ${collapsed ? 'w-20' : 'w-64'}`}>
+        <div className="flex items-center justify-between p-4 h-16 border-b border-material-border">
+          {!collapsed && <span className="text-headline font-semibold tracking-tight">Training CRM</span>}
+          <button onClick={() => setCollapsed(!collapsed)} className="p-2 rounded-xl hover:bg-white/40 apple-press transition-colors">
             {collapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
           </button>
         </div>
-        <nav className="p-4 space-y-1">
+        <nav className="p-3 space-y-0.5">
           <SidebarItem to="/" icon={LayoutDashboard} label="Dashboard" collapsed={collapsed} />
           <SidebarItem to="/students" icon={Users} label="Students" collapsed={collapsed} />
           <SidebarItem to="/leads" icon={UserPlus} label="Leads" collapsed={collapsed} />
@@ -62,27 +61,27 @@ function AdminLayout() {
           <SidebarItem to="/enrollments" icon={GraduationCap} label="Enrollments" collapsed={collapsed} />
         </nav>
       </aside>
-      <header className={`fixed top-0 left-0 right-0 h-16 bg-white/85 backdrop-blur-md border-b border-border transition-all duration-300 z-10 ${collapsed ? 'ml-20' : 'ml-64'}`}>
+      <header className={`fixed top-0 left-0 right-0 h-16 bg-material-strong backdrop-blur-md border-b border-material-border transition-all duration-300 z-10 shadow-sm ${collapsed ? 'ml-20' : 'ml-64'}`}>
         <div className="flex items-center justify-between px-6 h-full">
           <div className="relative w-96">
             <Search className="absolute left-3 top-2.5 w-4 h-4 text-secondary" />
-            <input type="text" placeholder="Search students, leads..." className="w-full pl-10 pr-4 py-2 rounded-lg border border-border bg-background text-sm outline-none focus:border-accent transition-colors" />
+            <input type="text" placeholder="Search students, leads..." className="w-full pl-10 pr-4 py-2 rounded-xl border border-border bg-white/60 text-sm outline-none focus:border-accent transition-colors" />
           </div>
           <div className="flex items-center gap-4">
-            <button className="relative p-2 rounded-full hover:bg-border/50">
+            <button className="relative p-2 rounded-xl hover:bg-white/40 apple-press transition-colors">
               <Bell size={20} />
               <span className="absolute top-2 right-2 w-2 h-2 bg-accent rounded-full border border-white" />
             </button>
             <div className="flex items-center gap-2">
-              <span data-role-badge={userRole} className="text-xs font-semibold px-2.5 py-1 bg-accent/20 rounded-full text-foreground">{userRole}</span>
-              <button onClick={() => logout()} className="text-xs text-secondary hover:text-red-600 font-medium px-2 py-1">Logout</button>
+              <span data-role-badge={userRole} className="text-xs font-semibold px-3 py-1 bg-accent/20 rounded-full text-foreground">{userRole}</span>
+              <button onClick={() => logout()} className="text-xs text-secondary hover:text-error font-medium px-2 py-1 apple-press">Logout</button>
             </div>
           </div>
         </div>
       </header>
       <main className={`pt-24 px-8 pb-12 transition-all duration-300 ${collapsed ? 'ml-20' : 'ml-64'}`}>
         <Routes>
-          <Route path="/" element={<Dashboard />} />
+          <Route index element={<Dashboard />} />
           <Route path="students" element={<StudentTable />} />
           <Route path="leads" element={<LeadTable />} />
           <Route path="courses" element={<CourseTable />} />
@@ -95,7 +94,6 @@ function AdminLayout() {
           <Route path="trainers" element={<TrainerTable />} />
           <Route path="notifications" element={<NotificationTable />} />
           <Route path="enrollments" element={<EnrollmentTable />} />
-          <Route path="mock-meeting" element={<MockMeeting />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
@@ -108,26 +106,26 @@ function StudentLayout() {
   const isTrainer = userRole === 'TRAINER' || userRole === 'TRAINEE'
 
   return (
-    <div className="min-h-screen bg-background text-foreground font-inter">
-      <header className="fixed top-0 left-0 right-0 h-16 bg-white/85 backdrop-blur-md border-b border-border z-10">
+    <div className="min-h-screen bg-background text-foreground font-system">
+      <header className="fixed top-0 left-0 right-0 h-16 bg-material-strong backdrop-blur-md border-b border-material-border z-10 shadow-sm">
         <div className="flex items-center justify-between px-6 h-full max-w-7xl mx-auto">
           <div className="flex items-center gap-3">
             <GraduationCap className="w-6 h-6 text-foreground" />
-            <span className="text-lg font-bold">My Learning Portal</span>
+            <span className="text-headline font-semibold tracking-tight">My Learning Portal</span>
           </div>
           <div className="flex items-center gap-4">
-            <span data-role-badge={userRole} className="text-xs font-semibold px-2.5 py-1 bg-accent/20 rounded-full text-foreground">{userRole}</span>
-            <button onClick={() => logout()} className="text-xs text-secondary hover:text-red-600 font-medium px-2 py-1">Logout</button>
+            <span data-role-badge={userRole} className="text-xs font-semibold px-3 py-1 bg-accent/20 rounded-full text-foreground">{userRole}</span>
+            <button onClick={() => logout()} className="text-xs text-secondary hover:text-error font-medium px-2 py-1 apple-press">Logout</button>
           </div>
         </div>
       </header>
       {isTrainer && (
-        <nav className="fixed top-16 left-0 right-0 h-12 bg-white border-b border-border z-10">
+        <nav className="fixed top-16 left-0 right-0 h-12 bg-material-strong backdrop-blur-md border-b border-material-border z-10">
           <div className="max-w-7xl mx-auto px-6 flex gap-2">
-            <Link to="." className="px-4 py-2 text-sm font-medium text-secondary hover:text-primary hover:bg-border/50 rounded-lg">
+            <Link to="." className="px-4 py-2 text-sm font-medium text-secondary hover:text-primary hover:bg-white/50 rounded-xl apple-press transition-colors">
               Dashboard
             </Link>
-            <Link to="conferences" className="px-4 py-2 text-sm font-medium text-secondary hover:text-primary hover:bg-border/50 rounded-lg">
+            <Link to="conferences" className="px-4 py-2 text-sm font-medium text-secondary hover:text-primary hover:bg-white/50 rounded-xl apple-press transition-colors">
               Conferences
             </Link>
           </div>
@@ -137,7 +135,6 @@ function StudentLayout() {
         <Routes>
           <Route index element={<StudentDashboard />} />
           {isTrainer && <Route path="conferences" element={<ConferenceTable />} />}
-          <Route path="mock-meeting" element={<MockMeeting />} />
           <Route path="*" element={<Navigate to=".." replace />} />
         </Routes>
       </main>
@@ -164,11 +161,12 @@ export function App() {
 
 function RoleRouter() {
   const { userRole } = useAuth()
-  // Trainer goes to StudentLayout so they see the CourseContent Manager editor UI
-  if (userRole === 'STUDENT' || userRole === 'TRAINEE' || userRole === 'TRAINER') {
-    return <StudentLayout />
+  // Trainer goes to AdminLayout for full management capabilities
+  if (userRole === 'ADMIN') {
+    return <AdminLayout />
   }
-  return <AdminLayout />
+  // STUDENT, TRAINEE, TRAINER go to StudentLayout
+  return <StudentLayout />
 }
 
 export default App

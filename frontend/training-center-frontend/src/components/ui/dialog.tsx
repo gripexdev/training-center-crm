@@ -36,30 +36,20 @@ export function Dialog({ open, onOpenChange, children, title }: DialogProps) {
   }, [open])
 
   // Restore focus on close
-  // Debounce close handler to prevent double-clicks
-  const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-
   const handleClose = useCallback(() => {
-    // Prevent multiple rapid closes
-    if (closeTimeoutRef.current) return
-
-    closeTimeoutRef.current = setTimeout(() => {
-      closeTimeoutRef.current = null
-    }, 300)
-
     onOpenChange(false)
     // Restore focus after animation completes
     setTimeout(() => {
       lastActiveElementRef.current?.focus()
-    }, 300)
+    }, 150)
   }, [onOpenChange])
 
   // Handle click on backdrop - close modal
-  // This is called when clicking the backdrop overlay
   const handleBackdropClick = useCallback((e: React.MouseEvent) => {
-    // Only close if clicking the backdrop itself (not the dialog content)
-    if (e.target === e.currentTarget) {
-      handleClose()
+    const dialogContent = dialogRef.current;
+    // Close if clicking the backdrop directly (not the dialog content)
+    if (!dialogContent || !dialogContent.contains(e.target as Node)) {
+      handleClose();
     }
   }, [handleClose])
 
@@ -117,21 +107,12 @@ export function Dialog({ open, onOpenChange, children, title }: DialogProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={springConfig}
-          className="fixed inset-0 z-40"
+          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm flex items-center justify-center"
           role="dialog"
           aria-modal="true"
           aria-hidden={!open}
+          onClick={handleBackdropClick}
         >
-          {/* Backdrop with blur - catches clicks to close */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={springConfig}
-            className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm"
-            onClick={handleBackdropClick}
-          />
-
           {/* Dialog content - positioned in center, z-50 above backdrop */}
           <motion.div
             ref={dialogRef}
@@ -139,8 +120,7 @@ export function Dialog({ open, onOpenChange, children, title }: DialogProps) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             transition={springConfig}
-            className="fixed z-50 flex items-center justify-center"
-            onClick={(e) => e.stopPropagation()}
+            className="z-50 pointer-events-auto"
           >
             <div className="w-full max-w-lg rounded-2xl bg-card p-6 shadow-xl border border-border focus:outline-none" tabIndex={-1}>
               {title && (

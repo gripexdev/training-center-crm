@@ -32,6 +32,32 @@ export const TaskForm: React.FC<TaskFormProps> = ({ open, onOpenChange, task, st
     setErrors({})
   }, [task])
 
+  // Reset form state when modal closes
+  useEffect(() => {
+    if (!open) {
+      setTitle('')
+      setDescription('')
+      setAssignedTo('')
+      setStatus('PENDING')
+      setPriority('MEDIUM')
+      setDueDate('')
+      setErrors({})
+    }
+  }, [open])
+
+  // Reset form state when modal closes
+  useEffect(() => {
+    if (!open) {
+      setTitle('')
+      setDescription('')
+      setAssignedTo('')
+      setStatus('PENDING')
+      setPriority('MEDIUM')
+      setDueDate('')
+      setErrors({})
+    }
+  }, [open])
+
 
   const validate = (): boolean => {
     const e: Record<string, string> = {}

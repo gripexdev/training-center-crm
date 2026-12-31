@@ -37,16 +37,16 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <div className="bg-card rounded-2xl p-8 border border-border shadow-sm max-w-md w-full">
+      <div className="bg-material-strong backdrop-blur-md rounded-3xl p-8 border border-material-border shadow-material max-w-md w-full">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold text-foreground">Welcome Back</h2>
-          <button className="text-sm text-secondary hover:text-foreground" onClick={() => navigate('/')}>
+          <h2 className="text-title font-semibold tracking-tight text-foreground">Welcome Back</h2>
+          <button className="text-sm text-secondary hover:text-foreground apple-press" onClick={() => navigate('/')}>
             ← Back to site
           </button>
         </div>
 
         {error && (
-          <div className="mb-5 flex items-start gap-2 rounded-xl border border-error bg-error-100 px-4 py-3">
+          <div className="mb-5 flex items-start gap-2 rounded-xl border border-error bg-error/10 px-4 py-3">
             <AlertCircle className="w-4 h-4 text-error mt-0.5 shrink-0" />
             <p className="text-sm text-error">{error}</p>
           </div>

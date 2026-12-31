@@ -52,18 +52,20 @@ export const PaymentTable: React.FC = () => {
   }
 
   const columns: Column<Payment>[] = [
-    { key: 'id', header: 'Payment ID' },
+    { key: 'id', header: 'Payment ID', sortable: true },
     {
       key: 'amountMad',
       header: 'Amount (MAD)',
+      sortable: true,
       render: (value) => `${value?.toLocaleString() || '0'} MAD`,
     },
     {
       key: 'status',
       header: 'Status',
+      sortable: true,
       render: (value) => <StatusBadge status={value || 'Unknown'} />,
     },
-    { key: 'createdAt', header: 'Date' },
+    { key: 'createdAt', header: 'Date', sortable: true },
   ]
 
   if (loading) {
@@ -71,7 +73,7 @@ export const PaymentTable: React.FC = () => {
   }
 
   if (error) {
-    return <div className="text-center py-8 text-red-600">Error: {error}</div>
+    return <div className="text-center py-8 text-error">Error: {error}</div>
   }
 
   return (

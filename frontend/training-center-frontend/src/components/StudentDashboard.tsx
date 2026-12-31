@@ -397,7 +397,9 @@ export const StudentDashboard: React.FC = () => {
     if (!token) return
     try {
       const role = 'attendee'
-      const response = await fetch(`/api/conferences/${conferenceId}/join-url?role=${role}&displayName=${encodeURIComponent(displayName || 'User')}`, {
+      // Send displayName if available - backend uses authenticated username as fallback
+      const displayNameParam = displayName ? `&displayName=${encodeURIComponent(displayName)}` : ''
+      const response = await fetch(`/api/conferences/${conferenceId}/join-url?role=${role}${displayNameParam}`, {
         headers: {
           'Authorization': 'Bearer ' + token
         }
@@ -454,7 +456,7 @@ export const StudentDashboard: React.FC = () => {
   if (error || !student) {
     return (
       <div className="p-6">
-        <p className="text-rose-600">{error || 'Student not found'}</p>
+        <p className="text-error">{error || 'Student not found'}</p>
       </div>
     )
   }

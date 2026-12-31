@@ -32,6 +32,19 @@ export const NotificationForm: React.FC<NotificationFormProps> = ({ open, onOpen
     setErrors({})
   }, [notification])
 
+  // Reset form state when modal closes
+  useEffect(() => {
+    if (!open) {
+      setUserId(notification?.userId ?? 1)
+      setType('payment')
+      setTitle('')
+      setMessage('')
+      setRelatedEntityType('')
+      setRelatedEntityId('')
+      setErrors({})
+    }
+  }, [open])
+
 
   const validate = (): boolean => {
     const e: Record<string, string> = {}

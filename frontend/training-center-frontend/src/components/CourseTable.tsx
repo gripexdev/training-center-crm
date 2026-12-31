@@ -67,22 +67,25 @@ export const CourseTable: React.FC = () => {
   }
 
   const columns: Column<Course>[] = [
-    { key: 'title', header: 'Course' },
-    { key: 'category', header: 'Category' },
-    { key: 'level', header: 'Level' },
+    { key: 'title', header: 'Course', sortable: true },
+    { key: 'category', header: 'Category', sortable: true },
+    { key: 'level', header: 'Level', sortable: true },
     {
       key: 'status',
       header: 'Status',
+      sortable: true,
       render: (value) => <StatusBadge status={value || 'Unknown'} />,
     },
     {
       key: 'priceMad',
       header: 'Price',
+      sortable: true,
       render: (_, row) => `${row.priceMad?.toLocaleString() || '0'} MAD`,
     },
     {
       key: 'currentEnrollment',
       header: 'Enrollment',
+      sortable: true,
       render: (_, row) => `${row.currentEnrollment || 0}/${row.capacity || 0}`,
     },
   ]
@@ -92,7 +95,7 @@ export const CourseTable: React.FC = () => {
   }
 
   if (error) {
-    return <div className="text-center py-8 text-red-600">Error: {error}</div>
+    return <div className="text-center py-8 text-error">Error: {error}</div>
   }
 
   return (

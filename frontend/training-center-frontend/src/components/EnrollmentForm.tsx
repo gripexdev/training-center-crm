@@ -42,6 +42,18 @@ export const EnrollmentForm: React.FC<EnrollmentFormProps> = ({ open, onOpenChan
     setErrors({})
   }, [enrollment])
 
+  // Reset form state when modal closes
+  useEffect(() => {
+    if (!open) {
+      setStudentId('')
+      setCourseId('')
+      setGroupId('')
+      setEnrollmentDate(new Date().toISOString().split('T')[0])
+      setStatus('ACTIVE')
+      setErrors({})
+    }
+  }, [open])
+
 
   const validate = (): boolean => {
     const e: Record<string, string> = {}

@@ -68,19 +68,21 @@ export const TaskTable: React.FC = () => {
   }
 
   const columns: Column<Task>[] = [
-    { key: 'id', header: 'ID' },
-    { key: 'title', header: 'Task' },
+    { key: 'id', header: 'ID', sortable: true },
+    { key: 'title', header: 'Task', sortable: true },
     {
       key: 'priority',
       header: 'Priority',
+      sortable: true,
       render: (value) => <StatusBadge status={value || 'MEDIUM'} type={value?.toLowerCase() as any} />,
     },
     {
       key: 'status',
       header: 'Status',
+      sortable: true,
       render: (value) => <StatusBadge status={value || 'OPEN'} />,
     },
-    { key: 'dueDate', header: 'Due Date' },
+    { key: 'dueDate', header: 'Due Date', sortable: true },
   ]
 
   if (loading) {
@@ -88,7 +90,7 @@ export const TaskTable: React.FC = () => {
   }
 
   if (error) {
-    return <div className="text-center py-8 text-red-600">Error: {error}</div>
+    return <div className="text-center py-8 text-error">Error: {error}</div>
   }
 
   return (

@@ -1,10 +1,9 @@
 import React, { useMemo } from 'react'
 import { motion } from 'framer-motion'
 import { BookOpen, ChevronRight, Users, BarChart3 } from 'lucide-react'
-import { Card, CardContent } from './ui/card'
-import { Button } from './ui/button'
 import { Badge } from './ui/badge'
 import { Progress } from './ui/progress'
+import { Button } from './ui/button'
 
 interface Course {
   id: number
@@ -36,15 +35,15 @@ interface StudentCourseGridProps {
 
 const categoryColors: Record<string, string> = {
   Coding: 'bg-foreground text-accent',
-  Language: 'bg-blue-100 text-blue-800',
-  Vocational: 'bg-purple-100 text-purple-800',
-  Professional: 'bg-amber-100 text-amber-800',
+  Language: 'bg-info/15 text-info-dark',
+  Vocational: 'bg-muted/15 text-secondary',
+  Professional: 'bg-warning/15 text-warning-dark',
 }
 
 const levelColors: Record<string, string> = {
-  Beginner: 'bg-emerald-50 text-emerald-700',
-  Intermediate: 'bg-amber-50 text-amber-700',
-  Advanced: 'bg-rose-50 text-rose-700',
+  Beginner: 'bg-success/15 text-success-dark',
+  Intermediate: 'bg-warning/15 text-warning-dark',
+  Advanced: 'bg-error/15 text-error-dark',
 }
 
 export const StudentCourseGrid: React.FC<StudentCourseGridProps> = ({
@@ -71,7 +70,7 @@ export const StudentCourseGrid: React.FC<StudentCourseGridProps> = ({
       {/* Course Grid */}
       {filteredCourses.length === 0 ? (
         <div className="text-center py-16">
-          <BookOpen className="w-12 h-12 text-border mx-auto mb-4" />
+          <BookOpen className="w-12 h-12 text-secondary mx-auto mb-4" />
           <p className="text-secondary">
             {isEditor ? 'No courses found' : 'No courses found'}
           </p>
@@ -89,32 +88,32 @@ export const StudentCourseGrid: React.FC<StudentCourseGridProps> = ({
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.3, delay: index * 0.05 }}
-                whileHover={{ y: -4, boxShadow: '0 12px 40px rgba(0,0,0,0.08)' }}
+                whileHover={{ y: -4 }}
                 className="cursor-pointer"
                 onClick={() => onSelectCourse(course.id)}
               >
-                <Card className="overflow-hidden h-full flex flex-col">
+                <div className="bg-material-strong backdrop-blur-md rounded-3xl border border-material-border shadow-material h-full flex flex-col overflow-hidden apple-press">
                   {/* Cover Graphic */}
                   <div className="h-32 bg-gradient-to-br from-[#111111] to-[#333333] relative flex items-center justify-center">
                     <BookOpen className="w-12 h-12 text-accent opacity-80" />
                     <div className="absolute top-3 right-3 flex flex-col gap-1">
-                      <Badge className={categoryColors[course.category] || 'bg-gray-100 text-gray-800'}>
+                      <Badge className={categoryColors[course.category] || 'bg-material/50 text-secondary'}>
                         {course.category || 'General'}
                       </Badge>
                       {course.level && (
-                        <Badge className={levelColors[course.level] || 'bg-gray-50 text-gray-700'}>
+                        <Badge className={levelColors[course.level] || 'bg-muted/15 text-secondary'}>
                           {course.level}
                         </Badge>
                       )}
                       {instructorMode && (
-                        <Badge className="bg-green-100 text-green-800 text-xs">
+                        <Badge className="bg-success/15 text-success-dark text-xs">
                           Your Course
                         </Badge>
                       )}
                     </div>
                   </div>
-                  <CardContent className="p-5 flex-1 flex flex-col">
-                    <h3 className="font-semibold text-foreground text-base leading-tight">{course.title}</h3>
+                  <div className="p-5 flex-1 flex flex-col">
+                    <h3 className="font-system text-headline text-foreground text-base tracking-tight leading-tight">{course.title}</h3>
                     <p className="text-xs text-secondary mt-2 line-clamp-2 flex-1">{course.description || 'No description available.'}</p>
 
                     {/* Progress or Instructor Stats */}
@@ -142,7 +141,7 @@ export const StudentCourseGrid: React.FC<StudentCourseGridProps> = ({
                     </div>
 
                     {/* Footer */}
-                    <div className="flex items-center justify-between mt-4 pt-4 border-t border-border">
+                    <div className="flex items-center justify-between mt-4 pt-4 border-t border-material-border">
                       <span className="text-xs text-secondary">
                         {isEditor && instructorMode
                           ? (enrollment?.status || 'In Progress')
@@ -151,11 +150,7 @@ export const StudentCourseGrid: React.FC<StudentCourseGridProps> = ({
                       <Button
                         variant="ghost"
                         size="sm"
-                        className={`gap-1 ${
-                          isEditor && instructorMode
-                            ? 'text-foreground hover:text-accent'
-                            : 'text-foreground hover:text-accent'
-                        }`}
+                        className={`gap-1 text-foreground hover:text-accent apple-press`}
                         onClick={(e) => {
                           e.stopPropagation()
                           if (isEditor && instructorMode && onEditCourse) {
@@ -169,8 +164,8 @@ export const StudentCourseGrid: React.FC<StudentCourseGridProps> = ({
                         <ChevronRight className="w-4 h-4" />
                       </Button>
                     </div>
-                  </CardContent>
-                </Card>
+                  </div>
+                </div>
               </motion.div>
             )
           })}

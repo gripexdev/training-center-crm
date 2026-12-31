@@ -169,28 +169,32 @@ export const ConferenceTable: React.FC = () => {
   }
 
   const columns: Column<Conference>[] = [
-    { key: 'title', header: 'Conference Title' },
-    { key: 'meetingId', header: 'Meeting ID' },
+    { key: 'title', header: 'Conference Title', sortable: true },
+    { key: 'meetingId', header: 'Meeting ID', sortable: true },
     {
       key: 'scheduledDate',
       header: 'Scheduled Date',
+      sortable: true,
       render: (value) => value ? new Date(value).toLocaleString() : '-'
     },
     {
       key: 'durationMinutes',
       header: 'Duration',
+      sortable: true,
       render: (value) => value ? `${value} min` : '-'
     },
     {
       key: 'status',
       header: 'Status',
+      sortable: true,
       render: (value) => <StatusBadge status={value || 'SCHEDULED'} />
     },
     {
       key: 'recordingUrl',
       header: 'Recording',
+      sortable: false,
       render: (value) => value ? (
-        <a href={value} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-600 hover:underline">View</a>
+        <a href={value} target="_blank" rel="noopener noreferrer" className="text-xs text-info hover:underline">View</a>
       ) : <span className="text-xs text-secondary">-</span>
     },
   ]
@@ -200,7 +204,7 @@ export const ConferenceTable: React.FC = () => {
   }
 
   if (error) {
-    return <div className="text-center py-8 text-red-600">Error: {error}</div>
+    return <div className="text-center py-8 text-error">Error: {error}</div>
   }
 
   const getRecordingPlaybackUrl = (rec: any): string | null => {
@@ -230,7 +234,7 @@ export const ConferenceTable: React.FC = () => {
                 <ActionButton type="delete" onClick={() => handleDelete(conference)} />
                 <button
                   onClick={() => handleOpenRecordings(conference)}
-                  className="p-1.5 text-secondary hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-all"
+                  className="p-1.5 text-secondary hover:text-info hover:bg-info/15 rounded-lg transition-all"
                   title="Recordings"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
@@ -238,7 +242,7 @@ export const ConferenceTable: React.FC = () => {
                 {conference.status !== 'ENDED' && (
                   <button
                     onClick={() => handleOpenEnd(conference)}
-                    className="p-1.5 text-secondary hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-all"
+                    className="p-1.5 text-secondary hover:text-error hover:bg-error/15 rounded-lg transition-all"
                     title="End Conference"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="6" y="6" width="12" height="12" rx="1" ry="1"/></svg>
@@ -248,7 +252,7 @@ export const ConferenceTable: React.FC = () => {
             )}
             <button
               onClick={() => handleJoin(conference)}
-              className="p-1.5 text-secondary hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-all"
+              className="p-1.5 text-secondary hover:text-success hover:bg-success/15 rounded-lg transition-all"
               title="Join Conference"
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M13 2L6 2H4l6 6M13 2v4M13 2v4M18 22l-6-6M18 22v-4M18 22v-4"/></svg>
@@ -281,7 +285,7 @@ export const ConferenceTable: React.FC = () => {
         <Card className="p-6">
           <div className="space-y-4 max-h-[70vh] overflow-y-auto">
             {recordingsLoading && <p className="text-xs text-secondary">Loading recordings...</p>}
-            {recordingsError && <p className="text-xs text-rose-600">{recordingsError}</p>}
+            {recordingsError && <p className="text-xs text-error-dark">{recordingsError}</p>}
             {!recordingsLoading && !recordingsError && recordings.length === 0 && (
               <p className="text-xs text-secondary">No recordings available for this conference yet.</p>
             )}
@@ -299,7 +303,7 @@ export const ConferenceTable: React.FC = () => {
                     </div>
                     <div className="flex items-center gap-1">
                       {playbackUrl && (
-                        <a href={playbackUrl} target="_blank" rel="noopener noreferrer" className="p-1.5 text-secondary hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-all" title="Play">
+                        <a href={playbackUrl} target="_blank" rel="noopener noreferrer" className="p-1.5 text-secondary hover:text-success hover:bg-success/15 rounded-lg transition-all" title="Play">
                           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
                         </a>
                       )}
@@ -342,7 +346,7 @@ export const ConferenceTable: React.FC = () => {
                 className="w-full pl-4 pr-4 py-2 rounded-xl border border-border bg-background text-xs text-foreground outline-none focus:border-foreground transition-colors"
               />
             </div>
-            {endError && <p className="text-xs text-rose-600">{endError}</p>}
+            {endError && <p className="text-xs text-error-dark">{endError}</p>}
             <DialogFooter>
               <Button type="button" variant="ghost" onClick={() => setEndOpen(false)}>Cancel</Button>
               <Button type="button" onClick={handleEndConference} disabled={ending}>

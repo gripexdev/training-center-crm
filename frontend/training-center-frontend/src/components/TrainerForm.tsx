@@ -39,6 +39,23 @@ export const TrainerForm: React.FC<TrainerFormProps> = ({ open, onOpenChange, tr
     setErrors({})
   }, [trainer])
 
+  // Reset form state when modal closes
+  useEffect(() => {
+    if (!open) {
+      setFirstName('')
+      setLastName('')
+      setEmail('')
+      setPhone('')
+      setSpecialization('')
+      setBio('')
+      setHireDate('')
+      setStatus('ACTIVE')
+      setSalary('')
+      setWorkingSchedule('')
+      setErrors({})
+    }
+  }, [open])
+
 
   const validate = (): boolean => {
     const e: Record<string, string> = {}

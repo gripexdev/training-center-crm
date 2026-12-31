@@ -26,7 +26,9 @@ export const ConferenceJoin: React.FC<ConferenceJoinProps> = ({ open, onOpenChan
     setError(null)
     try {
       const role = 'attendee'
-      const response = await fetch(`/api/conferences/${conference.id}/join-url?role=${role}&displayName=${encodeURIComponent(displayName || 'User')}`, {
+      // Always send displayName from authenticated user - backend guarantees it will use a name from DB as fallback
+      const displayNameParam = displayName ? `&displayName=${encodeURIComponent(displayName)}` : ''
+      const response = await fetch(`/api/conferences/${conference.id}/join-url?role=${role}${displayNameParam}`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -37,13 +39,12 @@ export const ConferenceJoin: React.FC<ConferenceJoinProps> = ({ open, onOpenChan
       }
       const data = await response.json()
       if (data.joinUrl) {
-        // Handle both absolute URLs (for real BBB) and relative URLs (for mock meetings)
-        if (data.joinUrl.startsWith('/')) {
-          // Relative URL - navigate within the app
-          window.location.href = data.joinUrl
+        // Absolute URL for BBB meetings - open in new tab
+        if (data.joinUrl.startsWith('http')) {
+          window.open(data.joinUrl, '_blank', 'noopener,noreferrer')
         } else {
-          // Absolute URL - open in new tab (for real BBB meetings)
-          window.open(data.joinUrl, '_blank')
+          // Relative URL for mock meetings - navigate within the app
+          window.location.href = data.joinUrl
         }
         onOpenChange(false)
       } else {

@@ -32,10 +32,22 @@ export default {
       surface: 'var(--surface)',
       muted: 'var(--muted)',
       'muted-hover': 'var(--muted-hover)',
-      success: 'var(--success)',
-      warning: 'var(--warning)',
-      error: 'var(--error)',
-      info: 'var(--info)',
+      success: {
+        DEFAULT: 'var(--success)',
+        dark: 'var(--success-dark)',
+      },
+      warning: {
+        DEFAULT: 'var(--warning)',
+        dark: 'var(--warning-dark)',
+      },
+      error: {
+        DEFAULT: 'var(--error)',
+        dark: 'var(--error-dark)',
+      },
+      info: {
+        DEFAULT: 'var(--info)',
+        dark: 'var(--info-dark)',
+      },
       cta: 'var(--cta)',
     },
   },

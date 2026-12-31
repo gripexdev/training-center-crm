@@ -43,6 +43,22 @@ export const GroupForm: React.FC<GroupFormProps> = ({ open, onOpenChange, group,
     setErrors({})
   }, [group])
 
+  // Reset form state when modal closes
+  useEffect(() => {
+    if (!open) {
+      setName('')
+      setDescription('')
+      setTrainerId('')
+      setStartDate(group?.startDate ?? '')
+      setEndDate('')
+      setCapacity('15')
+      setStatus('ACTIVE')
+      setWeeklySchedule('')
+      setClassroom('')
+      setErrors({})
+    }
+  }, [open])
+
 
   const validate = (): boolean => {
     const e: Record<string, string> = {}

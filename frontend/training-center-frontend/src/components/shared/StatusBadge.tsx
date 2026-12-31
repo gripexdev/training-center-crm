@@ -1,15 +1,16 @@
 import React from 'react'
+import { cn } from '@/lib/utils'
 
 export type StatusType = 'active' | 'pending' | 'inactive' | 'completed' | 'warning' | 'error' | 'success' | 'enrollment' | 'group' | 'payment' | 'attendance' | 'conference'
 
 export interface StatusBadgeProps {
   status: string
   type?: StatusType
+  children?: React.ReactNode
 }
 
-export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, type }) => {
+export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, type, children }) => {
   const getStatusClasses = (): string => {
-    // Auto-detect type from status string if not provided
     const statusLower = status.toLowerCase()
 
     if (type) {
@@ -17,50 +18,55 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, type }) => {
         case 'active':
         case 'success':
         case 'enrollment':
-          return 'bg-emerald-50 text-emerald-700'
+        case 'completed':
+        case 'payment':
+          return 'bg-success/15 text-success-dark'
         case 'pending':
         case 'warning':
-          return 'bg-amber-50 text-amber-700'
+          return 'bg-warning/15 text-warning-dark'
         case 'inactive':
         case 'error':
         case 'group':
-          return 'bg-rose-50 text-rose-700'
-        case 'completed':
-        case 'payment':
-          return 'bg-emerald-50 text-emerald-700'
+          return 'bg-error/15 text-error-dark'
         case 'conference':
-          return 'bg-blue-50 text-blue-700'
+          return 'bg-info/15 text-info-dark'
         default:
-          return 'bg-gray-50 text-gray-700'
+          return 'bg-muted/15 text-secondary'
       }
     }
 
-    // Auto-detect from status text
-    if (['active', 'completed', 'success'].includes(statusLower)) {
-      return 'bg-emerald-50 text-emerald-700'
+    if (['active', 'completed', 'success', 'enrolled'].includes(statusLower)) {
+      return 'bg-success/15 text-success-dark'
     }
-    if (['pending', 'warning'].includes(statusLower)) {
-      return 'bg-amber-50 text-amber-700'
+    if (['pending', 'warning', 'scheduled'].includes(statusLower)) {
+      return 'bg-warning/15 text-warning-dark'
     }
-    if (['inactive', 'error', 'failed', 'cancelled'].includes(statusLower)) {
-      return 'bg-rose-50 text-rose-700'
+    if (['inactive', 'error', 'failed', 'cancelled', 'ended'].includes(statusLower)) {
+      return 'bg-error/15 text-error-dark'
     }
 
-    return 'bg-gray-50 text-gray-700'
+    return 'bg-muted/15 text-secondary'
   }
 
   const getDotColor = (): string => {
     const classes = getStatusClasses()
-    if (classes.includes('emerald')) return 'bg-emerald-500'
-    if (classes.includes('amber')) return 'bg-amber-500'
-    if (classes.includes('rose')) return 'bg-rose-500'
-    return 'bg-gray-500'
+    if (classes.includes('success')) return 'bg-success'
+    if (classes.includes('warning')) return 'bg-warning'
+    if (classes.includes('error') || classes.includes('rose')) return 'bg-error'
+    if (classes.includes('info')) return 'bg-info'
+    return 'bg-secondary'
   }
 
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${getStatusClasses()}`}>
-      <span className={`w-1.5 h-1.5 rounded-full ${getDotColor()}`}></span>
-      {status}
+    <span
+      className={cn(
+        'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium',
+        getStatusClasses(),
+        'transition-transform duration-100 ease-out apple-press'
+      )}
+    >
+      <span className={cn('w-1.5 h-1.5 rounded-full', getDotColor())} />
+      {children || status}
     </span>
   )
 }

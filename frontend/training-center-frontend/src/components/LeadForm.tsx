@@ -39,6 +39,23 @@ export const LeadForm: React.FC<LeadFormProps> = ({ open, onOpenChange, lead, on
     setErrors({})
   }, [lead])
 
+  // Reset form state when modal closes
+  useEffect(() => {
+    if (!open) {
+      setFirstName('')
+      setLastName('')
+      setEmail('')
+      setPhone('')
+      setCompany('')
+      setPosition('')
+      setSource('WEBSITE')
+      setStatus('NEW')
+      setNotes('')
+      setLostReason('')
+      setErrors({})
+    }
+  }, [open])
+
 
   const validate = (): boolean => {
     const e: Record<string, string> = {}

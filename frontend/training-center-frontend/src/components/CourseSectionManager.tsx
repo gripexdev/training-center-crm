@@ -14,14 +14,14 @@ import { useAuth } from './AuthContext'
 import type { CourseSection, CourseSectionItem, ItemType } from '../types/courseSection'
 
 const ITEM_TYPE_META: Record<string, { icon: React.ElementType; color: string; label: string }> = {
-  DOCUMENT: { icon: FileText, color: 'text-blue-600 bg-blue-50', label: 'Document' },
-  PRESENTATION: { icon: Presentation, color: 'text-orange-600 bg-orange-50', label: 'Presentation' },
-  IMAGE: { icon: Image, color: 'text-purple-600 bg-purple-50', label: 'Image' },
-  VIDEO: { icon: Video, color: 'text-red-600 bg-red-50', label: 'Video' },
-  FILE: { icon: Download, color: 'text-gray-600 bg-gray-50', label: 'File' },
-  CONFERENCE: { icon: VideoIcon, color: 'text-emerald-600 bg-emerald-50', label: 'Live Conference' },
-  LINK: { icon: LinkIcon, color: 'text-cyan-600 bg-cyan-50', label: 'Link' },
-  ANNOUNCEMENT: { icon: Megaphone, color: 'text-amber-600 bg-amber-50', label: 'Announcement' },
+  DOCUMENT: { icon: FileText, color: 'text-info bg-info/15', label: 'Document' },
+  PRESENTATION: { icon: Presentation, color: 'text-warning bg-warning/15', label: 'Presentation' },
+  IMAGE: { icon: Image, color: 'text-accent bg-accent/15', label: 'Image' },
+  VIDEO: { icon: Video, color: 'text-error bg-error/15', label: 'Video' },
+  FILE: { icon: Download, color: 'text-muted bg-muted/15', label: 'File' },
+  CONFERENCE: { icon: VideoIcon, color: 'text-success bg-success/15', label: 'Live Conference' },
+  LINK: { icon: LinkIcon, color: 'text-info bg-info/15', label: 'Link' },
+  ANNOUNCEMENT: { icon: Megaphone, color: 'text-secondary bg-secondary/15', label: 'Announcement' },
 }
 
 interface ManagerProps {
@@ -354,8 +354,8 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
                       <button onClick={() => startEditSection(section)} className="p-2 rounded-lg hover:bg-surface transition-colors" title="Edit section">
                         <Edit3 className="w-4 h-4 text-secondary" />
                       </button>
-                      <button onClick={() => deleteSection(section.id)} className="p-2 rounded-lg hover:bg-red-50 transition-colors" title="Delete section">
-                        <Trash2 className="w-4 h-4 text-red-500" />
+                      <button onClick={() => deleteSection(section.id)} className="p-2 rounded-lg hover:bg-error/10 transition-colors" title="Delete section">
+                        <Trash2 className="w-4 h-4 text-error" />
                       </button>
                     </div>
                   )}
@@ -384,8 +384,8 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
                                 <button onClick={() => openItemEditor(section.id, item)} className="p-1.5 rounded hover:bg-surface" title="Edit">
                                   <Edit3 className="w-3.5 h-3.5 text-secondary" />
                                 </button>
-                                <button onClick={() => deleteItem(item.id)} className="p-1.5 rounded hover:bg-red-50" title="Delete">
-                                  <Trash2 className="w-3.5 h-3.5 text-red-500" />
+                                <button onClick={() => deleteItem(item.id)} className="p-1.5 rounded hover:bg-error/10" title="Delete">
+                                  <Trash2 className="w-3.5 h-3.5 text-error" />
                                 </button>
                               </div>
                             </div>
@@ -479,8 +479,8 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
                               : 'border-border hover:border-accent'
                           }`}
                         >
-                          <div className="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center">
-                            <VideoIcon className="w-4 h-4 text-emerald-600" />
+                          <div className="w-8 h-8 rounded-lg bg-success/10 flex items-center justify-center">
+                            <VideoIcon className="w-4 h-4 text-success" />
                           </div>
                           <div className="flex-1 text-left">
                             <p className="text-sm font-medium text-foreground truncate">{c.title}</p>
@@ -604,7 +604,7 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
                     </label>
                   )}
                   {uploadError && (
-                    <p role="alert" className="mt-2 flex items-start gap-1.5 text-xs text-red-600">
+                    <p role="alert" className="mt-2 flex items-start gap-1.5 text-xs text-error">
                       <AlertCircle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
                       <span>{uploadError}</span>
                     </p>
@@ -614,7 +614,7 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
 
               {/* Announcement: no file needed, just title/description */}
               {itemForm.itemType === 'ANNOUNCEMENT' && (
-                <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+                <div className="p-3 rounded-xl bg-warning/10 border border-warning/20 text-xs text-warning-dark">
                   Announcements appear as highlighted cards to students. Use the title and description above.
                 </div>
               )}

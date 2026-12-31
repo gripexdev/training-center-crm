@@ -8,6 +8,7 @@ import {
 import { Card } from './ui/card'
 import { Button } from './ui/button'
 import { Badge } from './ui/badge'
+import { StatusBadge } from './shared/StatusBadge'
 import { useAuth } from './AuthContext'
 import { isEditorRole } from '../types/courseSection'
 
@@ -52,14 +53,14 @@ interface CourseDetailViewProps {
 }
 
 const itemTypeConfig: Record<string, { icon: React.ElementType; color: string; label: string }> = {
-  DOCUMENT: { icon: FileText, color: 'text-blue-600 bg-blue-50', label: 'Document' },
-  PRESENTATION: { icon: Presentation, color: 'text-orange-600 bg-orange-50', label: 'Presentation' },
-  IMAGE: { icon: Image, color: 'text-purple-600 bg-purple-50', label: 'Image' },
-  VIDEO: { icon: Video, color: 'text-red-600 bg-red-50', label: 'Video' },
-  FILE: { icon: Download, color: 'text-gray-600 bg-gray-50', label: 'File' },
-  CONFERENCE: { icon: VideoIcon, color: 'text-emerald-600 bg-emerald-50', label: 'Live Conference' },
-  LINK: { icon: LinkIcon, color: 'text-cyan-600 bg-cyan-50', label: 'Link' },
-  ANNOUNCEMENT: { icon: Megaphone, color: 'text-amber-600 bg-amber-50', label: 'Announcement' },
+  DOCUMENT: { icon: FileText, color: 'text-info bg-info/15', label: 'Document' },
+  PRESENTATION: { icon: Presentation, color: 'text-warning bg-warning/15', label: 'Presentation' },
+  IMAGE: { icon: Image, color: 'text-accent bg-accent/15', label: 'Image' },
+  VIDEO: { icon: Video, color: 'text-error bg-error/15', label: 'Video' },
+  FILE: { icon: Download, color: 'text-secondary bg-muted/15', label: 'File' },
+  CONFERENCE: { icon: VideoIcon, color: 'text-success bg-success/15', label: 'Live Conference' },
+  LINK: { icon: LinkIcon, color: 'text-info bg-info/15', label: 'Link' },
+  ANNOUNCEMENT: { icon: Megaphone, color: 'text-warning bg-warning/15', label: 'Announcement' },
 }
 
 export const CourseDetailView: React.FC<CourseDetailViewProps> = ({ courseId, courseTitle, onBack, isEditor, onEdit }) => {
@@ -129,12 +130,12 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({ courseId, co
 
     if (item.itemType === 'ANNOUNCEMENT') {
       return (
-        <div className="p-4 rounded-xl bg-amber-50 border border-amber-200">
+        <div className="p-4 rounded-xl bg-warning/15 border border-warning/30">
           <div className="flex items-start gap-3">
-            <Megaphone className="w-5 h-5 text-amber-600 mt-0.5 shrink-0" />
+            <Megaphone className="w-5 h-5 text-warning-dark mt-0.5 shrink-0" />
             <div>
               <h4 className="font-medium text-foreground text-sm">{item.title}</h4>
-              {item.description && <p className="text-sm text-[#555555] mt-1">{item.description}</p>}
+              {item.description && <p className="text-sm text-secondary mt-1">{item.description}</p>}
             </div>
           </div>
         </div>
@@ -146,11 +147,11 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({ courseId, co
       const isLive = conf.status === 'RUNNING' || conf.status === 'LIVE'
       const isScheduled = conf.status === 'SCHEDULED'
       return (
-        <div className="p-4 rounded-xl border border-border bg-white">
+        <div className="p-4 rounded-xl border border-border bg-card">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className={`p-2 rounded-lg ${isLive ? 'bg-emerald-50' : 'bg-gray-50'}`}>
-                <VideoIcon className={`w-5 h-5 ${isLive ? 'text-emerald-600' : 'text-gray-500'}`} />
+              <div className={`p-2 rounded-lg ${isLive ? 'bg-success/15' : 'bg-muted/15'}`}>
+                <VideoIcon className={`w-5 h-5 ${isLive ? 'text-success' : 'text-secondary'}`} />
               </div>
               <div>
                 <h4 className="font-medium text-foreground text-sm">{conf.title}</h4>
@@ -167,9 +168,7 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({ courseId, co
                 {item.description && <p className="text-xs text-secondary mt-1">{item.description}</p>}
               </div>
             </div>
-            <Badge className={isLive ? 'bg-emerald-100 text-emerald-700' : isScheduled ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600'}>
-              {isLive ? 'LIVE NOW' : conf.status}
-            </Badge>
+            <StatusBadge status={isLive ? 'success' : isScheduled ? 'warning' : 'pending'}>{isLive ? 'LIVE NOW' : conf.status}</StatusBadge>
           </div>
           {(isLive || isScheduled) && (
             <Button
@@ -187,10 +186,10 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({ courseId, co
 
     if (item.itemType === 'IMAGE' && item.contentUrl) {
       return (
-        <div className="p-4 rounded-xl border border-border bg-white">
+        <div className="p-4 rounded-xl border border-border bg-card">
           <div className="flex items-start gap-3">
-            <div className="p-2 rounded-lg bg-purple-50">
-              <Image className="w-5 h-5 text-purple-600" />
+            <div className="p-2 rounded-lg bg-accent/15">
+              <Image className="w-5 h-5 text-accent" />
             </div>
             <div className="flex-1 min-w-0">
               <h4 className="font-medium text-foreground text-sm">{item.title}</h4>
@@ -222,10 +221,10 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({ courseId, co
       }
 
       return (
-        <div className="p-4 rounded-xl border border-border bg-white">
+        <div className="p-4 rounded-xl border border-border bg-card">
           <div className="flex items-start gap-3 mb-3">
-            <div className="p-2 rounded-lg bg-red-50">
-              <Video className="w-5 h-5 text-red-600" />
+            <div className="p-2 rounded-lg bg-error/15">
+              <Video className="w-5 h-5 text-error" />
             </div>
             <div>
               <h4 className="font-medium text-foreground text-sm">{item.title}</h4>
@@ -247,7 +246,7 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({ courseId, co
               href={item.contentUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-sm text-blue-600 hover:underline"
+              className="inline-flex items-center gap-2 text-sm text-info hover:underline"
             >
               <ExternalLink className="w-4 h-4" /> Open Video
             </a>
@@ -324,7 +323,7 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({ courseId, co
   if (error) {
     return (
       <div className="text-center py-16">
-        <p className="text-red-600 text-sm">{error}</p>
+        <p className="text-error text-sm">{error}</p>
         <Button variant="outline" onClick={onBack} className="mt-4">Go Back</Button>
       </div>
     )
