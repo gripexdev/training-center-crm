@@ -39,6 +39,8 @@
   --warning: #F59E0B;
   --error: #EF4444;
   --info: #3B82F6;
+  --cta: var(--accent);
+  --muted-hover: #A3A3A3;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
@@ -49,6 +51,23 @@
   --shadow-material: 0 8px 24px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
   --backdrop-blur: blur(20px) saturate(180%);
   --backdrop-blur-strong: blur(32px) saturate(200%);
+}
+
+/* Dark mode support */
+[data-theme="dark"] {
+  --background: #0A0A0A;
+  --foreground: #F5F5F5;
+  --card: #1A1A1A;
+  --border: #333333;
+  --primary: #F5F5F5;
+  --secondary: #A3A3A3;
+  --accent: #88C96E;
+  --surface: #121212;
+  --muted: #A3A3A3;
+  --success: #10B981;
+  --warning: #F59E0B;
+  --error: #EF4444;
+  --info: #3B82F6;
 }
 
 html {
@@ -100,6 +119,69 @@ body {
   line-height: 1.4;
   letter-spacing: 0.01em;
   color: var(--secondary);
+}
+
+/* Status badge dark variants - CSS variables for Tailwind opacity utilities
+   These are used with Tailwind's opacity utilities (text-success-dark, etc.)
+   When used with text-* classes in Tailwind opacity mode, the opacity modifier applies
+   to the base color, so these dark variants need to be opaque versions of the base colors */
+:root {
+  --success-dark: #065f46;
+  --warning-dark: #78350f;
+  --error-dark: #991b1b;
+  --info-dark: #1e40af;
+}
+
+[data-theme="dark"] {
+  --success-dark: #065f46;
+  --warning-dark: #78350f;
+  --error-dark: #991b1b;
+  --info-dark: #1e40af;
+}
+
+/* Dark mode status colors - properly desaturated for dark backgrounds */
+[data-theme="dark"] {
+  --success: #10b981;
+  --warning: #f59e0b;
+  --error: #ef4444;
+  --info: #3b82f6;
+}
+
+/* Tailwind opacity utility variants for dark mode text colors
+   These are used when Tailwind generates opacity classes like text-success/50
+   The dark variant ensures proper color in dark mode */
+@theme {
+  --tw-text-success-dark: var(--success-dark);
+  --tw-text-warning-dark: var(--warning-dark);
+  --tw-text-error-dark: var(--error-dark);
+  --tw-text-info-dark: var(--info-dark);
+}
+
+.success { color: #065f46; }
+.warning { color: #78350f; }
+.error { color: #991b1b; }
+.info { color: #1e40af; }
+
+/* Dark mode scrollbar */
+@media (prefers-color-scheme: dark) {
+  ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.25); }
+}
+
+/* Dark mode specific overrides for material backgrounds */
+@media (prefers-color-scheme: dark) {
+  .material {
+    background: rgba(255, 255, 255, 0.08);
+    --tw-backdrop-blur: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+  }
+  .material-strong {
+    background: rgba(255, 255, 255, 0.12);
+    --tw-backdrop-blur: blur(32px) saturate(200%);
+    -webkit-backdrop-filter: blur(32px) saturate(200%);
+  }
+  .material-border {
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+  }
 }
 
 /* Material / translucency utilities */
