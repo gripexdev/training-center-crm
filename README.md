@@ -458,12 +458,64 @@ For issues and questions, please open an issue on the [GitHub repository](https:
 
 ## Credentials
 
-### Default Admin Account
+### Test Accounts
+
+The following test accounts are available for development and testing:
+
+#### Administrator Account
 
 | Field | Value |
 |-------|-------|
-| Username | `admin` |
-| Password | `admin123` |
-| Email | `admin@trainingcenter.ma` |
+| Username | `admin` or `admin@training.local` |
+| Password | `Admin123` |
+| Email | `admin@training.local` |
+| Role | ADMIN |
+| Access | Full access to AdminLayout |
 
-**⚠️ IMPORTANT**: Change the default password in production!
+#### Trainer Account
+
+| Field | Value |
+|-------|-------|
+| Username | `trainer` or `trainer@training.local` |
+| Password | `Trainer123` |
+| Email | `trainer@training.local` |
+| Role | TRAINER |
+| Access | AdminLayout with course moderation capabilities |
+
+#### Student Account
+
+| Field | Value |
+|-------|-------|
+| Username | `student` or `student@training.local` |
+| Password | `Student123` |
+| Email | `student@training.local` |
+| Role | STUDENT |
+| Access | Student dashboard with enrolled courses and conferences |
+
+**⚠️ IMPORTANT**: Change the default passwords in production!
+
+---
+
+## Recent Updates
+
+### Design System Enhancements (v1.0.0)
+
+The frontend has been polished with a modern design system using:
+
+- **Design Tokens**: CSS variables-based color system with Tailwind CSS v4
+- **Dark Mode Support**: Automatic dark mode with dedicated color variants
+- **Status Badges**: Enhanced badge component with children prop support
+- **Consistent Color Palette**: 
+  - `text-success` / `text-error` / `text-warning` / `text-info` for semantic colors
+  - `--success-dark` / `--error-dark` / `--warning-dark` / `--info-dark` for dark mode
+- **Apple-Style Interactions**: Material design translucency, blur effects, and press states
+- **Accessibility**: Focus rings, reduced motion support, and proper semantic HTML
+
+### UI Components Refactored
+
+All hardcoded Tailwind color classes have been replaced with design tokens across:
+- `CourseSectionManager.tsx` - Consistent delete buttons and status indicators
+- `MockMeeting.tsx` - Unified color scheme for meeting interface
+- `StatusBadge.tsx` - Support for custom content inside badges
+- `Dashboard.tsx` - Enhanced percentage badges with proper contrast
+- And all form and table components
