@@ -60,13 +60,34 @@ export function Dialog({ open, onOpenChange, children, title }: DialogProps) {
   }, [open])
 
   // Restore focus on close
+  // Debounce close handler to prevent double-clicks
+  const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
   const handleClose = useCallback(() => {
+    // Prevent multiple rapid closes
+    if (closeTimeoutRef.current) return
+
+    closeTimeoutRef.current = setTimeout(() => {
+      closeTimeoutRef.current = null
+    }, 300)
+
     onOpenChange(false)
     // Restore focus after animation completes
     setTimeout(() => {
       lastActiveElementRef.current?.focus()
     }, 300)
   }, [onOpenChange])
+
+  // Handle click on backdrop - stop propagation to prevent bubbling
+  const handleBackdropClick = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    handleClose()
+  }
+
+  // Prevent click from propagating from content to backdrop
+  const handleContentClick = (e: React.MouseEvent) => {
+    e.stopPropagation()
+  }
 
   // Keyboard handling
   useEffect(() => {
@@ -119,22 +140,21 @@ export function Dialog({ open, onOpenChange, children, title }: DialogProps) {
           exit={{ opacity: 0 }}
           transition={prefersReducedMotion ? { duration: 0.15 } : SPRING_PRESETS.backdrop}
           className="fixed inset-0 z-50 flex items-center justify-center"
-          onClick={handleClose}
           role="dialog"
           aria-modal="true"
           aria-hidden={!open}
         >
-          {/* Backdrop with blur */}
+          {/* Backdrop with blur - handles close on click */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={springConfig}
             className="fixed inset-0 bg-black/40 backdrop-blur-sm"
-            onClick={handleClose}
+            onClick={handleBackdropClick}
           />
 
-          {/* Dialog content */}
+          {/* Dialog content - stop propagation to prevent closing when clicking inside */}
           <motion.div
             ref={dialogRef}
             initial="hidden"
@@ -155,6 +175,7 @@ export function Dialog({ open, onOpenChange, children, title }: DialogProps) {
             transition={springConfig}
             className="relative z-50 w-full max-w-lg rounded-2xl bg-card p-6 shadow-xl border border-border focus:outline-none"
             tabIndex={-1}
+            onClick={handleContentClick}
           >
             {title && (
               <div className="flex items-center justify-between mb-4">
