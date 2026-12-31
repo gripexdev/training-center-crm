@@ -26,64 +26,64 @@ export const Dashboard: React.FC = () => {
         <Card className="hover:shadow-lg transition-shadow apple-press">
           <CardContent className="p-4 sm:p-6">
             <div className="flex items-center justify-between text-secondary mb-3">
-              <span className="text-xs font-semibold uppercase tracking-wider">Total Students</span>
-              <div className="p-2 rounded-xl bg-background text-foreground">
+              <span className="text-xs font-semibold uppercase tracking-wider" aria-label="Total Students count">Students</span>
+              <div className="p-2 rounded-xl bg-background text-foreground" aria-hidden="true">
                 <Users size={18} />
               </div>
             </div>
             <div className="flex items-baseline justify-between">
-              <h3 className="text-2xl sm:text-3xl font-bold font-system text-headline text-foreground">348</h3>
-              <StatusBadge status="success">+14.2%</StatusBadge>
+              <h3 className="text-2xl sm:text-3xl font-bold font-system text-headline text-foreground" aria-label="348 total students">348</h3>
+              <StatusBadge status="success" aria-label="Increase of 14.2%">+14.2%</StatusBadge>
             </div>
-            <p className="text-xs text-secondary mt-2">Active enrollments across 12 programs</p>
+            <p className="text-xs text-secondary mt-2 truncate max-w-full">Active enrollments across 12 programs</p>
           </CardContent>
         </Card>
 
         <Card className="hover:shadow-lg transition-shadow apple-press">
           <CardContent className="p-4 sm:p-6">
             <div className="flex items-center justify-between text-secondary mb-3">
-              <span className="text-xs font-semibold uppercase tracking-wider">Monthly Revenue</span>
-              <div className="p-2 rounded-xl bg-background text-foreground">
+              <span className="text-xs font-semibold uppercase tracking-wider" aria-label="Monthly Revenue">Revenue</span>
+              <div className="p-2 rounded-xl bg-background text-foreground" aria-hidden="true">
                 <DollarSign size={18} />
               </div>
             </div>
             <div className="flex items-baseline justify-between">
-              <h3 className="text-2xl sm:text-3xl font-bold font-system text-headline text-foreground">248,500 <span className="text-sm font-normal text-secondary">MAD</span></h3>
-              <StatusBadge status="success">+8.1%</StatusBadge>
+              <h3 className="text-2xl sm:text-3xl font-bold font-system text-headline text-foreground" aria-label="248,500 Moroccan Dirhams monthly revenue">248,500 <span className="text-sm font-normal text-secondary" aria-hidden="true">MAD</span></h3>
+              <StatusBadge status="success" aria-label="Increase of 8.1%">+8.1%</StatusBadge>
             </div>
-            <p className="text-xs text-secondary mt-2">Collection rate: 94.2%</p>
+            <p className="text-xs text-secondary mt-2 truncate max-w-full">Collection rate: 94.2%</p>
           </CardContent>
         </Card>
 
         <Card className="hover:shadow-lg transition-shadow apple-press">
           <CardContent className="p-4 sm:p-6">
             <div className="flex items-center justify-between text-secondary mb-3">
-              <span className="text-xs font-semibold uppercase tracking-wider">New Leads</span>
-              <div className="p-2 rounded-xl bg-background text-foreground">
+              <span className="text-xs font-semibold uppercase tracking-wider" aria-label="New Leads count">Leads</span>
+              <div className="p-2 rounded-xl bg-background text-foreground" aria-hidden="true">
                 <UserPlus size={18} />
               </div>
             </div>
             <div className="flex items-baseline justify-between">
-              <h3 className="text-2xl sm:text-3xl font-bold font-system text-headline text-foreground">64</h3>
-              <StatusBadge status="success">+22.4%</StatusBadge>
+              <h3 className="text-2xl sm:text-3xl font-bold font-system text-headline text-foreground" aria-label="64 new leads">64</h3>
+              <StatusBadge status="success" aria-label="Increase of 22.4%">+22.4%</StatusBadge>
             </div>
-            <p className="text-xs text-secondary mt-2">18 pending admissions meetings</p>
+            <p className="text-xs text-secondary mt-2 truncate max-w-full">18 pending admissions meetings</p>
           </CardContent>
         </Card>
 
         <Card className="hover:shadow-lg transition-shadow apple-press">
           <CardContent className="p-4 sm:p-6">
             <div className="flex items-center justify-between text-secondary mb-3">
-              <span className="text-xs font-semibold uppercase tracking-wider">Attendance Rate</span>
-              <div className="p-2 rounded-xl bg-background text-foreground">
+              <span className="text-xs font-semibold uppercase tracking-wider" aria-label="Attendance Rate">Attendance</span>
+              <div className="p-2 rounded-xl bg-background text-foreground" aria-hidden="true">
                 <TrendingUp size={18} />
               </div>
             </div>
             <div className="flex items-baseline justify-between">
-              <h3 className="text-2xl sm:text-3xl font-bold font-system text-headline text-foreground">91.8%</h3>
-              <StatusBadge status="success">+1.5%</StatusBadge>
+              <h3 className="text-2xl sm:text-3xl font-bold font-system text-headline text-foreground" aria-label="91.8% attendance rate">91.8%</h3>
+              <StatusBadge status="success" aria-label="Increase of 1.5%">+1.5%</StatusBadge>
             </div>
-            <p className="text-xs text-secondary mt-2">Average across all active groups</p>
+            <p className="text-xs text-secondary mt-2 truncate max-w-full">Average across all active groups</p>
           </CardContent>
         </Card>
       </div>
