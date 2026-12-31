@@ -134,7 +134,7 @@ public class ConferenceController {
             }
         }
         String username = displayName != null && !displayName.isBlank() ? displayName : authentication.getName();
-        String joinUrl = conferenceService.generateJoinUrl(id, username, role);
+        String joinUrl = conferenceService.generateJoinUrl(id, username, role, displayName);
         return ResponseEntity.ok(Map.of("joinUrl", joinUrl));
     }
 

@@ -144,76 +144,78 @@ public class ConferenceService {
     }
 
     /**
+     * Checks if a BBB URL is valid (not a placeholder URL that will fail to connect).
+     * Returns true if the URL is a valid production URL, false if it's a placeholder.
+     */
+    private boolean isValidBbbUrl(String url) {
+        if (url == null || url.isEmpty()) {
+            return false;
+        }
+        // Check for placeholder URLs that won't work
+        if (url.contains("bbb.example.com") || url.contains("localhost:8081")) {
+            return false;
+        }
+        return true;
+    }
+
+    /**
      * Generates a join URL for a user to enter the conference.
      * role can be "attendee" (for students) or "moderator" (for trainers/admins).
+     * displayName is used for the user's display name in the meeting (falls back to username if null).
      */
-    public String generateJoinUrl(Long conferenceId, String username, String role) {
+    public String generateJoinUrl(Long conferenceId, String username, String role, String displayName) {
         Conference conference = conferenceRepository.findById(conferenceId)
             .orElseThrow(() -> new IllegalArgumentException("Conference not found with id: " + conferenceId));
 
-        // If we already have a BBB URL, return it with the username
-        if ("moderator".equals(role) && conference.getBbbModeratorUrl() != null) {
-            String baseUrl = conference.getBbbModeratorUrl();
-            // Check if URL already has query params
-            if (baseUrl.contains("?")) {
-                return baseUrl + "&userName=" + URLEncoder.encode(username, StandardCharsets.UTF_8);
-            } else {
-                return baseUrl + "?userName=" + URLEncoder.encode(username, StandardCharsets.UTF_8);
-            }
+        // Use displayName if provided, otherwise fall back to username
+        String name = (displayName != null && !displayName.isBlank()) ? displayName : username;
+
+        // If we already have a valid BBB URL, return it with the displayName
+        if ("moderator".equals(role) && isValidBbbUrl(conference.getBbbModeratorUrl())) {
+            String url = addUserNameParam(conference.getBbbModeratorUrl(), name);
+            return url;
         }
-        if ("attendee".equals(role) && conference.getBbbAttendeeUrl() != null) {
-            String baseUrl = conference.getBbbAttendeeUrl();
-            // Check if URL already has query params
-            if (baseUrl.contains("?")) {
-                return baseUrl + "&userName=" + URLEncoder.encode(username, StandardCharsets.UTF_8);
-            } else {
-                return baseUrl + "?userName=" + URLEncoder.encode(username, StandardCharsets.UTF_8);
-            }
+        if ("attendee".equals(role) && isValidBbbUrl(conference.getBbbAttendeeUrl())) {
+            String url = addUserNameParam(conference.getBbbAttendeeUrl(), name);
+            return url;
         }
 
-        // Otherwise generate a fresh join URL (if BBB is available)
+        // Generate join URL via BBB API - but validate it's not a placeholder
         String userId = "user_" + conferenceId + "_" + System.currentTimeMillis();
-        try {
-            return bbbService.getJoinUrl(conference.getMeetingId(), username, role, userId);
-        } catch (Exception e) {
-            // BBB not available - generate mock join URL with checksum
-            return generateMockJoinUrl(conference.getMeetingId(), username, role);
+        String generatedUrl = bbbService.getJoinUrl(conference.getMeetingId(), name, role, userId);
+
+        // Check if the generated URL is a valid production URL (not a placeholder)
+        if (isValidBbbUrl(generatedUrl)) {
+            return generatedUrl;
+        }
+
+        // BBB URL is a placeholder - return a frontend-friendly mock join URL
+        return generateMockJoinUrl(conference.getMeetingId(), name, role);
+    }
+
+    /**
+     * Helper method to add userName query parameter to a URL.
+     */
+    private String addUserNameParam(String url, String userName) {
+        String encodedName = URLEncoder.encode(userName, StandardCharsets.UTF_8);
+        if (url.contains("?")) {
+            return url + "&userName=" + encodedName;
+        } else {
+            return url + "?userName=" + encodedName;
         }
     }
 
     /**
-     * Generates a mock join URL with a valid checksum for development when BBB is unavailable.
-     * This allows the frontend to test conference joining without a real BBB server.
+     * Generates a mock join URL for development when BBB is unavailable.
+     * Returns a frontend-relative URL that the app can handle.
      */
     private String generateMockJoinUrl(String meetingId, String username, String role) {
-        try {
-            String bbbUrl = bbbService.getBbbUrl();
-            String secret = bbbService.getBbbSecret();
-
-            // Build params map (sorted alphabetically as per BBB API requirements)
-            String roleCapitalized = "attendee".equals(role.toLowerCase()) ? "Attendee" : "Moderator";
-            String params = "meetingID=" + URLEncoder.encode(meetingId, StandardCharsets.UTF_8) +
-                           "&role=" + URLEncoder.encode(roleCapitalized, StandardCharsets.UTF_8) +
-                           "&userName=" + URLEncoder.encode(username, StandardCharsets.UTF_8);
-
-            // Generate SHA1 checksum
-            String data = params + secret;
-            MessageDigest digest = MessageDigest.getInstance("SHA-1");
-            byte[] hash = digest.digest(data.getBytes(StandardCharsets.UTF_8));
-            StringBuilder checksum = new StringBuilder();
-            for (byte b : hash) {
-                String hex = Integer.toHexString(0xff & b);
-                if (hex.length() == 1) checksum.append('0');
-                checksum.append(hex);
-            }
-
-            return bbbUrl + "/api/join?" + params + "&checksum=" + checksum.toString();
-        } catch (NoSuchAlgorithmException e) {
-            // Fallback to basic mock URL if checksum fails
-            String roleCapitalized = "attendee".equals(role.toLowerCase()) ? "Attendee" : "Moderator";
-            return "http://localhost:8081/api/join?meetingID=" + meetingId +
-                   "&role=" + roleCapitalized + "&userName=" + username;
-        }
+        // Return a frontend-relative URL for the mock meeting page
+        // The frontend will handle displaying the mock meeting interface
+        String roleParam = "attendee".equalsIgnoreCase(role) ? "attendee" : "moderator";
+        return "/mock-meeting?meetingId=" + URLEncoder.encode(meetingId, StandardCharsets.UTF_8) +
+               "&userName=" + URLEncoder.encode(username, StandardCharsets.UTF_8) +
+               "&role=" + roleParam;
     }
 
     public Map<String, Object> endConference(Long conferenceId, String moderatorPin) {

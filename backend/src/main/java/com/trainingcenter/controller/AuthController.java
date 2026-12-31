@@ -125,14 +125,6 @@ public class AuthController {
         private String displayName;
         private String error;
 
-        public AuthResponse(String token, String role, String email) {
-            this.token = token;
-            this.role = role;
-            this.email = email;
-            this.displayName = email;
-            this.error = null;
-        }
-
         public AuthResponse(String token, String role, String email, String displayName) {
             this.token = token;
             this.role = role;
@@ -141,11 +133,15 @@ public class AuthController {
             this.error = null;
         }
 
-        public AuthResponse(String token, String role, String email, String error) {
+        public AuthResponse(String token, String role, String email) {
+            this(token, role, email, email);
+        }
+
+        public AuthResponse(String token, String role, String email, String displayName, String error) {
             this.token = token;
             this.role = role;
             this.email = email;
-            this.displayName = email;
+            this.displayName = displayName;
             this.error = error;
         }
 
