@@ -234,7 +234,7 @@ export const ConferenceTable: React.FC = () => {
                 <ActionButton type="delete" onClick={() => handleDelete(conference)} />
                 <button
                   onClick={() => handleOpenRecordings(conference)}
-                  className="p-1.5 text-secondary hover:text-info hover:bg-info/15 rounded-lg transition-all"
+                  className="p-1.5 text-secondary hover:text-info hover:bg-info/15 rounded-lg transition-all apple-press"
                   title="Recordings"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
@@ -242,7 +242,7 @@ export const ConferenceTable: React.FC = () => {
                 {conference.status !== 'ENDED' && (
                   <button
                     onClick={() => handleOpenEnd(conference)}
-                    className="p-1.5 text-secondary hover:text-error hover:bg-error/15 rounded-lg transition-all"
+                    className="p-1.5 text-secondary hover:text-error hover:bg-error/15 rounded-lg transition-all apple-press"
                     title="End Conference"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="6" y="6" width="12" height="12" rx="1" ry="1"/></svg>
@@ -252,7 +252,7 @@ export const ConferenceTable: React.FC = () => {
             )}
             <button
               onClick={() => handleJoin(conference)}
-              className="p-1.5 text-secondary hover:text-success hover:bg-success/15 rounded-lg transition-all"
+              className="p-1.5 text-secondary hover:text-success hover:bg-success/15 rounded-lg transition-all apple-press"
               title="Join Conference"
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M13 2L6 2H4l6 6M13 2v4M13 2v4M18 22l-6-6M18 22v-4M18 22v-4"/></svg>
@@ -303,12 +303,12 @@ export const ConferenceTable: React.FC = () => {
                     </div>
                     <div className="flex items-center gap-1">
                       {playbackUrl && (
-                        <a href={playbackUrl} target="_blank" rel="noopener noreferrer" className="p-1.5 text-secondary hover:text-success hover:bg-success/15 rounded-lg transition-all" title="Play">
+                        <a href={playbackUrl} target="_blank" rel="noopener noreferrer" className="p-1.5 text-secondary hover:text-success hover:bg-success/15 rounded-lg transition-all apple-press" title="Play">
                           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
                         </a>
                       )}
                       {downloadUrl && (
-                        <a href={downloadUrl} target="_blank" rel="noopener noreferrer" className="p-1.5 text-secondary hover:text-foreground hover:bg-background rounded-lg transition-all" title="Download">
+                        <a href={downloadUrl} target="_blank" rel="noopener noreferrer" className="p-1.5 text-secondary hover:text-foreground hover:bg-background rounded-lg transition-all apple-press" title="Download">
                           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                         </a>
                       )}

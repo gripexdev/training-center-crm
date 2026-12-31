@@ -128,7 +128,7 @@ export function Dialog({ open, onOpenChange, children, title }: DialogProps) {
                   <h2 className="text-lg font-semibold text-foreground">{title}</h2>
                   <button
                     onClick={handleClose}
-                    className="p-1.5 text-secondary hover:text-foreground hover:bg-background rounded-lg transition-all focus:ring-2 focus:ring-accent focus:ring-offset-2"
+                    className="p-1.5 text-secondary hover:text-foreground hover:bg-background rounded-lg transition-all apple-press focus:ring-2 focus:ring-accent focus:ring-offset-2"
                     aria-label="Close dialog"
                   >
                     <X className="w-4 h-4" />
