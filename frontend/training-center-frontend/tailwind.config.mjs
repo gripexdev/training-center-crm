@@ -6,22 +6,40 @@ export default {
     './src/**/*.{js,ts,jsx,tsx}',
   ],
   theme: {
-    fontFamily: {
-      inter: ['Inter', 'system-ui', 'sans-serif'],
+    extend: {
+      fontFamily: {
+        system: ['system-ui', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+      },
+      borderRadius: {
+        sm: '8px',
+        md: '12px',
+        lg: '16px',
+        xl: '20px',
+        '2xl': '24px',
+      },
+      boxShadow: {
+        sm: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+        md: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+        lg: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+        'soft': '0 4px 12px -2px rgba(0, 0, 0, 0.08), 0 2px 6px -1px rgba(0, 0, 0, 0.05)',
+      },
+      spacing: {
+        1: '4px',
+        2: '8px',
+        3: '12px',
+        4: '16px',
+        5: '20px',
+        6: '24px',
+        7: '28px',
+        8: '32px',
+      },
     },
-    borderRadius: {
-      sm: '8px',
-      md: '12px',
-      lg: '16px',
-      xl: '20px',
-      '2xl': '24px',
+    cursor: {
+      'grab': 'grab',
+      'grabbing': 'grabbing',
     },
-    boxShadow: {
-      sm: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
-      md: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
-      lg: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
-    },
-    colors: {
+  },
+      colors: {
       background: 'var(--background)',
       foreground: 'var(--foreground)',
       card: 'var(--card)',

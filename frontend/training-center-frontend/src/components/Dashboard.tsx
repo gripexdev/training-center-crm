@@ -21,10 +21,10 @@ export const Dashboard: React.FC = () => {
         </div>
       </div>
 
-      {/* Metrics Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-        <Card className="hover:shadow-lg transition-shadow">
-          <CardContent className="p-6">
+      {/* Metrics Grid - Responsive: 1 col on mobile, 2 on tablet, 4 on desktop */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <Card className="hover:shadow-lg transition-shadow apple-press">
+          <CardContent className="p-4 sm:p-6">
             <div className="flex items-center justify-between text-secondary mb-3">
               <span className="text-xs font-semibold uppercase tracking-wider">Total Students</span>
               <div className="p-2 rounded-xl bg-background text-foreground">
@@ -32,15 +32,15 @@ export const Dashboard: React.FC = () => {
               </div>
             </div>
             <div className="flex items-baseline justify-between">
-              <h3 className="text-3xl font-bold font-system text-headline text-foreground">348</h3>
+              <h3 className="text-2xl sm:text-3xl font-bold font-system text-headline text-foreground">348</h3>
               <StatusBadge status="success">+14.2%</StatusBadge>
             </div>
             <p className="text-xs text-secondary mt-2">Active enrollments across 12 programs</p>
           </CardContent>
         </Card>
 
-        <Card className="hover:shadow-lg transition-shadow">
-          <CardContent className="p-6">
+        <Card className="hover:shadow-lg transition-shadow apple-press">
+          <CardContent className="p-4 sm:p-6">
             <div className="flex items-center justify-between text-secondary mb-3">
               <span className="text-xs font-semibold uppercase tracking-wider">Monthly Revenue</span>
               <div className="p-2 rounded-xl bg-background text-foreground">
@@ -48,15 +48,15 @@ export const Dashboard: React.FC = () => {
               </div>
             </div>
             <div className="flex items-baseline justify-between">
-              <h3 className="text-3xl font-bold font-system text-headline text-foreground">248,500 <span className="text-sm font-normal text-secondary">MAD</span></h3>
+              <h3 className="text-2xl sm:text-3xl font-bold font-system text-headline text-foreground">248,500 <span className="text-sm font-normal text-secondary">MAD</span></h3>
               <StatusBadge status="success">+8.1%</StatusBadge>
             </div>
             <p className="text-xs text-secondary mt-2">Collection rate: 94.2%</p>
           </CardContent>
         </Card>
 
-        <Card className="hover:shadow-lg transition-shadow">
-          <CardContent className="p-6">
+        <Card className="hover:shadow-lg transition-shadow apple-press">
+          <CardContent className="p-4 sm:p-6">
             <div className="flex items-center justify-between text-secondary mb-3">
               <span className="text-xs font-semibold uppercase tracking-wider">New Leads</span>
               <div className="p-2 rounded-xl bg-background text-foreground">
@@ -64,15 +64,15 @@ export const Dashboard: React.FC = () => {
               </div>
             </div>
             <div className="flex items-baseline justify-between">
-              <h3 className="text-3xl font-bold font-system text-headline text-foreground">64</h3>
+              <h3 className="text-2xl sm:text-3xl font-bold font-system text-headline text-foreground">64</h3>
               <StatusBadge status="success">+22.4%</StatusBadge>
             </div>
             <p className="text-xs text-secondary mt-2">18 pending admissions meetings</p>
           </CardContent>
         </Card>
 
-        <Card className="hover:shadow-lg transition-shadow">
-          <CardContent className="p-6">
+        <Card className="hover:shadow-lg transition-shadow apple-press">
+          <CardContent className="p-4 sm:p-6">
             <div className="flex items-center justify-between text-secondary mb-3">
               <span className="text-xs font-semibold uppercase tracking-wider">Attendance Rate</span>
               <div className="p-2 rounded-xl bg-background text-foreground">
@@ -80,7 +80,7 @@ export const Dashboard: React.FC = () => {
               </div>
             </div>
             <div className="flex items-baseline justify-between">
-              <h3 className="text-3xl font-bold font-system text-headline text-foreground">91.8%</h3>
+              <h3 className="text-2xl sm:text-3xl font-bold font-system text-headline text-foreground">91.8%</h3>
               <StatusBadge status="success">+1.5%</StatusBadge>
             </div>
             <p className="text-xs text-secondary mt-2">Average across all active groups</p>
@@ -88,7 +88,7 @@ export const Dashboard: React.FC = () => {
         </Card>
       </div>
 
-      {/* Main Content Grid */}
+      {/* Main Content Grid - Responsive: stacked on mobile, 2-1 on tablet, 2-1 on desktop */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left 2 Cols: Revenue & Registrations */}
         <div className="lg:col-span-2 space-y-6">
@@ -103,27 +103,29 @@ export const Dashboard: React.FC = () => {
                 <span className="text-xs font-medium text-secondary">Tuition Fees</span>
               </div>
 
-              {/* Mock Visual Bar Chart */}
-              <div className="h-64 flex items-end justify-between gap-3 pt-6 px-4 border-b border-material-border">
-                {[
-                  { month: 'Sep', amount: 180000, height: '60%' },
-                  { month: 'Oct', amount: 210000, height: '75%' },
-                  { month: 'Nov', amount: 235000, height: '85%' },
-                  { month: 'Dec', amount: 248500, height: '95%' },
-                  { month: 'Jan', amount: 220000, height: '80%' },
-                  { month: 'Feb', amount: 240000, height: '90%' },
-                ].map((bar, i) => (
-                  <div key={i} className="flex-1 flex flex-col items-center gap-2 h-full justify-end group">
-                    <div className="text-[10px] font-medium text-secondary opacity-0 group-hover:opacity-100 transition-opacity">
-                      {(bar.amount).toLocaleString()} MAD
+              {/* Responsive Bar Chart - scrollable on mobile */}
+              <div className="mobile-bar-chart">
+                <div className="h-64 sm:h-72 flex items-end justify-between gap-2 sm:gap-3 pt-6 px-2 sm:px-4 border-b border-material-border overflow-x-auto px-bottom">
+                  {[
+                    { month: 'Sep', amount: 180000, height: '60%' },
+                    { month: 'Oct', amount: 210000, height: '75%' },
+                    { month: 'Nov', amount: 235000, height: '85%' },
+                    { month: 'Dec', amount: 248500, height: '95%' },
+                    { month: 'Jan', amount: 220000, height: '80%' },
+                    { month: 'Feb', amount: 240000, height: '90%' },
+                  ].map((bar, i) => (
+                    <div key={i} className="flex-shrink-0 flex flex-col items-center gap-2 h-full justify-end group">
+                      <div className="text-[10px] font-medium text-secondary opacity-0 group-hover:opacity-100 transition-opacity">
+                        {(bar.amount).toLocaleString()} MAD
+                      </div>
+                      <div
+                        className="w-16 sm:w-20 bg-success group-hover:bg-accent rounded-t-lg transition-all duration-300 apple-press"
+                        style={{ height: bar.height }}
+                      ></div>
+                      <span className="text-xs font-medium text-secondary pb-2">{bar.month}</span>
                     </div>
-                    <div
-                      className="w-full bg-success group-hover:bg-accent rounded-t-lg transition-all duration-300 apple-press"
-                      style={{ height: bar.height }}
-                    ></div>
-                    <span className="text-xs font-medium text-secondary pb-2">{bar.month}</span>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
               <div className="flex items-center justify-between pt-4 text-xs text-secondary">
                 <span>Target: 250,000 MAD / month</span>
@@ -132,7 +134,7 @@ export const Dashboard: React.FC = () => {
             </CardContent>
           </Card>
 
-          {/* Recent Registrations Table */}
+          {/* Recent Registrations Table - Mobile card view fallback */}
           <Card>
             <CardHeader>
               <CardTitle>Recent Student Registrations</CardTitle>
@@ -143,11 +145,11 @@ export const Dashboard: React.FC = () => {
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-material-border text-xs font-semibold text-secondary uppercase tracking-wider">
-                      <th className="pb-3 font-medium">Student Name</th>
-                      <th className="pb-3 font-medium">Program</th>
-                      <th className="pb-3 font-medium">City</th>
-                      <th className="pb-3 font-medium">Status</th>
-                      <th className="pb-3 font-medium text-right">Amount</th>
+                      <th className="py-3 font-medium">Student Name</th>
+                      <th className="py-3 font-medium">Program</th>
+                      <th className="py-3 font-medium hidden sm:table-cell">City</th>
+                      <th className="py-3 font-medium">Status</th>
+                      <th className="py-3 font-medium text-right">Amount</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-material-border text-sm">
@@ -160,7 +162,7 @@ export const Dashboard: React.FC = () => {
                       <tr key={i} className="hover:bg-accent/5 transition-colors">
                         <td className="py-3 font-medium text-foreground">{row.name}</td>
                         <td className="py-3 text-secondary">{row.program}</td>
-                        <td className="py-3 text-secondary">{row.city}</td>
+                        <td className="py-3 text-secondary hidden sm:table-cell">{row.city}</td>
                         <td className="py-3">
                           <StatusBadge status={row.status === 'Enrolled' ? 'success' : 'warning'}>{row.status}</StatusBadge>
                         </td>
@@ -207,16 +209,18 @@ export const Dashboard: React.FC = () => {
             <CardContent>
               <div className="space-y-2">
                 <Button variant="outline" className="w-full justify-between" size="default">
-                  <span>+ Register New Student</span>
-                  <span className="text-xs text-secondary">Shortcut: N</span>
+                  <span className="text-center sm:text-left">+ Register New Student</span>
+                  <span className="text-xs text-secondary hidden sm:inline">Shortcut: N</span>
                 </Button>
                 <Button variant="outline" className="w-full justify-between" size="default">
-                  <span>+ Add Lead to Pipeline</span>
-                  <span className="text-xs text-secondary">Shortcut: L</span>
+                  <span className="text-center sm:text-left">+ Add Lead to Pipeline</span>
+                  <span className="text-xs text-secondary hidden sm:inline">Shortcut: L</span>
                 </Button>
                 <Button variant="accent" className="w-full justify-between" size="default">
-                  <span>Record Fee Payment</span>
-                  <span className="text-xs bg-white text-black px-1.5 py-0.5 rounded font-bold">MAD</span>
+                  <span className="flex items-center justify-center gap-2">
+                    <span>Record Fee Payment</span>
+                    <span className="text-xs bg-white text-black px-1.5 py-0.5 rounded font-bold">MAD</span>
+                  </span>
                 </Button>
               </div>
             </CardContent>
