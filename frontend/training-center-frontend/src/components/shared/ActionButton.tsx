@@ -1,5 +1,6 @@
 import React from 'react'
 import { Edit2, Trash2, Save, X, Check, RefreshCw, Download, Upload } from 'lucide-react'
+import { cn } from '@/lib/utils'
 
 export type ActionType = 'edit' | 'delete' | 'save' | 'cancel' | 'confirm' | 'refresh' | 'download' | 'upload' | 'custom'
 
@@ -103,11 +104,6 @@ export const PrimaryButton: React.FC<ActionButtonProps> = ({
       {children || label || 'Button'}
     </button>
   )
-}
-
-// Helper function for class names
-function cn(...classes: (string | undefined | false | null)[]) {
-  return classes.filter(Boolean).join(' ')
 }
 
 export { Edit2, Trash2, Save, X, Check, RefreshCw, Download, Upload }
