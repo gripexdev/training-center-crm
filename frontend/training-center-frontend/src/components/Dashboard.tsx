@@ -157,14 +157,14 @@ export const Dashboard: React.FC = () => {
                       { name: 'Mehdi Tazi', program: 'Business French', city: 'Marrakech', status: 'Pending', amount: '2,800 MAD' },
                       { name: 'Salma Chraibi', program: 'Digital Marketing', city: 'Casablanca', status: 'Enrolled', amount: '4,200 MAD' },
                     ].map((row, i) => (
-                      <tr key={i} className="hover:bg-background/60 transition-colors">
-                        <td className="py-3.5 font-medium text-foreground">{row.name}</td>
-                        <td className="py-3.5 text-secondary">{row.program}</td>
-                        <td className="py-3.5 text-secondary">{row.city}</td>
-                        <td className="py-3.5">
+                      <tr key={i} className="hover:bg-accent/5 transition-colors">
+                        <td className="py-3 font-medium text-foreground">{row.name}</td>
+                        <td className="py-3 text-secondary">{row.program}</td>
+                        <td className="py-3 text-secondary">{row.city}</td>
+                        <td className="py-3">
                           <StatusBadge status={row.status === 'Enrolled' ? 'success' : 'warning'}>{row.status}</StatusBadge>
                         </td>
-                        <td className="py-3.5 text-right font-medium text-foreground">{row.amount}</td>
+                        <td className="py-3 text-right font-medium text-foreground">{row.amount}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -187,7 +187,7 @@ export const Dashboard: React.FC = () => {
                   { time: '14:00 - 17:00', title: 'React & Spring Boot', room: 'Lab 03', trainer: 'Amine Lahlou', students: 14 },
                   { time: '18:00 - 20:30', title: 'Business French', room: 'Room 102', trainer: 'Karim Bennani', students: 12 },
                 ].map((session, i) => (
-                  <div key={i} className="p-4 border border-material-border bg-material-strong rounded-2xl hover:border-foreground transition-all">
+                  <div key={i} className="p-4 border border-material-border bg-material-strong rounded-2xl transition-all apple-press hover:shadow-md">
                     <div className="flex items-center justify-between text-xs font-medium text-secondary mb-1">
                       <span className="flex items-center gap-1"><Clock size={12} /> {session.time}</span>
                       <span className="px-2 py-0.5 rounded bg-card border border-material-border text-secondary text-xs">{session.room}</span>
