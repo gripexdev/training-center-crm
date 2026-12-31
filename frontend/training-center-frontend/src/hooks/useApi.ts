@@ -82,6 +82,7 @@ export function useApi<T>(endpoint: string, retries = 3, timeout = 10000): UseAp
 
         const result = await response.json()
         setData(result)
+        setLoading(false)
         return
       } catch (err: any) {
         attempts++

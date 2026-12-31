@@ -161,11 +161,11 @@ export function App() {
 
 function RoleRouter() {
   const { userRole } = useAuth()
-  // Trainer goes to AdminLayout for full management capabilities
-  if (userRole === 'ADMIN') {
+  // ADMIN and TRAINER go to AdminLayout for full management capabilities
+  if (userRole === 'ADMIN' || userRole === 'TRAINER') {
     return <AdminLayout />
   }
-  // STUDENT, TRAINEE, TRAINER go to StudentLayout
+  // STUDENT, TRAINEE go to StudentLayout
   return <StudentLayout />
 }
 
