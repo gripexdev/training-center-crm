@@ -1,6 +1,7 @@
 import React from 'react'
-import { Search, Filter, ArrowLeft, ArrowRight, Plus, Check } from 'lucide-react'
+import { Search, Filter, ArrowLeft, ArrowRight, Plus, Check, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useSearch } from '@/hooks/useSearch'
 
 export interface Column<T> {
   key: keyof T | string
@@ -8,6 +9,7 @@ export interface Column<T> {
   render?: (value: any, row: T) => React.ReactNode
   className?: string
   sortable?: boolean
+  ariaLabel?: string
 }
 
 export type SortDirection = 'asc' | 'desc' | null
@@ -16,7 +18,7 @@ export interface DataTableProps<T> {
   columns: Column<T>[]
   data: T[]
   searchPlaceholder?: string
-  searchKey?: keyof T | string
+  searchKeys?: (keyof T)[]
   actions?: (row: T) => React.ReactNode
   pageSize?: number
   title?: string
@@ -32,7 +34,7 @@ export function DataTable<T extends Record<string, any>>({
   columns,
   data,
   searchPlaceholder = 'Search...',
-  searchKey,
+  searchKeys: searchKeysProp,
   actions,
   pageSize = 10,
   title,
@@ -43,7 +45,6 @@ export function DataTable<T extends Record<string, any>>({
   selectedIds = [],
   onSelectionChange,
 }: DataTableProps<T>) {
-  const [searchTerm, setSearchTerm] = React.useState('')
   const [currentPage, setCurrentPage] = React.useState(1)
   const [sortConfig, setSortConfig] = React.useState<{ key: string; direction: SortDirection }>({ key: '', direction: null })
   const [localSelectedIds, setLocalSelectedIds] = React.useState<(string | number)[]>(selectedIds)
@@ -87,29 +88,18 @@ export function DataTable<T extends Record<string, any>>({
     })
   }
 
-  // Filter data based on search
-  const filteredData = React.useMemo(() => {
-    if (!searchTerm) return data
-    const key = searchKey || (columns[0]?.key as string)
-    return data.filter((row: any) => {
-      const value = row[key]
-      if (typeof value === 'string') {
-        return value.toLowerCase().includes(searchTerm.toLowerCase())
-      }
-      if (typeof value === 'number') {
-        return String(value).toLowerCase().includes(searchTerm.toLowerCase())
-      }
-      if (typeof value === 'object' && value !== null) {
-        return JSON.stringify(value).toLowerCase().includes(searchTerm.toLowerCase())
-      }
-      return false
-    })
-  }, [data, searchTerm, searchKey, columns])
+  // Professional search hook with fuzzy matching and multi-key support
+  const { searchTerm, setSearchTerm, filteredData: searchFilteredData, clearSearch } = useSearch<T>({
+    data,
+    searchKeys: searchKeysProp,
+    debounceMs: 150,
+    fuzzy: true
+  })
 
-  // Apply sorting
+  // Apply sorting to filtered data
   const sortedData = React.useMemo(() => {
-    if (!sortConfig.key || !sortConfig.direction) return filteredData
-    return [...filteredData].sort((a: any, b: any) => {
+    if (!sortConfig.key || !sortConfig.direction) return searchFilteredData
+    return [...searchFilteredData].sort((a: any, b: any) => {
       const aVal = a[sortConfig.key]
       const bVal = b[sortConfig.key]
 
@@ -118,7 +108,7 @@ export function DataTable<T extends Record<string, any>>({
       const comparison = aVal < bVal ? -1 : 1
       return sortConfig.direction === 'desc' ? -comparison : comparison
     })
-  }, [filteredData, sortConfig])
+  }, [searchFilteredData, sortConfig])
 
   // Pagination
   const totalPages = Math.ceil(sortedData.length / pageSize)
@@ -168,8 +158,17 @@ export function DataTable<T extends Record<string, any>>({
                 setSearchTerm(e.target.value)
                 setCurrentPage(1)
               }}
-              className="w-full pl-10 pr-4 py-2 rounded-xl border border-material-border bg-material/50 text-xs text-foreground outline-none focus:border-accent transition-colors"
+              className="w-full pl-10 pr-10 py-2 rounded-xl border border-material-border bg-material/50 text-xs text-foreground outline-none focus:border-accent transition-colors"
             />
+            {searchTerm && (
+              <button
+                onClick={clearSearch}
+                className="absolute right-3 top-4 w-4 h-4 text-secondary hover:text-foreground transition-colors"
+                aria-label="Clear search"
+              >
+                <X size={16} />
+              </button>
+            )}
           </div>
           <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
             <button className="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-material-border bg-material/50 text-xs font-medium text-foreground hover:bg-foreground/10 transition-colors apple-press">
@@ -179,7 +178,7 @@ export function DataTable<T extends Record<string, any>>({
         </div>
 
         {/* Empty State */}
-        {filteredData.length === 0 && (
+        {searchFilteredData.length === 0 && (
           <div className="text-center py-12 px-4">
             <div className="w-16 h-16 rounded-full bg-material/50 flex items-center justify-center mx-auto mb-4">
               <Search className="w-8 h-8 text-secondary opacity-50" />
@@ -197,7 +196,7 @@ export function DataTable<T extends Record<string, any>>({
         )}
 
         {/* Table */}
-        {filteredData.length > 0 && (
+        {searchFilteredData.length > 0 && (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>

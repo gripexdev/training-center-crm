@@ -99,6 +99,7 @@ export const TaskTable: React.FC = () => {
         columns={columns}
         data={data || []}
         searchPlaceholder="Search by task, assignee..."
+        searchKeys={['title', 'description', 'status', 'priority']}
         actions={(task) => (
           <>
             <ActionButton type="edit" onClick={() => handleEdit(task)} />
