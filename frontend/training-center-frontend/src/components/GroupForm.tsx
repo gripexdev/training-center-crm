@@ -68,17 +68,17 @@ export const GroupForm: React.FC<GroupFormProps> = ({ open, onOpenChange, group,
     <Dialog open={open} onOpenChange={onOpenChange} title={group ? 'Edit Group' : 'Add Group'}>
       <form onSubmit={handleSubmit} className="space-y-4 max-h-[70vh] overflow-y-auto">
         <div>
-          <label className="text-sm font-medium text-[#111111] mb-1.5 block">Group Name *</label>
+          <label className="text-sm font-medium text-foreground mb-1.5 block">Group Name *</label>
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Arabic Language 101" />
           {errors.name && <p className="text-xs text-rose-600 mt-1">{errors.name}</p>}
         </div>
         <div>
-          <label className="text-sm font-medium text-[#111111] mb-1.5 block">Description</label>
+          <label className="text-sm font-medium text-foreground mb-1.5 block">Description</label>
           <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Learn Arabic from scratch..." />
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Assigned Trainer</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Assigned Trainer</label>
             <Select value={trainerId} onValueChange={setTrainerId}>
               <SelectTrigger><SelectValue placeholder="Select trainer" /></SelectTrigger>
               <SelectContent>
@@ -91,23 +91,23 @@ export const GroupForm: React.FC<GroupFormProps> = ({ open, onOpenChange, group,
             </Select>
           </div>
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Capacity *</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Capacity *</label>
             <Input value={capacity} onChange={(e) => setCapacity(e.target.value)} type="number" placeholder="15" />
             {errors.capacity && <p className="text-xs text-rose-600 mt-1">{errors.capacity}</p>}
           </div>
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Start Date</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Start Date</label>
             <Input value={startDate} onChange={(e) => setStartDate(e.target.value)} type="date" />
           </div>
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">End Date</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">End Date</label>
             <Input value={endDate} onChange={(e) => setEndDate(e.target.value)} type="date" />
           </div>
         </div>
         <div>
-          <label className="text-sm font-medium text-[#111111] mb-1.5 block">Status</label>
+          <label className="text-sm font-medium text-foreground mb-1.5 block">Status</label>
           <Select value={status} onValueChange={setStatus}>
             <SelectTrigger><SelectValue placeholder="Select status" /></SelectTrigger>
             <SelectContent>
@@ -120,11 +120,11 @@ export const GroupForm: React.FC<GroupFormProps> = ({ open, onOpenChange, group,
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Weekly Schedule</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Weekly Schedule</label>
             <Input value={weeklySchedule} onChange={(e) => setWeeklySchedule(e.target.value)} placeholder="Mon, Wed, Fri" />
           </div>
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Classroom</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Classroom</label>
             <Input value={classroom} onChange={(e) => setClassroom(e.target.value)} placeholder="Room 205, Building A" />
           </div>
         </div>

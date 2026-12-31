@@ -262,8 +262,8 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
   if (loading) {
     return (
       <div className="flex items-center justify-center py-16">
-        <Loader2 className="w-6 h-6 animate-spin text-[#858585]" />
-        <span className="ml-2 text-sm text-[#858585]">Loading editor...</span>
+        <Loader2 className="w-6 h-6 animate-spin text-secondary" />
+        <span className="ml-2 text-sm text-secondary">Loading editor...</span>
       </div>
     )
   }
@@ -277,8 +277,8 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
             <ChevronLeft className="w-4 h-4" /> Back
           </Button>
           <div>
-            <h2 className="text-xl font-bold text-[#111111]">Edit Course Content</h2>
-            <p className="text-sm text-[#858585]">{courseTitle} · {sections.length} sections</p>
+            <h2 className="text-xl font-bold text-foreground">Edit Course Content</h2>
+            <p className="text-sm text-secondary">{courseTitle} · {sections.length} sections</p>
           </div>
         </div>
         <Button onClick={() => setShowAddSection(true)} className="gap-2">
@@ -288,8 +288,8 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
 
       {/* Add Section Dialog */}
       {showAddSection && (
-        <Card className="p-5 border-2 border-dashed border-[#A4E45B] bg-[#A4E45B]/5">
-          <h3 className="font-semibold text-[#111111] mb-3">New Section</h3>
+        <Card className="p-5 border-2 border-dashed border-accent bg-accent/5">
+          <h3 className="font-semibold text-foreground mb-3">New Section</h3>
           <div className="space-y-3">
             <Input placeholder="Section title (e.g. Introduction)" value={newSectionTitle} onChange={e => setNewSectionTitle(e.target.value)} />
             <Input placeholder="Description (optional)" value={newSectionDesc} onChange={e => setNewSectionDesc(e.target.value)} />
@@ -304,8 +304,8 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
       {/* Sections */}
       {sections.length === 0 && !showAddSection && (
         <div className="text-center py-16">
-          <FileText className="w-12 h-12 text-[#EAEAEA] mx-auto mb-4" />
-          <p className="text-[#858585] mb-4">No sections yet. Add your first section to start building course content.</p>
+          <FileText className="w-12 h-12 text-border mx-auto mb-4" />
+          <p className="text-secondary mb-4">No sections yet. Add your first section to start building course content.</p>
           <Button onClick={() => setShowAddSection(true)} className="gap-2">
             <Plus className="w-4 h-4" /> Add First Section
           </Button>
@@ -320,11 +320,11 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
             <motion.div key={section.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, delay: sIdx * 0.04 }}>
               <Card className="overflow-hidden">
                 {/* Section Header */}
-                <div className="flex items-center gap-3 p-5 hover:bg-[#FAFAF8] transition-colors">
-                  <button onClick={() => toggle(section.id)} className="p-1 rounded hover:bg-[#EAEAEA]">
-                    {isExpanded ? <ChevronDown className="w-5 h-5 text-[#858585]" /> : <ChevronRight className="w-5 h-5 text-[#858585]" />}
+                <div className="flex items-center gap-3 p-5 hover:bg-background transition-colors">
+                  <button onClick={() => toggle(section.id)} className="p-1 rounded hover:bg-surface">
+                    {isExpanded ? <ChevronDown className="w-5 h-5 text-secondary" /> : <ChevronRight className="w-5 h-5 text-secondary" />}
                   </button>
-                  <div className="w-8 h-8 rounded-lg bg-[#111111] text-[#A4E45B] flex items-center justify-center text-sm font-bold shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-foreground text-accent flex items-center justify-center text-sm font-bold shrink-0">
                     {sIdx + 1}
                   </div>
 
@@ -341,18 +341,18 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
                     </div>
                   ) : (
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-[#111111]">{section.title}</h3>
-                      {section.description && <p className="text-xs text-[#858585] mt-0.5">{section.description}</p>}
+                      <h3 className="font-semibold text-foreground">{section.title}</h3>
+                      {section.description && <p className="text-xs text-secondary mt-0.5">{section.description}</p>}
                     </div>
                   )}
 
                   {!isEditing && (
                     <div className="flex items-center gap-2 shrink-0">
-                      <Badge className="text-xs border border-[#EAEAEA] bg-white text-[#858585]">
+                      <Badge className="text-xs border border-border bg-white text-secondary">
                         {section.items?.length || 0} items
                       </Badge>
-                      <button onClick={() => startEditSection(section)} className="p-2 rounded-lg hover:bg-[#EAEAEA] transition-colors" title="Edit section">
-                        <Edit3 className="w-4 h-4 text-[#858585]" />
+                      <button onClick={() => startEditSection(section)} className="p-2 rounded-lg hover:bg-surface transition-colors" title="Edit section">
+                        <Edit3 className="w-4 h-4 text-secondary" />
                       </button>
                       <button onClick={() => deleteSection(section.id)} className="p-2 rounded-lg hover:bg-red-50 transition-colors" title="Delete section">
                         <Trash2 className="w-4 h-4 text-red-500" />
@@ -365,24 +365,24 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
                 <AnimatePresence>
                   {isExpanded && (
                     <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25 }} className="overflow-hidden">
-                      <div className="px-5 pb-5 space-y-3 border-t border-[#EAEAEA] pt-4">
+                      <div className="px-5 pb-5 space-y-3 border-t border-border pt-4">
                         {(section.items || []).map(item => {
                           const meta = ITEM_TYPE_META[item.itemType] || ITEM_TYPE_META.FILE
                           const Icon = meta.icon
                           return (
-                            <div key={item.id} className="flex items-center gap-3 p-3 rounded-xl border border-[#EAEAEA] bg-white hover:bg-[#FAFAF8] transition-colors group">
+                            <div key={item.id} className="flex items-center gap-3 p-3 rounded-xl border border-border bg-white hover:bg-background transition-colors group">
                               <div className={`p-2 rounded-lg ${meta.color.split(' ')[1]}`}>
                                 <Icon className={`w-4 h-4 ${meta.color.split(' ')[0]}`} />
                               </div>
                               <div className="flex-1 min-w-0">
-                                <p className="text-sm font-medium text-[#111111] truncate">{item.title}</p>
-                                {item.description && <p className="text-xs text-[#858585] truncate">{item.description}</p>}
-                                {item.fileName && <p className="text-xs text-[#858585]">{item.fileName} {item.fileSize && `• ${item.fileSize}`}</p>}
+                                <p className="text-sm font-medium text-foreground truncate">{item.title}</p>
+                                {item.description && <p className="text-xs text-secondary truncate">{item.description}</p>}
+                                {item.fileName && <p className="text-xs text-secondary">{item.fileName} {item.fileSize && `• ${item.fileSize}`}</p>}
                               </div>
-                              <Badge className="text-xs border border-[#EAEAEA] bg-white text-[#858585] shrink-0">{meta.label}</Badge>
+                              <Badge className="text-xs border border-border bg-white text-secondary shrink-0">{meta.label}</Badge>
                               <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                <button onClick={() => openItemEditor(section.id, item)} className="p-1.5 rounded hover:bg-[#EAEAEA]" title="Edit">
-                                  <Edit3 className="w-3.5 h-3.5 text-[#858585]" />
+                                <button onClick={() => openItemEditor(section.id, item)} className="p-1.5 rounded hover:bg-surface" title="Edit">
+                                  <Edit3 className="w-3.5 h-3.5 text-secondary" />
                                 </button>
                                 <button onClick={() => deleteItem(item.id)} className="p-1.5 rounded hover:bg-red-50" title="Delete">
                                   <Trash2 className="w-3.5 h-3.5 text-red-500" />
@@ -395,7 +395,7 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
                         {/* Add content button */}
                         <button
                           onClick={() => openItemEditor(section.id, null)}
-                          className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border-2 border-dashed border-[#EAEAEA] text-sm text-[#858585] hover:border-[#A4E45B] hover:text-[#111111] transition-colors"
+                          className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border-2 border-dashed border-border text-sm text-secondary hover:border-accent hover:text-foreground transition-colors"
                         >
                           <Plus className="w-4 h-4" /> Add content to this section
                         </button>
@@ -415,7 +415,7 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
           <Card className="p-6">
             <div className="space-y-4 max-h-[70vh] overflow-y-auto">
               <div>
-                <label className="text-sm font-medium text-[#111111] mb-2 block">Content Type</label>
+                <label className="text-sm font-medium text-foreground mb-2 block">Content Type</label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {Object.entries(ITEM_TYPE_META).map(([k, m]) => {
                     const Icon = m.icon
@@ -429,12 +429,12 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
                         className={`relative flex flex-col items-center gap-1 p-2.5 rounded-lg border-2 transition-all duration-200 ${
                           isSelected
                             ? `border-current ${textColor} ${bgColor} shadow-md`
-                            : 'border-[#EAEAEA] hover:border-[#A4E45B] hover:bg-[#FAFAF8] text-[#858585]'
+                            : 'border-border hover:border-accent hover:bg-background text-secondary'
                         }`}
                         title={m.label}
                       >
                         <div className={`p-1.5 rounded-lg ${isSelected ? 'bg-white/30' : ''}`}>
-                          <Icon className={`w-4 h-4 ${isSelected ? textColor : 'text-[#858585]'} transition-colors`} />
+                          <Icon className={`w-4 h-4 ${isSelected ? textColor : 'text-secondary'} transition-colors`} />
                         </div>
                         <span className="text-xs font-medium truncate max-w-[60px] text-center">{m.label}</span>
                         {isSelected && (
@@ -448,12 +448,12 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
               </div>
 
               <div>
-                <label className="text-sm font-medium text-[#111111] mb-1.5 block">Title *</label>
+                <label className="text-sm font-medium text-foreground mb-1.5 block">Title *</label>
                 <Input value={itemForm.title} onChange={e => setItemForm(prev => ({ ...prev, title: e.target.value }))} placeholder="e.g. Chapter 1 Notes" />
               </div>
 
               <div>
-                <label className="text-sm font-medium text-[#111111] mb-1.5 block">Description</label>
+                <label className="text-sm font-medium text-foreground mb-1.5 block">Description</label>
                 <Input value={itemForm.description} onChange={e => setItemForm(prev => ({ ...prev, description: e.target.value }))} placeholder="Optional description" />
               </div>
 
@@ -461,7 +461,7 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
               {itemForm.itemType === 'CONFERENCE' && (
                 <div className="space-y-3">
                   <div className="flex items-center gap-2 mb-2">
-                    <label className="text-sm font-medium text-[#111111]">Select Conference</label>
+                    <label className="text-sm font-medium text-foreground">Select Conference</label>
                     <Button size="sm" onClick={() => setCreatingConference(true)} disabled={creatingConfLoading} className="gap-1.5">
                       <Plus className="w-3 h-3" /> New Conference
                     </Button>
@@ -475,31 +475,31 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
                           onClick={() => setItemForm(prev => ({ ...prev, conferenceId: c.id }))}
                           className={`flex items-center gap-3 p-3 rounded-xl border transition-all ${
                             itemForm.conferenceId === c.id
-                              ? 'border-[#A4E45B] bg-[#FAFAF8]'
-                              : 'border-[#EAEAEA] hover:border-[#A4E45B]'
+                              ? 'border-accent bg-background'
+                              : 'border-border hover:border-accent'
                           }`}
                         >
                           <div className="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center">
                             <VideoIcon className="w-4 h-4 text-emerald-600" />
                           </div>
                           <div className="flex-1 text-left">
-                            <p className="text-sm font-medium text-[#111111] truncate">{c.title}</p>
-                            {c.status && <p className="text-xs text-[#858585] capitalize">{c.status.toLowerCase()}</p>}
+                            <p className="text-sm font-medium text-foreground truncate">{c.title}</p>
+                            {c.status && <p className="text-xs text-secondary capitalize">{c.status.toLowerCase()}</p>}
                           </div>
                           {itemForm.conferenceId === c.id && (
-                            <svg className="w-4 h-4 text-[#A4E45B] mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <svg className="w-4 h-4 text-accent mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
                             </svg>
                           )}
                         </button>
                       ))
                     ) : (
-                      <div className="p-3 rounded-xl border border-[#EAEAEA] bg-[#FAFAF8] text-center">
-                        <p className="text-sm text-[#858585]">No conferences available</p>
+                      <div className="p-3 rounded-xl border border-border bg-background text-center">
+                        <p className="text-sm text-secondary">No conferences available</p>
                       </div>
                     )}
                   </div>
-                  <p className="text-xs text-[#858585]">
+                  <p className="text-xs text-secondary">
                     Don't see your conference? Create one below or in the Conferences tab first.
                   </p>
                 </div>
@@ -507,27 +507,27 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
 
               {/* Create new live conference inline */}
               {itemForm.itemType === 'CONFERENCE' && creatingConference && (
-                <div className="mt-3 p-3 rounded-xl border border-[#EAEAEA] bg-[#FAFAF8] space-y-3">
-                  <h4 className="text-sm font-semibold text-[#111111]">Create Live Conference</h4>
+                <div className="mt-3 p-3 rounded-xl border border-border bg-background space-y-3">
+                  <h4 className="text-sm font-semibold text-foreground">Create Live Conference</h4>
                   <div className="space-y-2">
                     <div>
-                      <label className="text-xs font-medium text-[#858585] mb-1 block">Conference Title</label>
+                      <label className="text-xs font-medium text-secondary mb-1 block">Conference Title</label>
                       <Input value={newConfTitle} onChange={e => setNewConfTitle(e.target.value)} placeholder="Weekly Live Session" />
                     </div>
                     <div>
-                      <label className="text-xs font-medium text-[#858585] mb-1 block">Meeting ID (optional)</label>
+                      <label className="text-xs font-medium text-secondary mb-1 block">Meeting ID (optional)</label>
                       <Input value={newConfMeetingId} onChange={e => setNewConfMeetingId(e.target.value)} placeholder="weekly-session-101" />
                     </div>
                     <div>
-                      <label className="text-xs font-medium text-[#858585] mb-1 block">Status</label>
+                      <label className="text-xs font-medium text-secondary mb-1 block">Status</label>
                       <div className="grid grid-cols-2 gap-2">
                         <button
                           type="button"
                           onClick={() => setNewConfStatus('SCHEDULED')}
                           className={`p-2.5 rounded-xl border text-sm font-medium transition-all ${
                             newConfStatus === 'SCHEDULED'
-                              ? 'border-[#A4E45B] bg-[#FAFAF8] text-[#111111]'
-                              : 'border-[#EAEAEA] text-[#858585] hover:border-[#A4E45B]'
+                              ? 'border-accent bg-background text-foreground'
+                              : 'border-border text-secondary hover:border-accent'
                           }`}
                         >
                           Scheduled
@@ -537,8 +537,8 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
                           onClick={() => setNewConfStatus('RUNNING')}
                           className={`p-2.5 rounded-xl border text-sm font-medium transition-all ${
                             newConfStatus === 'RUNNING'
-                              ? 'border-[#A4E45B] bg-[#FAFAF8] text-[#111111]'
-                              : 'border-[#EAEAEA] text-[#858585] hover:border-[#A4E45B]'
+                              ? 'border-accent bg-background text-foreground'
+                              : 'border-border text-secondary hover:border-accent'
                           }`}
                         >
                           Running
@@ -558,7 +558,7 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
               {/* URL field for LINK / VIDEO */}
               {(itemForm.itemType === 'LINK' || itemForm.itemType === 'VIDEO') && (
                 <div>
-                  <label className="text-sm font-medium text-[#111111] mb-1.5 block">
+                  <label className="text-sm font-medium text-foreground mb-1.5 block">
                     {itemForm.itemType === 'VIDEO' ? 'Video URL (YouTube/Vimeo or direct link)' : 'Link URL'}
                   </label>
                   <Input value={itemForm.contentUrl} onChange={e => setItemForm(prev => ({ ...prev, contentUrl: e.target.value }))} placeholder="https://..." />
@@ -568,30 +568,30 @@ export const CourseSectionManager: React.FC<ManagerProps> = ({ courseId, courseT
               {/* File upload for DOCUMENT / PRESENTATION / IMAGE / FILE */}
               {['DOCUMENT', 'PRESENTATION', 'IMAGE', 'FILE'].includes(itemForm.itemType) && (
                 <div>
-                  <label className="text-sm font-medium text-[#111111] mb-1.5 block">Upload File</label>
+                  <label className="text-sm font-medium text-foreground mb-1.5 block">Upload File</label>
                   {itemForm.contentUrl ? (
-                    <div className="flex items-center gap-3 p-3 rounded-xl border border-[#EAEAEA] bg-[#FAFAF8]">
-                      <FileText className="w-5 h-5 text-[#858585]" />
+                    <div className="flex items-center gap-3 p-3 rounded-xl border border-border bg-background">
+                      <FileText className="w-5 h-5 text-secondary" />
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-[#111111] truncate">{itemForm.fileName || 'Uploaded file'}</p>
-                        {itemForm.fileSize && <p className="text-xs text-[#858585]">{itemForm.fileSize}</p>}
+                        <p className="text-sm font-medium text-foreground truncate">{itemForm.fileName || 'Uploaded file'}</p>
+                        {itemForm.fileSize && <p className="text-xs text-secondary">{itemForm.fileSize}</p>}
                       </div>
-                      <button onClick={() => setItemForm(prev => ({ ...prev, contentUrl: '', fileName: '', fileSize: '' }))} className="p-1.5 rounded hover:bg-[#EAEAEA]">
-                        <X className="w-4 h-4 text-[#858585]" />
+                      <button onClick={() => setItemForm(prev => ({ ...prev, contentUrl: '', fileName: '', fileSize: '' }))} className="p-1.5 rounded hover:bg-surface">
+                        <X className="w-4 h-4 text-secondary" />
                       </button>
                     </div>
                   ) : (
-                    <label className="flex flex-col items-center justify-center gap-2 py-6 rounded-xl border-2 border-dashed border-[#EAEAEA] cursor-pointer hover:border-[#A4E45B] transition-colors">
+                    <label className="flex flex-col items-center justify-center gap-2 py-6 rounded-xl border-2 border-dashed border-border cursor-pointer hover:border-accent transition-colors">
                       {uploading ? (
                         <>
-                          <Loader2 className="w-6 h-6 animate-spin text-[#858585]" />
-                          <span className="text-sm text-[#858585]">Uploading...</span>
+                          <Loader2 className="w-6 h-6 animate-spin text-secondary" />
+                          <span className="text-sm text-secondary">Uploading...</span>
                         </>
                       ) : (
                         <>
-                          <Upload className="w-6 h-6 text-[#858585]" />
-                          <span className="text-sm text-[#858585]">Click to upload a file</span>
-                          <span className="text-xs text-[#858585]">PDF, images, presentations, etc.</span>
+                          <Upload className="w-6 h-6 text-secondary" />
+                          <span className="text-sm text-secondary">Click to upload a file</span>
+                          <span className="text-xs text-secondary">PDF, images, presentations, etc.</span>
                         </>
                       )}
                       <input

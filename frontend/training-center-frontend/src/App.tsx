@@ -38,7 +38,7 @@ function AdminLayout() {
   const { userRole, logout } = useAuth()
 
   return (
-    <div className="min-h-screen bg-[#FAFAF8] text-[#111111] font-inter">
+    <div className="min-h-screen bg-background text-foreground font-inter">
       <aside className={`fixed top-0 left-0 h-screen bg-white border-r border-border transition-all duration-300 ${collapsed ? 'w-20' : 'w-64'}`}>
         <div className="flex items-center justify-between p-4 h-16 border-b border-border">
           {!collapsed && <span className="text-lg font-bold">Training CRM</span>}
@@ -66,7 +66,7 @@ function AdminLayout() {
         <div className="flex items-center justify-between px-6 h-full">
           <div className="relative w-96">
             <Search className="absolute left-3 top-2.5 w-4 h-4 text-secondary" />
-            <input type="text" placeholder="Search students, leads..." className="w-full pl-10 pr-4 py-2 rounded-lg border border-border bg-[#FAFAF8] text-sm outline-none focus:border-accent transition-colors" />
+            <input type="text" placeholder="Search students, leads..." className="w-full pl-10 pr-4 py-2 rounded-lg border border-border bg-background text-sm outline-none focus:border-accent transition-colors" />
           </div>
           <div className="flex items-center gap-4">
             <button className="relative p-2 rounded-full hover:bg-border/50">
@@ -74,7 +74,7 @@ function AdminLayout() {
               <span className="absolute top-2 right-2 w-2 h-2 bg-accent rounded-full border border-white" />
             </button>
             <div className="flex items-center gap-2">
-              <span data-role-badge={userRole} className="text-xs font-semibold px-2.5 py-1 bg-accent/20 rounded-full text-[#111111]">{userRole}</span>
+              <span data-role-badge={userRole} className="text-xs font-semibold px-2.5 py-1 bg-accent/20 rounded-full text-foreground">{userRole}</span>
               <button onClick={() => logout()} className="text-xs text-secondary hover:text-red-600 font-medium px-2 py-1">Logout</button>
             </div>
           </div>
@@ -108,15 +108,15 @@ function StudentLayout() {
   const isTrainer = userRole === 'TRAINER' || userRole === 'TRAINEE'
 
   return (
-    <div className="min-h-screen bg-[#FAFAF8] text-[#111111] font-inter">
+    <div className="min-h-screen bg-background text-foreground font-inter">
       <header className="fixed top-0 left-0 right-0 h-16 bg-white/85 backdrop-blur-md border-b border-border z-10">
         <div className="flex items-center justify-between px-6 h-full max-w-7xl mx-auto">
           <div className="flex items-center gap-3">
-            <GraduationCap className="w-6 h-6 text-[#111111]" />
+            <GraduationCap className="w-6 h-6 text-foreground" />
             <span className="text-lg font-bold">My Learning Portal</span>
           </div>
           <div className="flex items-center gap-4">
-            <span data-role-badge={userRole} className="text-xs font-semibold px-2.5 py-1 bg-accent/20 rounded-full text-[#111111]">{userRole}</span>
+            <span data-role-badge={userRole} className="text-xs font-semibold px-2.5 py-1 bg-accent/20 rounded-full text-foreground">{userRole}</span>
             <button onClick={() => logout()} className="text-xs text-secondary hover:text-red-600 font-medium px-2 py-1">Logout</button>
           </div>
         </div>

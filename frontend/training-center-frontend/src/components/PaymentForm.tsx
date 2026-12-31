@@ -53,7 +53,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({ open, onOpenChange, pa
     <Dialog open={open} onOpenChange={onOpenChange} title={payment ? 'Edit Payment' : 'Add Payment'}>
       <form onSubmit={handleSubmit} className="space-y-4 max-h-[70vh] overflow-y-auto">
         <div>
-          <label className="text-sm font-medium text-[#111111] mb-1.5 block">Student *</label>
+          <label className="text-sm font-medium text-foreground mb-1.5 block">Student *</label>
           <Select value={studentId} onValueChange={setStudentId}>
             <SelectTrigger><SelectValue placeholder="Select student" /></SelectTrigger>
             <SelectContent>
@@ -67,13 +67,13 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({ open, onOpenChange, pa
           {errors.studentId && <p className="text-xs text-rose-600 mt-1">{errors.studentId}</p>}
         </div>
         <div>
-          <label className="text-sm font-medium text-[#111111] mb-1.5 block">Amount (MAD) *</label>
+          <label className="text-sm font-medium text-foreground mb-1.5 block">Amount (MAD) *</label>
           <Input value={amountMad} onChange={(e) => setAmountMad(e.target.value)} type="number" placeholder="5000" />
           {errors.amountMad && <p className="text-xs text-rose-600 mt-1">{errors.amountMad}</p>}
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Status</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Status</label>
             <Select value={status} onValueChange={setStatus}>
               <SelectTrigger><SelectValue placeholder="Select status" /></SelectTrigger>
               <SelectContent>
@@ -85,12 +85,12 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({ open, onOpenChange, pa
             </Select>
           </div>
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Payment Date</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Payment Date</label>
             <Input value={paymentDate} onChange={(e) => setPaymentDate(e.target.value)} type="date" />
           </div>
         </div>
         <div>
-          <label className="text-sm font-medium text-[#111111] mb-1.5 block">Notes</label>
+          <label className="text-sm font-medium text-foreground mb-1.5 block">Notes</label>
           <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Additional notes..." />
         </div>
         <DialogFooter>

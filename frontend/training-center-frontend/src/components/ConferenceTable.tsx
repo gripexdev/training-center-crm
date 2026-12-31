@@ -191,7 +191,7 @@ export const ConferenceTable: React.FC = () => {
       header: 'Recording',
       render: (value) => value ? (
         <a href={value} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-600 hover:underline">View</a>
-      ) : <span className="text-xs text-[#858585]">-</span>
+      ) : <span className="text-xs text-secondary">-</span>
     },
   ]
 
@@ -230,7 +230,7 @@ export const ConferenceTable: React.FC = () => {
                 <ActionButton type="delete" onClick={() => handleDelete(conference)} />
                 <button
                   onClick={() => handleOpenRecordings(conference)}
-                  className="p-1.5 text-[#858585] hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-all"
+                  className="p-1.5 text-secondary hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-all"
                   title="Recordings"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
@@ -238,7 +238,7 @@ export const ConferenceTable: React.FC = () => {
                 {conference.status !== 'ENDED' && (
                   <button
                     onClick={() => handleOpenEnd(conference)}
-                    className="p-1.5 text-[#858585] hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-all"
+                    className="p-1.5 text-secondary hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-all"
                     title="End Conference"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="6" y="6" width="12" height="12" rx="1" ry="1"/></svg>
@@ -248,7 +248,7 @@ export const ConferenceTable: React.FC = () => {
             )}
             <button
               onClick={() => handleJoin(conference)}
-              className="p-1.5 text-[#858585] hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-all"
+              className="p-1.5 text-secondary hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-all"
               title="Join Conference"
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M13 2L6 2H4l6 6M13 2v4M13 2v4M18 22l-6-6M18 22v-4M18 22v-4"/></svg>
@@ -280,10 +280,10 @@ export const ConferenceTable: React.FC = () => {
       <Dialog open={recordingsOpen} onOpenChange={setRecordingsOpen} title={`Recordings: ${recordingsConference?.title || ''}`}>
         <Card className="p-6">
           <div className="space-y-4 max-h-[70vh] overflow-y-auto">
-            {recordingsLoading && <p className="text-xs text-[#858585]">Loading recordings...</p>}
+            {recordingsLoading && <p className="text-xs text-secondary">Loading recordings...</p>}
             {recordingsError && <p className="text-xs text-rose-600">{recordingsError}</p>}
             {!recordingsLoading && !recordingsError && recordings.length === 0 && (
-              <p className="text-xs text-[#858585]">No recordings available for this conference yet.</p>
+              <p className="text-xs text-secondary">No recordings available for this conference yet.</p>
             )}
             {recordings.map((rec: any, idx: number) => {
               const recId = String(rec?.recordID || rec?.id || idx)
@@ -291,20 +291,20 @@ export const ConferenceTable: React.FC = () => {
               const playbackUrl = getRecordingPlaybackUrl(rec)
               const downloadUrl = getRecordingDownloadUrl(rec)
               return (
-                <div key={recId} className="border border-[#EAEAEA] rounded-xl p-3 space-y-2">
+                <div key={recId} className="border border-border rounded-xl p-3 space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <div>
-                      <p className="text-sm font-medium text-[#111111]">{rec?.name || `Recording ${idx + 1}`}</p>
-                      <p className="text-xs text-[#858585]">{rec?.length ? `${rec.length} sec` : ''} {published ? '• Published' : '• Unpublished'}</p>
+                      <p className="text-sm font-medium text-foreground">{rec?.name || `Recording ${idx + 1}`}</p>
+                      <p className="text-xs text-secondary">{rec?.length ? `${rec.length} sec` : ''} {published ? '• Published' : '• Unpublished'}</p>
                     </div>
                     <div className="flex items-center gap-1">
                       {playbackUrl && (
-                        <a href={playbackUrl} target="_blank" rel="noopener noreferrer" className="p-1.5 text-[#858585] hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-all" title="Play">
+                        <a href={playbackUrl} target="_blank" rel="noopener noreferrer" className="p-1.5 text-secondary hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-all" title="Play">
                           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
                         </a>
                       )}
                       {downloadUrl && (
-                        <a href={downloadUrl} target="_blank" rel="noopener noreferrer" className="p-1.5 text-[#858585] hover:text-[#111111] hover:bg-[#FAFAF8] rounded-lg transition-all" title="Download">
+                        <a href={downloadUrl} target="_blank" rel="noopener noreferrer" className="p-1.5 text-secondary hover:text-foreground hover:bg-background rounded-lg transition-all" title="Download">
                           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                         </a>
                       )}
@@ -333,13 +333,13 @@ export const ConferenceTable: React.FC = () => {
       <Dialog open={endOpen} onOpenChange={setEndOpen} title={`End Conference: ${conferenceToEnd?.title || ''}`}>
         <Card className="p-6">
           <div className="space-y-4">
-            <p className="text-xs text-[#858585]">Enter the moderator PIN to end this live meeting. Recording will be available afterwards.</p>
+            <p className="text-xs text-secondary">Enter the moderator PIN to end this live meeting. Recording will be available afterwards.</p>
             <div>
-              <label className="text-sm font-medium text-[#111111] mb-1.5 block">Moderator PIN</label>
+              <label className="text-sm font-medium text-foreground mb-1.5 block">Moderator PIN</label>
               <input
                 value={moderatorPin}
                 onChange={(e) => setModeratorPin(e.target.value)}
-                className="w-full pl-4 pr-4 py-2 rounded-xl border border-[#EAEAEA] bg-[#FAFAF8] text-xs text-[#111111] outline-none focus:border-[#111111] transition-colors"
+                className="w-full pl-4 pr-4 py-2 rounded-xl border border-border bg-background text-xs text-foreground outline-none focus:border-foreground transition-colors"
               />
             </div>
             {endError && <p className="text-xs text-rose-600">{endError}</p>}

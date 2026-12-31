@@ -56,11 +56,11 @@ export const NotificationForm: React.FC<NotificationFormProps> = ({ open, onOpen
     <Dialog open={open} onOpenChange={onOpenChange} title={notification ? 'Edit Notification' : 'Create Notification'}>
       <form onSubmit={handleSubmit} className="space-y-4 max-h-[70vh] overflow-y-auto">
         <div>
-          <label className="text-sm font-medium text-[#111111] mb-1.5 block">User ID *</label>
+          <label className="text-sm font-medium text-foreground mb-1.5 block">User ID *</label>
           <Input value={userId} onChange={(e) => setUserId(Number(e.target.value))} type="number" placeholder="1" />
         </div>
         <div>
-          <label className="text-sm font-medium text-[#111111] mb-1.5 block">Type *</label>
+          <label className="text-sm font-medium text-foreground mb-1.5 block">Type *</label>
           <Select value={type} onValueChange={setType}>
             <SelectTrigger><SelectValue placeholder="Select notification type" /></SelectTrigger>
             <SelectContent>
@@ -73,22 +73,22 @@ export const NotificationForm: React.FC<NotificationFormProps> = ({ open, onOpen
           </Select>
         </div>
         <div>
-          <label className="text-sm font-medium text-[#111111] mb-1.5 block">Title *</label>
+          <label className="text-sm font-medium text-foreground mb-1.5 block">Title *</label>
           <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Important Announcement" />
           {errors.title && <p className="text-xs text-rose-600 mt-1">{errors.title}</p>}
         </div>
         <div>
-          <label className="text-sm font-medium text-[#111111] mb-1.5 block">Message *</label>
+          <label className="text-sm font-medium text-foreground mb-1.5 block">Message *</label>
           <Textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Send important updates to students..." />
           {errors.message && <p className="text-xs text-rose-600 mt-1">{errors.message}</p>}
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Related Entity Type</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Related Entity Type</label>
             <Input value={relatedEntityType} onChange={(e) => setRelatedEntityType(e.target.value)} placeholder="e.g., Course, Group" />
           </div>
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Related Entity ID</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Related Entity ID</label>
             <Input value={relatedEntityId} onChange={(e) => setRelatedEntityId(e.target.value)} type="number" placeholder="ID" />
           </div>
         </div>

@@ -55,17 +55,17 @@ export const TaskForm: React.FC<TaskFormProps> = ({ open, onOpenChange, task, st
     <Dialog open={open} onOpenChange={onOpenChange} title={task ? 'Edit Task' : 'Add Task'}>
       <form onSubmit={handleSubmit} className="space-y-4 max-h-[70vh] overflow-y-auto">
         <div>
-          <label className="text-sm font-medium text-[#111111] mb-1.5 block">Task Title *</label>
+          <label className="text-sm font-medium text-foreground mb-1.5 block">Task Title *</label>
           <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Complete assignment" />
           {errors.title && <p className="text-xs text-rose-600 mt-1">{errors.title}</p>}
         </div>
         <div>
-          <label className="text-sm font-medium text-[#111111] mb-1.5 block">Description</label>
+          <label className="text-sm font-medium text-foreground mb-1.5 block">Description</label>
           <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Detailed description..." />
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Assigned To</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Assigned To</label>
             <Select value={assignedTo} onValueChange={setAssignedTo}>
               <SelectTrigger><SelectValue placeholder="Select student" /></SelectTrigger>
               <SelectContent>
@@ -78,14 +78,14 @@ export const TaskForm: React.FC<TaskFormProps> = ({ open, onOpenChange, task, st
             </Select>
           </div>
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Due Date *</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Due Date *</label>
             <Input value={dueDate} onChange={(e) => setDueDate(e.target.value)} type="date" />
             {errors.dueDate && <p className="text-xs text-rose-600 mt-1">{errors.dueDate}</p>}
           </div>
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Status</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Status</label>
             <Select value={status} onValueChange={setStatus}>
               <SelectTrigger><SelectValue placeholder="Select status" /></SelectTrigger>
               <SelectContent>
@@ -96,7 +96,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({ open, onOpenChange, task, st
             </Select>
           </div>
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Priority</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Priority</label>
             <Select value={priority} onValueChange={setPriority}>
               <SelectTrigger><SelectValue placeholder="Select priority" /></SelectTrigger>
               <SelectContent>

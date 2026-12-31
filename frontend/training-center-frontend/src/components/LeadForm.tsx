@@ -70,41 +70,41 @@ export const LeadForm: React.FC<LeadFormProps> = ({ open, onOpenChange, lead, on
       <form onSubmit={handleSubmit} className="space-y-4 max-h-[70vh] overflow-y-auto">
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">First Name *</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">First Name *</label>
             <Input value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="John" />
             {errors.firstName && <p className="text-xs text-rose-600 mt-1">{errors.firstName}</p>}
           </div>
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Last Name *</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Last Name *</label>
             <Input value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="Doe" />
             {errors.lastName && <p className="text-xs text-rose-600 mt-1">{errors.lastName}</p>}
           </div>
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Email *</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Email *</label>
             <Input value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder="john@example.com" />
             {errors.email && <p className="text-xs text-rose-600 mt-1">{errors.email}</p>}
           </div>
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Phone</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Phone</label>
             <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+212 6 00 00 00" />
           </div>
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Company *</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Company *</label>
             <Input value={company} onChange={(e) => setCompany(e.target.value)} placeholder="Tech Solutions SARL" />
             {errors.company && <p className="text-xs text-rose-600 mt-1">{errors.company}</p>}
           </div>
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Position</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Position</label>
             <Input value={position} onChange={(e) => setPosition(e.target.value)} placeholder="IT Manager" />
           </div>
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Source</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Source</label>
             <Select value={source} onValueChange={setSource}>
               <SelectTrigger><SelectValue placeholder="Select source" /></SelectTrigger>
               <SelectContent>
@@ -118,7 +118,7 @@ export const LeadForm: React.FC<LeadFormProps> = ({ open, onOpenChange, lead, on
             </Select>
           </div>
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Status</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Status</label>
             <Select value={status} onValueChange={setStatus}>
               <SelectTrigger><SelectValue placeholder="Select status" /></SelectTrigger>
               <SelectContent>
@@ -133,7 +133,7 @@ export const LeadForm: React.FC<LeadFormProps> = ({ open, onOpenChange, lead, on
           </div>
         </div>
         <div>
-          <label className="text-sm font-medium text-[#111111] mb-1.5 block">Notes</label>
+          <label className="text-sm font-medium text-foreground mb-1.5 block">Notes</label>
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
@@ -144,7 +144,7 @@ export const LeadForm: React.FC<LeadFormProps> = ({ open, onOpenChange, lead, on
         </div>
         {status === 'CLOSED_LOST' && (
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Lost Reason</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Lost Reason</label>
             <Input value={lostReason} onChange={(e) => setLostReason(e.target.value)} placeholder="Reason for loss..." />
           </div>
         )}

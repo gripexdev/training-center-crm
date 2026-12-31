@@ -52,34 +52,34 @@ export const StudentForm: React.FC<StudentFormProps> = ({ open, onOpenChange, st
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">First Name *</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">First Name *</label>
             <Input value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="Ahmed" />
             {errors.firstName && <p className="text-xs text-rose-600 mt-1">{errors.firstName}</p>}
           </div>
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Last Name *</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Last Name *</label>
             <Input value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="Elami" />
             {errors.lastName && <p className="text-xs text-rose-600 mt-1">{errors.lastName}</p>}
           </div>
         </div>
         <div>
-          <label className="text-sm font-medium text-[#111111] mb-1.5 block">Email</label>
+          <label className="text-sm font-medium text-foreground mb-1.5 block">Email</label>
           <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ahmed@example.com" />
           {errors.email && <p className="text-xs text-rose-600 mt-1">{errors.email}</p>}
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Phone</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Phone</label>
             <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+212600000000" />
             {errors.phone && <p className="text-xs text-rose-600 mt-1">{errors.phone}</p>}
           </div>
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">City</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">City</label>
             <Input value={city} onChange={(e) => setCity(e.target.value)} placeholder="Casablanca" />
           </div>
         </div>
         <div>
-          <label className="text-sm font-medium text-[#111111] mb-1.5 block">Level</label>
+          <label className="text-sm font-medium text-foreground mb-1.5 block">Level</label>
           <Input value={level} onChange={(e) => setLevel(e.target.value)} placeholder="Beginner" />
         </div>
         <DialogFooter>

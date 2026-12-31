@@ -19,10 +19,10 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, role }
   // If role is specified and user doesn't have the required role
   if (role && userRole !== role) {
     return (
-      <div className="min-h-screen bg-[#FAFAF8] flex items-center justify-center">
-        <div className="bg-white rounded-2xl p-8 border border-[#EAEAEA] shadow-sm text-center">
-          <h2 className="text-xl font-bold text-[#111111]">Access Denied</h2>
-          <p className="text-[#858585]">You don't have permission to access this page.</p>
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="bg-white rounded-2xl p-8 border border-border shadow-sm text-center">
+          <h2 className="text-xl font-bold text-foreground">Access Denied</h2>
+          <p className="text-secondary">You don't have permission to access this page.</p>
         </div>
       </div>
     )

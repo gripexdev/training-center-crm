@@ -81,7 +81,7 @@ export const CreateCourseDialog: React.FC<CreateCourseDialogProps> = ({ isOpen, 
     <Dialog open={isOpen} onOpenChange={onClose} title="Create New Course">
       <div className="space-y-4">
         <div>
-          <label htmlFor="title" className="block text-sm font-medium text-[#111111] mb-2">
+          <label htmlFor="title" className="block text-sm font-medium text-foreground mb-2">
             Course Title
           </label>
           <Input
@@ -93,7 +93,7 @@ export const CreateCourseDialog: React.FC<CreateCourseDialogProps> = ({ isOpen, 
           />
         </div>
         <div>
-          <label htmlFor="description" className="block text-sm font-medium text-[#111111] mb-2">
+          <label htmlFor="description" className="block text-sm font-medium text-foreground mb-2">
             Description
           </label>
           <Input
@@ -105,7 +105,7 @@ export const CreateCourseDialog: React.FC<CreateCourseDialogProps> = ({ isOpen, 
           />
         </div>
         <div>
-          <label htmlFor="category" className="block text-sm font-medium text-[#111111] mb-2">
+          <label htmlFor="category" className="block text-sm font-medium text-foreground mb-2">
             Category
           </label>
           <Select value={category} onValueChange={setCategory}>
@@ -120,7 +120,7 @@ export const CreateCourseDialog: React.FC<CreateCourseDialogProps> = ({ isOpen, 
           </Select>
         </div>
         <div>
-          <label htmlFor="level" className="block text-sm font-medium text-[#111111] mb-2">
+          <label htmlFor="level" className="block text-sm font-medium text-foreground mb-2">
             Level
           </label>
           <Select value={level} onValueChange={setLevel}>
@@ -271,7 +271,7 @@ const CoursePortal: React.FC<CoursePortalProps> = ({ isEditor: editorProp, onEdi
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-[#111111] flex items-center gap-2">
+          <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
             <GraduationCap className="w-6 h-6" /> {editor ? 'Course Content Manager' : 'My Courses'}
           </h1>
           <p className="text-secondary">{editor ? 'Create and manage course sections and content' : 'Continue your learning journey'}</p>

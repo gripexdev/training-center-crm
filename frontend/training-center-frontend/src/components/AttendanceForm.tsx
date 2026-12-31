@@ -54,11 +54,11 @@ export const AttendanceForm: React.FC<AttendanceFormProps> = ({ open, onOpenChan
       <form onSubmit={handleSubmit} className="space-y-4 max-h-[70vh] overflow-y-auto">
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Date</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Date</label>
             <Input value={date} onChange={(e) => setDate(e.target.value)} type="date" />
           </div>
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Status *</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Status *</label>
             <Select value={status} onValueChange={setStatus}>
               <SelectTrigger><SelectValue placeholder="Select status" /></SelectTrigger>
               <SelectContent>
@@ -72,7 +72,7 @@ export const AttendanceForm: React.FC<AttendanceFormProps> = ({ open, onOpenChan
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Student *</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Student *</label>
             <Select value={studentId} onValueChange={setStudentId}>
               <SelectTrigger><SelectValue placeholder="Select student" /></SelectTrigger>
               <SelectContent>
@@ -86,7 +86,7 @@ export const AttendanceForm: React.FC<AttendanceFormProps> = ({ open, onOpenChan
             {errors.studentId && <p className="text-xs text-rose-600 mt-1">{errors.studentId}</p>}
           </div>
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Group *</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Group *</label>
             <Select value={groupId} onValueChange={setGroupId}>
               <SelectTrigger><SelectValue placeholder="Select group" /></SelectTrigger>
               <SelectContent>
@@ -102,16 +102,16 @@ export const AttendanceForm: React.FC<AttendanceFormProps> = ({ open, onOpenChan
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Check-in Time</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Check-in Time</label>
             <Input value={checkInTime} onChange={(e) => setCheckInTime(e.target.value)} type="time" />
           </div>
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Check-out Time</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Check-out Time</label>
             <Input value={checkOutTime} onChange={(e) => setCheckOutTime(e.target.value)} type="time" />
           </div>
         </div>
         <div>
-          <label className="text-sm font-medium text-[#111111] mb-1.5 block">Notes</label>
+          <label className="text-sm font-medium text-foreground mb-1.5 block">Notes</label>
           <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Additional notes..." />
         </div>
         <DialogFooter>

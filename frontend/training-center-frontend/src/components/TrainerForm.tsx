@@ -62,40 +62,40 @@ export const TrainerForm: React.FC<TrainerFormProps> = ({ open, onOpenChange, tr
       <form onSubmit={handleSubmit} className="space-y-4 max-h-[70vh] overflow-y-auto">
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">First Name *</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">First Name *</label>
             <Input value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="John" />
             {errors.firstName && <p className="text-xs text-rose-600 mt-1">{errors.firstName}</p>}
           </div>
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Last Name *</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Last Name *</label>
             <Input value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="Doe" />
             {errors.lastName && <p className="text-xs text-rose-600 mt-1">{errors.lastName}</p>}
           </div>
         </div>
         <div>
-          <label className="text-sm font-medium text-[#111111] mb-1.5 block">Email *</label>
+          <label className="text-sm font-medium text-foreground mb-1.5 block">Email *</label>
           <Input value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder="john.doe@example.com" />
           {errors.email && <p className="text-xs text-rose-600 mt-1">{errors.email}</p>}
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Phone *</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Phone *</label>
             <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+212 6 00 00 00" />
             {errors.phone && <p className="text-xs text-rose-600 mt-1">{errors.phone}</p>}
           </div>
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Specialization *</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Specialization *</label>
             <Input value={specialization} onChange={(e) => setSpecialization(e.target.value)} placeholder="Full Stack Development" />
             {errors.specialization && <p className="text-xs text-rose-600 mt-1">{errors.specialization}</p>}
           </div>
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Hire Date</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Hire Date</label>
             <Input value={hireDate} onChange={(e) => setHireDate(e.target.value)} type="date" />
           </div>
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Status</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Status</label>
             <Select value={status} onValueChange={setStatus}>
               <SelectTrigger><SelectValue placeholder="Select status" /></SelectTrigger>
               <SelectContent>
@@ -107,17 +107,17 @@ export const TrainerForm: React.FC<TrainerFormProps> = ({ open, onOpenChange, tr
           </div>
         </div>
         <div>
-          <label className="text-sm font-medium text-[#111111] mb-1.5 block">Bio</label>
+          <label className="text-sm font-medium text-foreground mb-1.5 block">Bio</label>
           <Input value={bio} onChange={(e) => setBio(e.target.value)} placeholder="Experienced trainer with 10+ years..." />
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Salary (MAD) *</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Salary (MAD) *</label>
             <Input value={salary} onChange={(e) => setSalary(e.target.value)} type="number" placeholder="35000" />
             {errors.salary && <p className="text-xs text-rose-600 mt-1">{errors.salary}</p>}
           </div>
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Working Schedule</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Working Schedule</label>
             <Input value={workingSchedule} onChange={(e) => setWorkingSchedule(e.target.value)} placeholder="9:00 - 18:00" />
           </div>
         </div>

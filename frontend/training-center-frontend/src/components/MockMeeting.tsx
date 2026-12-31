@@ -84,7 +84,7 @@ export const MockMeeting: React.FC = () => {
 
   if (!meetingId) {
     return (
-      <div className="min-h-screen bg-[#FAFAF8] text-[#111111] flex items-center justify-center">
+      <div className="min-h-screen bg-background text-foreground flex items-center justify-center">
         <Card className="p-6">
           <p className="text-red-600">Meeting ID is required</p>
           <Button onClick={() => navigate('/')} className="mt-4">
@@ -96,7 +96,7 @@ export const MockMeeting: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAFAF8] text-[#111111] flex flex-col">
+    <div className="min-h-screen bg-background text-foreground flex flex-col">
       {/* Meeting Header */}
       <header className="fixed top-0 left-0 right-0 h-16 bg-white border-b border-border z-10 flex items-center justify-between px-6">
         <div className="flex items-center gap-3">

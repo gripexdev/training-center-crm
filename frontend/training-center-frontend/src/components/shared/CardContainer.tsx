@@ -19,7 +19,7 @@ export const CardContainer: React.FC<CardContainerProps> = ({
   padding = 'md',
 }) => {
   return (
-    <div className={`bg-white rounded-2xl border border-[#EAEAEA] shadow-sm ${paddingClasses[padding]} ${className}`}>
+    <div className={`bg-white rounded-2xl border border-border shadow-sm ${paddingClasses[padding]} ${className}`}>
       {children}
     </div>
   )

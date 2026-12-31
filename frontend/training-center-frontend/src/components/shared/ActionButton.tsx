@@ -13,15 +13,15 @@ export interface ActionButtonProps {
 }
 
 const actionConfigs: Record<ActionType, { icon: React.ReactNode; defaultLabel: string; hoverColor: string; hoverBg: string }> = {
-  edit: { icon: <Edit2 size={16} />, defaultLabel: 'Edit', hoverColor: 'text-[#111111]', hoverBg: 'bg-[#FAFAF8]' },
+  edit: { icon: <Edit2 size={16} />, defaultLabel: 'Edit', hoverColor: 'text-foreground', hoverBg: 'bg-background' },
   delete: { icon: <Trash2 size={16} />, defaultLabel: 'Delete', hoverColor: 'text-rose-600', hoverBg: 'bg-rose-50' },
   save: { icon: <Save size={16} />, defaultLabel: 'Save', hoverColor: 'text-emerald-700', hoverBg: 'bg-emerald-50' },
   cancel: { icon: <X size={16} />, defaultLabel: 'Cancel', hoverColor: 'text-rose-600', hoverBg: 'bg-rose-50' },
   confirm: { icon: <Check size={16} />, defaultLabel: 'Confirm', hoverColor: 'text-emerald-700', hoverBg: 'bg-emerald-50' },
-  refresh: { icon: <RefreshCw size={16} />, defaultLabel: 'Refresh', hoverColor: 'text-[#111111]', hoverBg: 'bg-[#FAFAF8]' },
-  download: { icon: <Download size={16} />, defaultLabel: 'Download', hoverColor: 'text-[#111111]', hoverBg: 'bg-[#FAFAF8]' },
-  upload: { icon: <Upload size={16} />, defaultLabel: 'Upload', hoverColor: 'text-[#111111]', hoverBg: 'bg-[#FAFAF8]' },
-  custom: { icon: null, defaultLabel: '', hoverColor: 'text-[#111111]', hoverBg: 'bg-[#FAFAF8]' },
+  refresh: { icon: <RefreshCw size={16} />, defaultLabel: 'Refresh', hoverColor: 'text-foreground', hoverBg: 'bg-background' },
+  download: { icon: <Download size={16} />, defaultLabel: 'Download', hoverColor: 'text-foreground', hoverBg: 'bg-background' },
+  upload: { icon: <Upload size={16} />, defaultLabel: 'Upload', hoverColor: 'text-foreground', hoverBg: 'bg-background' },
+  custom: { icon: null, defaultLabel: '', hoverColor: 'text-foreground', hoverBg: 'bg-background' },
 }
 
 export const ActionButton: React.FC<ActionButtonProps> = ({
@@ -38,7 +38,7 @@ export const ActionButton: React.FC<ActionButtonProps> = ({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`p-1.5 text-[#858585] hover:text-[#111111] hover:bg-[#FAFAF8] rounded-lg transition-all ${
+      className={`p-1.5 text-secondary hover:text-foreground hover:bg-background rounded-lg transition-all ${
         disabled ? 'opacity-50 cursor-not-allowed' : ''
       }`}
     >
@@ -66,8 +66,8 @@ export const SecondaryActionButton: React.FC<ActionButtonProps> = ({
       className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl border transition-all text-xs font-medium ${
         disabled ? 'opacity-50 cursor-not-allowed' : ''
       } ${disabled
-        ? 'border-[#EAEAEA] bg-[#FAFAF8] text-[#858585]'
-        : 'border-[#EAEAEA] bg-[#FAFAF8] text-[#111111] hover:bg-[#EAEAEA]/50'
+        ? 'border-border bg-background text-secondary'
+        : 'border-border bg-background text-foreground hover:bg-surface/50'
       }`}
     >
       {buttonIcon}
@@ -89,7 +89,7 @@ export const PrimaryButton: React.FC<ActionButtonProps> = ({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#111111] text-white text-xs font-semibold hover:bg-black transition-all shadow-sm ${
+      className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-foreground text-white text-xs font-semibold hover:bg-foreground transition-all shadow-sm ${
         disabled ? 'opacity-50 cursor-not-allowed' : ''
       }`}
     >

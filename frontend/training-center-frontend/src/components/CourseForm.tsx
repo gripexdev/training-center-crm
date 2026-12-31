@@ -50,23 +50,23 @@ export const CourseForm: React.FC<CourseFormProps> = ({ open, onOpenChange, cour
     <Dialog open={open} onOpenChange={onOpenChange} title={course ? 'Edit Course' : 'Add Course'}>
       <form onSubmit={handleSubmit} className="space-y-4 max-h-[70vh] overflow-y-auto">
         <div>
-          <label className="text-sm font-medium text-[#111111] mb-1.5 block">Course Title *</label>
+          <label className="text-sm font-medium text-foreground mb-1.5 block">Course Title *</label>
           <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Arabic Language 101" />
           {errors.title && <p className="text-xs text-rose-600 mt-1">{errors.title}</p>}
         </div>
         <div>
-          <label className="text-sm font-medium text-[#111111] mb-1.5 block">Description *</label>
+          <label className="text-sm font-medium text-foreground mb-1.5 block">Description *</label>
           <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Learn Arabic from scratch..." />
           {errors.description && <p className="text-xs text-rose-600 mt-1">{errors.description}</p>}
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Price (MAD)</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Price (MAD)</label>
             <Input value={price} onChange={(e) => setPrice(e.target.value)} type="number" placeholder="5000" />
             {errors.price && <p className="text-xs text-rose-600 mt-1">{errors.price}</p>}
           </div>
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Category</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Category</label>
             <Select value={category} onValueChange={setCategory}>
               <SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger>
               <SelectContent>
@@ -78,7 +78,7 @@ export const CourseForm: React.FC<CourseFormProps> = ({ open, onOpenChange, cour
             </Select>
           </div>
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Status</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Status</label>
             <Select value={status} onValueChange={setStatus}>
               <SelectTrigger><SelectValue placeholder="Select status" /></SelectTrigger>
               <SelectContent>

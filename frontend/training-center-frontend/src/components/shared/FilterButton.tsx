@@ -14,7 +14,7 @@ export const FilterButton: React.FC<FilterButtonProps> = ({ onClick, active = fa
       className={`inline-flex items-center gap-2 px-3 py-2 rounded-xl border transition-all text-xs font-medium ${
         active
           ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
-          : 'border-[#EAEAEA] bg-[#FAFAF8] text-[#111111] hover:bg-[#EAEAEA]/50'
+          : 'border-border bg-background text-foreground hover:bg-surface/50'
       }`}
     >
       <Filter size={14} />

@@ -71,7 +71,7 @@ export const LeadTable: React.FC = () => {
       key: 'id',
       header: 'Name',
       render: (_, row) => (
-        <span className="font-medium text-[#111111]">
+        <span className="font-medium text-foreground">
           {row.firstName} {row.lastName}
         </span>
       ),

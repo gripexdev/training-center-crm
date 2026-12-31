@@ -69,42 +69,42 @@ export const ConferenceForm: React.FC<ConferenceFormProps> = ({ open, onOpenChan
       <Card className="p-6">
         <form onSubmit={handleSubmit} className="space-y-4 max-h-[70vh] overflow-y-auto">
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Conference Title *</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Conference Title *</label>
             <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Weekly Live Session" />
             {errors.title && <p className="text-xs text-rose-600 mt-1">{errors.title}</p>}
           </div>
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Description</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Description</label>
             <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Description of the live session..." />
           </div>
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Meeting ID</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Meeting ID</label>
             <Input value={meetingId} onChange={(e) => setMeetingId(e.target.value)} placeholder="weekly-session-101 (optional)" />
             {errors.meetingId && <p className="text-xs text-rose-600 mt-1">{errors.meetingId}</p>}
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-sm font-medium text-[#111111] mb-1.5 block">Group ID</label>
+              <label className="text-sm font-medium text-foreground mb-1.5 block">Group ID</label>
               <Input value={groupId} onChange={(e) => setGroupId(e.target.value)} type="number" placeholder="1" />
             </div>
             <div>
-              <label className="text-sm font-medium text-[#111111] mb-1.5 block">Trainer ID</label>
+              <label className="text-sm font-medium text-foreground mb-1.5 block">Trainer ID</label>
               <Input value={trainerId} onChange={(e) => setTrainerId(e.target.value)} type="number" placeholder="1" />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-sm font-medium text-[#111111] mb-1.5 block">Scheduled Date (optional)</label>
+              <label className="text-sm font-medium text-foreground mb-1.5 block">Scheduled Date (optional)</label>
               <Input value={scheduledDate} onChange={(e) => setScheduledDate(e.target.value)} type="datetime-local" placeholder="2024-01-15T10:00" />
             </div>
             <div>
-              <label className="text-sm font-medium text-[#111111] mb-1.5 block">Duration (minutes, optional)</label>
+              <label className="text-sm font-medium text-foreground mb-1.5 block">Duration (minutes, optional)</label>
               <Input value={durationMinutes} onChange={(e) => setDurationMinutes(e.target.value)} type="number" placeholder="60" />
               {errors.durationMinutes && <p className="text-xs text-rose-600 mt-1">{errors.durationMinutes}</p>}
             </div>
           </div>
           <div>
-            <label className="text-sm font-medium text-[#111111] mb-1.5 block">Status</label>
+            <label className="text-sm font-medium text-foreground mb-1.5 block">Status</label>
             <Select value={status} onValueChange={setStatus}>
               <SelectTrigger><SelectValue placeholder="Select status" /></SelectTrigger>
               <SelectContent>

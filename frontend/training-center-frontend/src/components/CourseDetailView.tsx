@@ -133,7 +133,7 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({ courseId, co
           <div className="flex items-start gap-3">
             <Megaphone className="w-5 h-5 text-amber-600 mt-0.5 shrink-0" />
             <div>
-              <h4 className="font-medium text-[#111111] text-sm">{item.title}</h4>
+              <h4 className="font-medium text-foreground text-sm">{item.title}</h4>
               {item.description && <p className="text-sm text-[#555555] mt-1">{item.description}</p>}
             </div>
           </div>
@@ -146,15 +146,15 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({ courseId, co
       const isLive = conf.status === 'RUNNING' || conf.status === 'LIVE'
       const isScheduled = conf.status === 'SCHEDULED'
       return (
-        <div className="p-4 rounded-xl border border-[#EAEAEA] bg-white">
+        <div className="p-4 rounded-xl border border-border bg-white">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-start gap-3">
               <div className={`p-2 rounded-lg ${isLive ? 'bg-emerald-50' : 'bg-gray-50'}`}>
                 <VideoIcon className={`w-5 h-5 ${isLive ? 'text-emerald-600' : 'text-gray-500'}`} />
               </div>
               <div>
-                <h4 className="font-medium text-[#111111] text-sm">{conf.title}</h4>
-                <div className="flex items-center gap-3 mt-1 text-xs text-[#858585]">
+                <h4 className="font-medium text-foreground text-sm">{conf.title}</h4>
+                <div className="flex items-center gap-3 mt-1 text-xs text-secondary">
                   <span className="flex items-center gap-1">
                     <Calendar className="w-3 h-3" />
                     {new Date(conf.scheduledDate).toLocaleDateString()}
@@ -164,7 +164,7 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({ courseId, co
                     {conf.durationMinutes} min
                   </span>
                 </div>
-                {item.description && <p className="text-xs text-[#858585] mt-1">{item.description}</p>}
+                {item.description && <p className="text-xs text-secondary mt-1">{item.description}</p>}
               </div>
             </div>
             <Badge className={isLive ? 'bg-emerald-100 text-emerald-700' : isScheduled ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600'}>
@@ -187,14 +187,14 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({ courseId, co
 
     if (item.itemType === 'IMAGE' && item.contentUrl) {
       return (
-        <div className="p-4 rounded-xl border border-[#EAEAEA] bg-white">
+        <div className="p-4 rounded-xl border border-border bg-white">
           <div className="flex items-start gap-3">
             <div className="p-2 rounded-lg bg-purple-50">
               <Image className="w-5 h-5 text-purple-600" />
             </div>
             <div className="flex-1 min-w-0">
-              <h4 className="font-medium text-[#111111] text-sm">{item.title}</h4>
-              {item.description && <p className="text-xs text-[#858585] mt-0.5">{item.description}</p>}
+              <h4 className="font-medium text-foreground text-sm">{item.title}</h4>
+              {item.description && <p className="text-xs text-secondary mt-0.5">{item.description}</p>}
               <img
                 src={item.contentUrl}
                 alt={item.title}
@@ -222,14 +222,14 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({ courseId, co
       }
 
       return (
-        <div className="p-4 rounded-xl border border-[#EAEAEA] bg-white">
+        <div className="p-4 rounded-xl border border-border bg-white">
           <div className="flex items-start gap-3 mb-3">
             <div className="p-2 rounded-lg bg-red-50">
               <Video className="w-5 h-5 text-red-600" />
             </div>
             <div>
-              <h4 className="font-medium text-[#111111] text-sm">{item.title}</h4>
-              {item.description && <p className="text-xs text-[#858585] mt-0.5">{item.description}</p>}
+              <h4 className="font-medium text-foreground text-sm">{item.title}</h4>
+              {item.description && <p className="text-xs text-secondary mt-0.5">{item.description}</p>}
             </div>
           </div>
           {(isYouTube || isVimeo) ? (
@@ -258,16 +258,16 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({ courseId, co
 
     // Default: document, presentation, file, link
     return (
-      <div className="p-4 rounded-xl border border-[#EAEAEA] bg-white hover:bg-[#FAFAF8] transition-colors">
+      <div className="p-4 rounded-xl border border-border bg-white hover:bg-background transition-colors">
         <div className="flex items-center gap-3">
           <div className={`p-2 rounded-lg ${config.color.split(' ')[1]}`}>
             <Icon className={`w-5 h-5 ${config.color.split(' ')[0]}`} />
           </div>
           <div className="flex-1 min-w-0">
-            <h4 className="font-medium text-[#111111] text-sm">{item.title}</h4>
-            {item.description && <p className="text-xs text-[#858585] mt-0.5">{item.description}</p>}
+            <h4 className="font-medium text-foreground text-sm">{item.title}</h4>
+            {item.description && <p className="text-xs text-secondary mt-0.5">{item.description}</p>}
             {item.fileName && (
-              <p className="text-xs text-[#858585] mt-1">
+              <p className="text-xs text-secondary mt-1">
                 {item.fileName} {item.fileSize && `• ${item.fileSize}`}
               </p>
             )}
@@ -278,9 +278,9 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({ courseId, co
                 href={item.contentUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-2 rounded-lg hover:bg-[#EAEAEA] transition-colors"
+                className="p-2 rounded-lg hover:bg-surface transition-colors"
               >
-                <ExternalLink className="w-4 h-4 text-[#858585]" />
+                <ExternalLink className="w-4 h-4 text-secondary" />
               </a>
             ) : item.contentUrl ? (
               <a
@@ -288,19 +288,19 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({ courseId, co
                 target="_blank"
                 rel="noopener noreferrer"
                 download={item.fileName || undefined}
-                className="p-2 rounded-lg hover:bg-[#EAEAEA] transition-colors"
+                className="p-2 rounded-lg hover:bg-surface transition-colors"
               >
-                <Download className="w-4 h-4 text-[#858585]" />
+                <Download className="w-4 h-4 text-secondary" />
               </a>
             ) : null}
-            <Badge className="text-xs border border-[#EAEAEA] bg-white text-[#858585]">
+            <Badge className="text-xs border border-border bg-white text-secondary">
               {config.label}
             </Badge>
           </div>
         </div>
         {/* PDF inline preview */}
         {item.itemType === 'DOCUMENT' && item.contentUrl && item.contentUrl.toLowerCase().endsWith('.pdf') && (
-          <div className="mt-3 rounded-lg overflow-hidden border border-[#EAEAEA]">
+          <div className="mt-3 rounded-lg overflow-hidden border border-border">
             <iframe
               src={item.contentUrl}
               title={item.title}
@@ -315,8 +315,8 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({ courseId, co
   if (loading) {
     return (
       <div className="flex items-center justify-center py-16">
-        <Loader2 className="w-6 h-6 animate-spin text-[#858585]" />
-        <span className="ml-2 text-sm text-[#858585]">Loading course content...</span>
+        <Loader2 className="w-6 h-6 animate-spin text-secondary" />
+        <span className="ml-2 text-sm text-secondary">Loading course content...</span>
       </div>
     )
   }
@@ -336,12 +336,12 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({ courseId, co
   return (
     <div className="space-y-6">
       {/* Breadcrumbs */}
-      <nav className="flex items-center gap-2 text-sm text-[#858585]">
-        <button onClick={onBack} className="hover:text-[#111111] transition-colors">Dashboard</button>
+      <nav className="flex items-center gap-2 text-sm text-secondary">
+        <button onClick={onBack} className="hover:text-foreground transition-colors">Dashboard</button>
         <ChevronRight className="w-3.5 h-3.5" />
-        <button onClick={onBack} className="hover:text-[#111111] transition-colors">My Courses</button>
+        <button onClick={onBack} className="hover:text-foreground transition-colors">My Courses</button>
         <ChevronRight className="w-3.5 h-3.5" />
-        <span className="text-[#111111] font-medium truncate">{courseTitle}</span>
+        <span className="text-foreground font-medium truncate">{courseTitle}</span>
       </nav>
 
       {/* Header */}
@@ -351,8 +351,8 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({ courseId, co
             <ArrowLeft className="w-4 h-4" /> Back
           </Button>
           <div>
-            <h2 className="text-xl font-bold text-[#111111]">{courseTitle}</h2>
-            <p className="text-sm text-[#858585]">{sections.length} sections</p>
+            <h2 className="text-xl font-bold text-foreground">{courseTitle}</h2>
+            <p className="text-sm text-secondary">{sections.length} sections</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -367,15 +367,15 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({ courseId, co
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-1 border-b border-[#EAEAEA]">
+      <div className="flex items-center gap-1 border-b border-border">
         {(['course', 'notes', 'competences'] as const).map(tab => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
             className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors capitalize ${
               activeTab === tab
-                ? 'border-[#A4E45B] text-[#111111]'
-                : 'border-transparent text-[#858585] hover:text-[#111111]'
+                ? 'border-accent text-foreground'
+                : 'border-transparent text-secondary hover:text-foreground'
             }`}
           >
             {tab === 'course' ? 'Course' : tab === 'notes' ? 'Notes' : 'Competences'}
@@ -385,7 +385,7 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({ courseId, co
 
       {activeTab !== 'course' && (
         <Card className="p-8 text-center">
-          <p className="text-[#858585] text-sm">
+          <p className="text-secondary text-sm">
             {activeTab === 'notes' ? 'Your grades and notes will appear here.' : 'Skills and competences will appear here.'}
           </p>
         </Card>
@@ -396,8 +396,8 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({ courseId, co
       {/* Sections */}
       {sections.length === 0 ? (
         <div className="text-center py-16">
-          <FileText className="w-12 h-12 text-[#EAEAEA] mx-auto mb-4" />
-          <p className="text-[#858585]">No content available yet</p>
+          <FileText className="w-12 h-12 text-border mx-auto mb-4" />
+          <p className="text-secondary">No content available yet</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -413,27 +413,27 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({ courseId, co
                 <Card className="overflow-hidden">
                   <button
                     onClick={() => toggleSection(section.id)}
-                    className="w-full flex items-center justify-between p-5 hover:bg-[#FAFAF8] transition-colors text-left"
+                    className="w-full flex items-center justify-between p-5 hover:bg-background transition-colors text-left"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-[#111111] text-[#A4E45B] flex items-center justify-center text-sm font-bold">
+                      <div className="w-8 h-8 rounded-lg bg-foreground text-accent flex items-center justify-center text-sm font-bold">
                         {sIdx + 1}
                       </div>
                       <div>
-                        <h3 className="font-semibold text-[#111111]">{section.title}</h3>
+                        <h3 className="font-semibold text-foreground">{section.title}</h3>
                         {section.description && (
-                          <p className="text-xs text-[#858585] mt-0.5">{section.description}</p>
+                          <p className="text-xs text-secondary mt-0.5">{section.description}</p>
                         )}
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
-                      <Badge className="text-xs border border-[#EAEAEA] bg-white text-[#858585]">
+                      <Badge className="text-xs border border-border bg-white text-secondary">
                         {section.items?.length || 0} items
                       </Badge>
                       {isExpanded ? (
-                        <ChevronDown className="w-5 h-5 text-[#858585]" />
+                        <ChevronDown className="w-5 h-5 text-secondary" />
                       ) : (
-                        <ChevronRight className="w-5 h-5 text-[#858585]" />
+                        <ChevronRight className="w-5 h-5 text-secondary" />
                       )}
                     </div>
                   </button>
@@ -446,9 +446,9 @@ export const CourseDetailView: React.FC<CourseDetailViewProps> = ({ courseId, co
                         transition={{ duration: 0.25 }}
                         className="overflow-hidden"
                       >
-                        <div className="px-5 pb-5 space-y-3 border-t border-[#EAEAEA] pt-4">
+                        <div className="px-5 pb-5 space-y-3 border-t border-border pt-4">
                           {(section.items || []).length === 0 ? (
-                            <p className="text-sm text-[#858585] text-center py-4">No content in this section yet</p>
+                            <p className="text-sm text-secondary text-center py-4">No content in this section yet</p>
                           ) : (
                             (section.items || []).map(item => (
                               <motion.div

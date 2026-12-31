@@ -35,7 +35,7 @@ interface StudentCourseGridProps {
 }
 
 const categoryColors: Record<string, string> = {
-  Coding: 'bg-[#111111] text-[#A4E45B]',
+  Coding: 'bg-foreground text-accent',
   Language: 'bg-blue-100 text-blue-800',
   Vocational: 'bg-purple-100 text-purple-800',
   Professional: 'bg-amber-100 text-amber-800',
@@ -71,8 +71,8 @@ export const StudentCourseGrid: React.FC<StudentCourseGridProps> = ({
       {/* Course Grid */}
       {filteredCourses.length === 0 ? (
         <div className="text-center py-16">
-          <BookOpen className="w-12 h-12 text-[#EAEAEA] mx-auto mb-4" />
-          <p className="text-[#858585]">
+          <BookOpen className="w-12 h-12 text-border mx-auto mb-4" />
+          <p className="text-secondary">
             {isEditor ? 'No courses found' : 'No courses found'}
           </p>
         </div>
@@ -96,7 +96,7 @@ export const StudentCourseGrid: React.FC<StudentCourseGridProps> = ({
                 <Card className="overflow-hidden h-full flex flex-col">
                   {/* Cover Graphic */}
                   <div className="h-32 bg-gradient-to-br from-[#111111] to-[#333333] relative flex items-center justify-center">
-                    <BookOpen className="w-12 h-12 text-[#A4E45B] opacity-80" />
+                    <BookOpen className="w-12 h-12 text-accent opacity-80" />
                     <div className="absolute top-3 right-3 flex flex-col gap-1">
                       <Badge className={categoryColors[course.category] || 'bg-gray-100 text-gray-800'}>
                         {course.category || 'General'}
@@ -114,13 +114,13 @@ export const StudentCourseGrid: React.FC<StudentCourseGridProps> = ({
                     </div>
                   </div>
                   <CardContent className="p-5 flex-1 flex flex-col">
-                    <h3 className="font-semibold text-[#111111] text-base leading-tight">{course.title}</h3>
-                    <p className="text-xs text-[#858585] mt-2 line-clamp-2 flex-1">{course.description || 'No description available.'}</p>
+                    <h3 className="font-semibold text-foreground text-base leading-tight">{course.title}</h3>
+                    <p className="text-xs text-secondary mt-2 line-clamp-2 flex-1">{course.description || 'No description available.'}</p>
 
                     {/* Progress or Instructor Stats */}
                     <div className="mt-4">
                       {isEditor && instructorMode && enrollment ? (
-                        <div className="flex items-center gap-3 text-xs text-[#858585]">
+                        <div className="flex items-center gap-3 text-xs text-secondary">
                           <div className="flex items-center gap-1">
                             <Users className="w-3 h-3" />
                             <span>{enrollment.paidFeesMad || 0} enrolled</span>
@@ -132,9 +132,9 @@ export const StudentCourseGrid: React.FC<StudentCourseGridProps> = ({
                         </div>
                       ) : (
                         <>
-                          <div className="flex items-center justify-between text-xs text-[#858585] mb-1">
+                          <div className="flex items-center justify-between text-xs text-secondary mb-1">
                             <span>Progress</span>
-                            <span className="font-medium text-[#111111]">{progress}%</span>
+                            <span className="font-medium text-foreground">{progress}%</span>
                           </div>
                           <Progress value={progress} className="h-2" />
                         </>
@@ -142,8 +142,8 @@ export const StudentCourseGrid: React.FC<StudentCourseGridProps> = ({
                     </div>
 
                     {/* Footer */}
-                    <div className="flex items-center justify-between mt-4 pt-4 border-t border-[#EAEAEA]">
-                      <span className="text-xs text-[#858585]">
+                    <div className="flex items-center justify-between mt-4 pt-4 border-t border-border">
+                      <span className="text-xs text-secondary">
                         {isEditor && instructorMode
                           ? (enrollment?.status || 'In Progress')
                           : (enrollment?.status || 'Enrolled')}
@@ -153,8 +153,8 @@ export const StudentCourseGrid: React.FC<StudentCourseGridProps> = ({
                         size="sm"
                         className={`gap-1 ${
                           isEditor && instructorMode
-                            ? 'text-[#111111] hover:text-[#A4E45B]'
-                            : 'text-[#111111] hover:text-[#A4E45B]'
+                            ? 'text-foreground hover:text-accent'
+                            : 'text-foreground hover:text-accent'
                         }`}
                         onClick={(e) => {
                           e.stopPropagation()
