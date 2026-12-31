@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useCallback } from 'react'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Dialog, DialogFooter } from './ui/dialog'
@@ -22,6 +22,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({ open, onOpenChange, task, st
   const [dueDate, setDueDate] = useState(task?.dueDate?.split('T')[0] ?? '')
   const [errors, setErrors] = useState<Record<string, string>>({})
 
+  // Reset form when task changes
   useEffect(() => {
     setTitle(task?.title ?? '')
     setDescription(task?.description ?? '')
@@ -45,29 +46,28 @@ export const TaskForm: React.FC<TaskFormProps> = ({ open, onOpenChange, task, st
     }
   }, [open])
 
-  // Reset form state when modal closes
-  useEffect(() => {
-    if (!open) {
-      setTitle('')
-      setDescription('')
-      setAssignedTo('')
-      setStatus('PENDING')
-      setPriority('MEDIUM')
-      setDueDate('')
-      setErrors({})
-    }
-  }, [open])
-
-
-  const validate = (): boolean => {
+  const validate = useCallback((): boolean => {
     const e: Record<string, string> = {}
-    if (!title.trim()) e.title = 'Task title is required'
-    if (!dueDate) e.dueDate = 'Due date is required'
+    if (!title.trim() || title.trim().length > 300) {
+      e.title = 'Task title is required (max 300 characters)'
+    }
+    if (description && description.length > 5000) {
+      e.description = 'Description must not exceed 5000 characters'
+    }
+    if (assignedTo && (isNaN(Number(assignedTo)) || Number(assignedTo) < 1)) {
+      e.assignedTo = 'Assigned student must be valid'
+    }
+    if (dueDate) {
+      const date = new Date(dueDate)
+      if (isNaN(date.getTime().valueOf())) {
+        e.dueDate = 'Due date must be a valid date'
+      }
+    }
     setErrors(e)
     return Object.keys(e).length === 0
-  }
+  }, [title, description, assignedTo, dueDate])
 
-  const handleSubmit = (ev: React.FormEvent) => {
+  const handleSubmit = useCallback((ev: React.FormEvent) => {
     ev.preventDefault()
     if (!validate()) return
     onSubmit({
@@ -75,25 +75,58 @@ export const TaskForm: React.FC<TaskFormProps> = ({ open, onOpenChange, task, st
       status, priority, dueDate
     })
     onOpenChange(false)
-  }
+  }, [validate, onSubmit, title, description, assignedTo, status, priority, dueDate, onOpenChange])
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title={task ? 'Edit Task' : 'Add Task'}>
       <form onSubmit={handleSubmit} className="space-y-4 max-h-[70vh] overflow-y-auto">
         <div>
-          <label className="text-sm font-medium text-foreground mb-1.5 block">Task Title *</label>
-          <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Complete assignment" />
-          {errors.title && <p className="text-xs text-error-dark mt-1">{errors.title}</p>}
+          <label htmlFor="task-title" className="text-sm font-medium text-foreground mb-1.5 block">
+            Task Title *
+          </label>
+          <Input
+            id="task-title"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Complete assignment"
+            maxLength={300}
+            aria-describedby="title-hint"
+            aria-required="true"
+          />
+          <small id="title-hint" className="text-xs text-secondary block mt-1">
+            Clear, actionable task description
+          </small>
+          {errors.title && (
+            <p id="title-error" className="text-xs text-error-dark mt-1" role="alert">
+              {errors.title}
+            </p>
+          )}
         </div>
         <div>
-          <label className="text-sm font-medium text-foreground mb-1.5 block">Description</label>
-          <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Detailed description..." />
+          <label htmlFor="task-description" className="text-sm font-medium text-foreground mb-1.5 block">
+            Description
+          </label>
+          <Input
+            id="task-description"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Detailed description..."
+            maxLength={5000}
+            aria-describedby="description-hint"
+          />
+          <small id="description-hint" className="text-xs text-secondary block mt-1">
+            Maximum 5000 characters
+          </small>
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-sm font-medium text-foreground mb-1.5 block">Assigned To</label>
+            <label htmlFor="task-assigned-to" className="text-sm font-medium text-foreground mb-1.5 block">
+              Assigned To
+            </label>
             <Select value={assignedTo} onValueChange={setAssignedTo}>
-              <SelectTrigger><SelectValue placeholder="Select student" /></SelectTrigger>
+              <SelectTrigger id="task-assigned-to" aria-describedby="assigned-hint">
+                <SelectValue placeholder="Select student" />
+              </SelectTrigger>
               <SelectContent>
                 {students.map(s => (
                   <SelectItem key={s.id} value={String(s.id)}>
@@ -102,29 +135,59 @@ export const TaskForm: React.FC<TaskFormProps> = ({ open, onOpenChange, task, st
                 ))}
               </SelectContent>
             </Select>
+            <small id="assigned-hint" className="text-xs text-secondary block mt-1">
+              Student assigned to this task
+            </small>
           </div>
           <div>
-            <label className="text-sm font-medium text-foreground mb-1.5 block">Due Date *</label>
-            <Input value={dueDate} onChange={(e) => setDueDate(e.target.value)} type="date" />
-            {errors.dueDate && <p className="text-xs text-error-dark mt-1">{errors.dueDate}</p>}
+            <label htmlFor="task-due-date" className="text-sm font-medium text-foreground mb-1.5 block">
+              Due Date *
+            </label>
+            <Input
+              id="task-due-date"
+              value={dueDate}
+              onChange={(e) => setDueDate(e.target.value)}
+              type="date"
+              aria-describedby="due-date-hint"
+              aria-required="true"
+            />
+            <small id="due-date-hint" className="text-xs text-secondary block mt-1">
+              Date the task should be completed
+            </small>
+            {errors.dueDate && (
+              <p id="due-date-error" className="text-xs text-error-dark mt-1" role="alert">
+                {errors.dueDate}
+              </p>
+            )}
           </div>
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-sm font-medium text-foreground mb-1.5 block">Status</label>
+            <label htmlFor="task-status" className="text-sm font-medium text-foreground mb-1.5 block">
+              Status
+            </label>
             <Select value={status} onValueChange={setStatus}>
-              <SelectTrigger><SelectValue placeholder="Select status" /></SelectTrigger>
+              <SelectTrigger id="task-status" aria-describedby="status-hint">
+                <SelectValue placeholder="Select status" />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="OPEN">Open</SelectItem>
                 <SelectItem value="IN_PROGRESS">In Progress</SelectItem>
                 <SelectItem value="COMPLETED">Completed</SelectItem>
               </SelectContent>
             </Select>
+            <small id="status-hint" className="text-xs text-secondary block mt-1">
+              Current progress status
+            </small>
           </div>
           <div>
-            <label className="text-sm font-medium text-foreground mb-1.5 block">Priority</label>
+            <label htmlFor="task-priority" className="text-sm font-medium text-foreground mb-1.5 block">
+              Priority
+            </label>
             <Select value={priority} onValueChange={setPriority}>
-              <SelectTrigger><SelectValue placeholder="Select priority" /></SelectTrigger>
+              <SelectTrigger id="task-priority" aria-describedby="priority-hint">
+                <SelectValue placeholder="Select priority" />
+              </SelectTrigger>
               <SelectContent>
                 <SelectItem value="LOW">Low</SelectItem>
                 <SelectItem value="MEDIUM">Medium</SelectItem>
@@ -132,11 +195,21 @@ export const TaskForm: React.FC<TaskFormProps> = ({ open, onOpenChange, task, st
                 <SelectItem value="URGENT">Urgent</SelectItem>
               </SelectContent>
             </Select>
+            <small id="priority-hint" className="text-xs text-secondary block mt-1">
+              Task urgency level
+            </small>
           </div>
         </div>
         <DialogFooter>
-          <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button type="submit">{task ? 'Save Changes' : 'Create Task'}</Button>
+          <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button type="submit" aria-describedby="submit-hint">
+            {task ? 'Save Changes' : 'Create Task'}
+          </Button>
+          <span id="submit-hint" className="sr-only">
+            Submit the task form
+          </span>
         </DialogFooter>
       </form>
     </Dialog>
