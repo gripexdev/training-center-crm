@@ -164,9 +164,9 @@ export function DataTable<T extends Record<string, any>>({
       {/* Main Card */}
       <div className="bg-material-strong backdrop-blur-md rounded-3xl p-6 border border-material-border shadow-material">
         {/* Controls / Filter Bar */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mb-6">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
           <div className="relative w-full sm:w-80">
-            <Search className="absolute left-3.5 top-2.5 w-4 h-4 text-secondary" />
+            <Search className="absolute left-4 top-4 w-4 h-4 text-secondary" />
             <input
               type="text"
               placeholder={searchPlaceholder}
@@ -185,100 +185,128 @@ export function DataTable<T extends Record<string, any>>({
           </div>
         </div>
 
+        {/* Empty State */}
+        {filteredData.length === 0 && (
+          <div className="text-center py-12 px-4">
+            <div className="w-16 h-16 rounded-full bg-material/50 flex items-center justify-center mx-auto mb-4">
+              <Search className="w-8 h-8 text-secondary opacity-50" />
+            </div>
+            <h3 className="text-lg font-medium text-foreground mb-2">
+              {searchTerm ? 'No results found' : 'No data available'}
+            </h3>
+            <p className="text-sm text-secondary max-w-md mx-auto">
+              {searchTerm
+                ? `No items match "${searchTerm}". Try adjusting your search terms.`
+                : 'There are no items to display in this section.'
+              }
+            </p>
+          </div>
+        )}
+
         {/* Table */}
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-material-border text-xs font-semibold text-secondary uppercase tracking-wider">
-                {selectable && (
-                  <th className="pb-3 w-10">
-                    <button
-                      onClick={handleSelectAll}
-                      className="rounded-sm focus:ring-2 focus:ring-accent focus:ring-offset-2 p-1 hover:bg-background transition-colors"
-                      aria-label={localSelectedIds.length === currentRowIds.length ? "Deselect all" : "Select all"}
+        {filteredData.length > 0 && (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-material-border text-xs font-semibold text-secondary uppercase tracking-wider">
+                  {selectable && (
+                    <th className="py-3 w-10">
+                      <button
+                        onClick={handleSelectAll}
+                        className="rounded-sm focus:ring-2 focus:ring-accent focus:ring-offset-2 p-1 hover:bg-background transition-colors"
+                        aria-label={localSelectedIds.length === currentRowIds.length ? "Deselect all" : "Select all"}
+                        aria-pressed={localSelectedIds.length === currentRowIds.length}
+                      >
+                        {localSelectedIds.length === currentRowIds.length ? (
+                          <div className="w-4 h-4 rounded-sm bg-accent text-white flex items-center justify-center">
+                            <Check className="w-3 h-3" />
+                          </div>
+                        ) : (
+                          <div className="w-4 h-4 rounded-sm border border-secondary opacity-50" />
+                        )}
+                      </button>
+                    </th>
+                  )}
+                  {columns.map((column) => (
+                    <th
+                      key={String(column.key)}
+                      className={cn(
+                        "py-3 font-medium",
+                        column.sortable && "cursor-pointer group hover:bg-foreground/5 transition-colors",
+                        column.className || ''
+                      )}
+                      onClick={() => column.sortable && handleSort(String(column.key))}
+                      aria-sort={
+                        sortConfig.key === String(column.key)
+                          ? sortConfig.direction === 'asc' ? 'ascending'
+                          : sortConfig.direction === 'desc' ? 'descending' : 'none'
+                          : 'none'
+                      }
                     >
-                      {localSelectedIds.length === currentRowIds.length ? (
-                        <div className="w-4 h-4 rounded-sm bg-accent text-white flex items-center justify-center">
-                          <Check className="w-3 h-3" />
-                        </div>
-                      ) : (
-                        <div className="w-4 h-4 rounded-sm border border-secondary opacity-50" />
+                      <div className="flex items-center gap-1.5">
+                        {column.header}
+                        {column.sortable && (
+                          <div className="opacity-0 group-hover:opacity-60 transition-opacity">
+                            {getSortIcon(String(column.key))}
+                          </div>
+                        )}
+                      </div>
+                    </th>
+                  ))}
+                  {actions && (
+                    <th className="py-3 font-medium text-right">Actions</th>
+                  )}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-material-border text-sm">
+                {paginatedData.map((row: any, index: number) => {
+                  const rowId = row.id ?? row._id ?? index
+                  const isSelected = selectable && localSelectedIds.includes(rowId)
+                  return (
+                    <tr
+                      key={rowId}
+                      className={cn(
+                        "hover:bg-foreground/5 transition-colors",
+                        selectable && isSelected && "bg-accent/10"
                       )}
-                    </button>
-                  </th>
-                )}
-                {columns.map((column) => (
-                  <th
-                    key={String(column.key)}
-                    className={cn(
-                      "pb-3 font-medium",
-                      column.sortable && "cursor-pointer group hover:bg-foreground/5 transition-colors",
-                      column.className || ''
-                    )}
-                    onClick={() => column.sortable && handleSort(String(column.key))}
-                  >
-                    <div className="flex items-center gap-1.5">
-                      {column.header}
-                      {column.sortable && (
-                        <div className="opacity-0 group-hover:opacity-60 transition-opacity">
-                          {getSortIcon(String(column.key))}
-                        </div>
+                    >
+                      {selectable && (
+                        <td className="py-3">
+                          <button
+                            onClick={() => handleSelectRow(rowId)}
+                            className="rounded-full focus:ring-2 focus:ring-accent focus:ring-offset-2 p-1 hover:bg-background transition-colors"
+                            aria-label={isSelected ? "Deselect row" : "Select row"}
+                            aria-pressed={isSelected}
+                          >
+                            {isSelected ? (
+                              <div className="w-4 h-4 rounded-full bg-accent text-white flex items-center justify-center">
+                                <Check className="w-3 h-3" />
+                              </div>
+                            ) : (
+                              <div className="w-4 h-4 rounded-full border border-secondary opacity-50" />
+                            )}
+                          </button>
+                        </td>
                       )}
-                    </div>
-                  </th>
-                ))}
-                {actions && (
-                  <th className="pb-3 font-medium text-right">Actions</th>
-                )}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-material-border text-sm">
-              {paginatedData.map((row: any, index: number) => {
-                const rowId = row.id ?? row._id ?? index
-                const isSelected = selectable && localSelectedIds.includes(rowId)
-                return (
-                  <tr
-                    key={rowId}
-                    className={cn(
-                      "hover:bg-foreground/5 transition-colors",
-                      selectable && isSelected && "bg-accent/10"
-                    )}
-                  >
-                    {selectable && (
-                      <td className="py-3.5">
-                        <button
-                          onClick={() => handleSelectRow(rowId)}
-                          className="rounded-full focus:ring-2 focus:ring-accent focus:ring-offset-2 p-1 hover:bg-background transition-colors"
-                          aria-label={isSelected ? "Deselect row" : "Select row"}
-                        >
-                          {isSelected ? (
-                            <div className="w-4 h-4 rounded-full bg-accent text-white flex items-center justify-center">
-                              <Check className="w-3 h-3" />
-                            </div>
-                          ) : (
-                            <div className="w-4 h-4 rounded-full border border-secondary opacity-50" />
-                          )}
-                        </button>
-                      </td>
-                    )}
-                    {columns.map((column) => (
-                      <td key={String(column.key)} className="py-3.5">
-                        {column.render ? column.render((row as any)[column.key], row) : (row as any)[column.key]}
-                      </td>
-                    ))}
-                    {actions && (
-                      <td className="py-3.5 text-right">
-                        <div className="flex items-center justify-end gap-1">
-                          {actions(row)}
-                        </div>
-                      </td>
-                    )}
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
+                      {columns.map((column) => (
+                        <td key={String(column.key)} className="py-3">
+                          {column.render ? column.render((row as any)[column.key], row) : (row as any)[column.key]}
+                        </td>
+                      ))}
+                      {actions && (
+                        <td className="py-3 text-right">
+                          <div className="flex items-center justify-end gap-1">
+                            {actions(row)}
+                          </div>
+                        </td>
+                      )}
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
 
         {/* Pagination */}
         {totalPages > 1 && (
@@ -291,7 +319,7 @@ export function DataTable<T extends Record<string, any>>({
               <button
                 onClick={() => handlePageChange(currentPage - 1)}
                 disabled={currentPage === 1}
-                className="px-3 py-1.5 rounded-xl border border-material-border bg-material/50 text-secondary disabled:opacity-50 disabled:cursor-not-allowed hover:bg-foreground/10 apple-press disabled:hover:bg-material/50 transition-all"
+                className="px-3 py-2 rounded-xl border border-material-border bg-material/50 text-secondary disabled:opacity-50 disabled:cursor-not-allowed hover:bg-foreground/10 apple-press disabled:hover:bg-material/50 transition-all"
               >
                 <ArrowLeft size={14} />
               </button>
@@ -301,7 +329,7 @@ export function DataTable<T extends Record<string, any>>({
               <button
                 onClick={() => handlePageChange(currentPage + 1)}
                 disabled={currentPage === totalPages}
-                className="px-3 py-1.5 rounded-xl border border-material-border bg-material/50 text-secondary disabled:opacity-50 disabled:cursor-not-allowed hover:bg-foreground/10 apple-press disabled:hover:bg-material/50 transition-all"
+                className="px-3 py-2 rounded-xl border border-material-border bg-material/50 text-secondary disabled:opacity-50 disabled:cursor-not-allowed hover:bg-foreground/10 apple-press disabled:hover:bg-material/50 transition-all"
               >
                 <ArrowRight size={14} />
               </button>
