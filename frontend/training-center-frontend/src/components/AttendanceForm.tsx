@@ -27,7 +27,7 @@ export const AttendanceForm: React.FC<AttendanceFormProps> = ({ open, onOpenChan
   useEffect(() => {
     setStudentId(attendance?.studentId?.toString() ?? '')
     setErrors({})
-  }, [attendance, open])
+  }, [attendance])
 
 
   const validate = (): boolean => {
@@ -83,7 +83,7 @@ export const AttendanceForm: React.FC<AttendanceFormProps> = ({ open, onOpenChan
                 ))}
               </SelectContent>
             </Select>
-            {errors.studentId && <p className="text-xs text-rose-600 mt-1">{errors.studentId}</p>}
+            {errors.studentId && <p className="text-xs text-error-dark mt-1">{errors.studentId}</p>}
           </div>
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">Group *</label>
@@ -97,7 +97,7 @@ export const AttendanceForm: React.FC<AttendanceFormProps> = ({ open, onOpenChan
                 ))}
               </SelectContent>
             </Select>
-            {errors.groupId && <p className="text-xs text-rose-600 mt-1">{errors.groupId}</p>}
+            {errors.groupId && <p className="text-xs text-error-dark mt-1">{errors.groupId}</p>}
           </div>
         </div>
         <div className="grid grid-cols-2 gap-4">

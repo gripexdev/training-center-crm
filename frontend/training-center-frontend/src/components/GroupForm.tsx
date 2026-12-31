@@ -41,7 +41,7 @@ export const GroupForm: React.FC<GroupFormProps> = ({ open, onOpenChange, group,
     setWeeklySchedule(group?.weeklySchedule ?? '')
     setClassroom(group?.classroom ?? '')
     setErrors({})
-  }, [group, open])
+  }, [group])
 
 
   const validate = (): boolean => {
@@ -70,7 +70,7 @@ export const GroupForm: React.FC<GroupFormProps> = ({ open, onOpenChange, group,
         <div>
           <label className="text-sm font-medium text-foreground mb-1.5 block">Group Name *</label>
           <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Arabic Language 101" />
-          {errors.name && <p className="text-xs text-rose-600 mt-1">{errors.name}</p>}
+          {errors.name && <p className="text-xs text-error-dark mt-1">{errors.name}</p>}
         </div>
         <div>
           <label className="text-sm font-medium text-foreground mb-1.5 block">Description</label>
@@ -93,7 +93,7 @@ export const GroupForm: React.FC<GroupFormProps> = ({ open, onOpenChange, group,
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">Capacity *</label>
             <Input value={capacity} onChange={(e) => setCapacity(e.target.value)} type="number" placeholder="15" />
-            {errors.capacity && <p className="text-xs text-rose-600 mt-1">{errors.capacity}</p>}
+            {errors.capacity && <p className="text-xs text-error-dark mt-1">{errors.capacity}</p>}
           </div>
         </div>
         <div className="grid grid-cols-2 gap-4">

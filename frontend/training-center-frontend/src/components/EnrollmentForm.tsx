@@ -40,7 +40,7 @@ export const EnrollmentForm: React.FC<EnrollmentFormProps> = ({ open, onOpenChan
     setEnrollmentDate(enrollment?.enrollmentDate?.split('T')[0] ?? new Date().toISOString().split('T')[0])
     setStatus(enrollment?.status ?? 'ACTIVE')
     setErrors({})
-  }, [enrollment, open])
+  }, [enrollment])
 
 
   const validate = (): boolean => {
@@ -79,7 +79,7 @@ export const EnrollmentForm: React.FC<EnrollmentFormProps> = ({ open, onOpenChan
                 ))}
               </SelectContent>
             </Select>
-            {errors.studentId && <p className="text-xs text-rose-600 mt-1">{errors.studentId}</p>}
+            {errors.studentId && <p className="text-xs text-error-dark mt-1">{errors.studentId}</p>}
           </div>
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">Course *</label>
@@ -93,7 +93,7 @@ export const EnrollmentForm: React.FC<EnrollmentFormProps> = ({ open, onOpenChan
                 ))}
               </SelectContent>
             </Select>
-            {errors.courseId && <p className="text-xs text-rose-600 mt-1">{errors.courseId}</p>}
+            {errors.courseId && <p className="text-xs text-error-dark mt-1">{errors.courseId}</p>}
           </div>
         </div>
         <div>

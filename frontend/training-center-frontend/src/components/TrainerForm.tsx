@@ -30,8 +30,14 @@ export const TrainerForm: React.FC<TrainerFormProps> = ({ open, onOpenChange, tr
     setLastName(trainer?.lastName ?? '')
     setEmail(trainer?.email ?? '')
     setPhone(trainer?.phone ?? '')
+    setSpecialization(trainer?.specialization ?? '')
+    setBio(trainer?.bio ?? '')
+    setHireDate(trainer?.hireDate?.split('T')[0] ?? '')
+    setStatus(trainer?.status ?? 'ACTIVE')
+    setSalary(trainer?.salaryMad ? String(trainer.salaryMad) : '')
+    setWorkingSchedule(trainer?.workingSchedule ?? '')
     setErrors({})
-  }, [trainer, open])
+  }, [trainer])
 
 
   const validate = (): boolean => {
@@ -64,29 +70,29 @@ export const TrainerForm: React.FC<TrainerFormProps> = ({ open, onOpenChange, tr
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">First Name *</label>
             <Input value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="John" />
-            {errors.firstName && <p className="text-xs text-rose-600 mt-1">{errors.firstName}</p>}
+            {errors.firstName && <p className="text-xs text-error-dark mt-1">{errors.firstName}</p>}
           </div>
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">Last Name *</label>
             <Input value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="Doe" />
-            {errors.lastName && <p className="text-xs text-rose-600 mt-1">{errors.lastName}</p>}
+            {errors.lastName && <p className="text-xs text-error-dark mt-1">{errors.lastName}</p>}
           </div>
         </div>
         <div>
           <label className="text-sm font-medium text-foreground mb-1.5 block">Email *</label>
           <Input value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder="john.doe@example.com" />
-          {errors.email && <p className="text-xs text-rose-600 mt-1">{errors.email}</p>}
+          {errors.email && <p className="text-xs text-error-dark mt-1">{errors.email}</p>}
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">Phone *</label>
             <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+212 6 00 00 00" />
-            {errors.phone && <p className="text-xs text-rose-600 mt-1">{errors.phone}</p>}
+            {errors.phone && <p className="text-xs text-error-dark mt-1">{errors.phone}</p>}
           </div>
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">Specialization *</label>
             <Input value={specialization} onChange={(e) => setSpecialization(e.target.value)} placeholder="Full Stack Development" />
-            {errors.specialization && <p className="text-xs text-rose-600 mt-1">{errors.specialization}</p>}
+            {errors.specialization && <p className="text-xs text-error-dark mt-1">{errors.specialization}</p>}
           </div>
         </div>
         <div className="grid grid-cols-2 gap-4">
@@ -114,7 +120,7 @@ export const TrainerForm: React.FC<TrainerFormProps> = ({ open, onOpenChange, tr
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">Salary (MAD) *</label>
             <Input value={salary} onChange={(e) => setSalary(e.target.value)} type="number" placeholder="35000" />
-            {errors.salary && <p className="text-xs text-rose-600 mt-1">{errors.salary}</p>}
+            {errors.salary && <p className="text-xs text-error-dark mt-1">{errors.salary}</p>}
           </div>
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">Working Schedule</label>

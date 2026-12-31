@@ -30,7 +30,7 @@ export const NotificationForm: React.FC<NotificationFormProps> = ({ open, onOpen
     setRelatedEntityType(notification?.relatedEntityType ?? '')
     setRelatedEntityId(notification?.relatedEntityId?.toString() ?? '')
     setErrors({})
-  }, [notification, open])
+  }, [notification])
 
 
   const validate = (): boolean => {
@@ -75,12 +75,12 @@ export const NotificationForm: React.FC<NotificationFormProps> = ({ open, onOpen
         <div>
           <label className="text-sm font-medium text-foreground mb-1.5 block">Title *</label>
           <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Important Announcement" />
-          {errors.title && <p className="text-xs text-rose-600 mt-1">{errors.title}</p>}
+          {errors.title && <p className="text-xs text-error-dark mt-1">{errors.title}</p>}
         </div>
         <div>
           <label className="text-sm font-medium text-foreground mb-1.5 block">Message *</label>
           <Textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Send important updates to students..." />
-          {errors.message && <p className="text-xs text-rose-600 mt-1">{errors.message}</p>}
+          {errors.message && <p className="text-xs text-error-dark mt-1">{errors.message}</p>}
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>

@@ -30,7 +30,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({ open, onOpenChange, task, st
     setPriority(task?.priority ?? 'MEDIUM')
     setDueDate(task?.dueDate?.split('T')[0] ?? '')
     setErrors({})
-  }, [task, open])
+  }, [task])
 
 
   const validate = (): boolean => {
@@ -57,7 +57,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({ open, onOpenChange, task, st
         <div>
           <label className="text-sm font-medium text-foreground mb-1.5 block">Task Title *</label>
           <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Complete assignment" />
-          {errors.title && <p className="text-xs text-rose-600 mt-1">{errors.title}</p>}
+          {errors.title && <p className="text-xs text-error-dark mt-1">{errors.title}</p>}
         </div>
         <div>
           <label className="text-sm font-medium text-foreground mb-1.5 block">Description</label>
@@ -80,7 +80,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({ open, onOpenChange, task, st
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">Due Date *</label>
             <Input value={dueDate} onChange={(e) => setDueDate(e.target.value)} type="date" />
-            {errors.dueDate && <p className="text-xs text-rose-600 mt-1">{errors.dueDate}</p>}
+            {errors.dueDate && <p className="text-xs text-error-dark mt-1">{errors.dueDate}</p>}
           </div>
         </div>
         <div className="grid grid-cols-2 gap-4">

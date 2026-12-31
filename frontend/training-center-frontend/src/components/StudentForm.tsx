@@ -28,7 +28,7 @@ export const StudentForm: React.FC<StudentFormProps> = ({ open, onOpenChange, st
     setCity(student?.city ?? '')
     setLevel(student?.level ?? '')
     setErrors({})
-  }, [student, open])
+  }, [student])
 
   const validate = (): boolean => {
     const e: Record<string, string> = {}
@@ -54,24 +54,24 @@ export const StudentForm: React.FC<StudentFormProps> = ({ open, onOpenChange, st
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">First Name *</label>
             <Input value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="Ahmed" />
-            {errors.firstName && <p className="text-xs text-rose-600 mt-1">{errors.firstName}</p>}
+            {errors.firstName && <p className="text-xs text-error-dark mt-1">{errors.firstName}</p>}
           </div>
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">Last Name *</label>
             <Input value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="Elami" />
-            {errors.lastName && <p className="text-xs text-rose-600 mt-1">{errors.lastName}</p>}
+            {errors.lastName && <p className="text-xs text-error-dark mt-1">{errors.lastName}</p>}
           </div>
         </div>
         <div>
           <label className="text-sm font-medium text-foreground mb-1.5 block">Email</label>
           <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ahmed@example.com" />
-          {errors.email && <p className="text-xs text-rose-600 mt-1">{errors.email}</p>}
+          {errors.email && <p className="text-xs text-error-dark mt-1">{errors.email}</p>}
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">Phone</label>
             <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+212600000000" />
-            {errors.phone && <p className="text-xs text-rose-600 mt-1">{errors.phone}</p>}
+            {errors.phone && <p className="text-xs text-error-dark mt-1">{errors.phone}</p>}
           </div>
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">City</label>

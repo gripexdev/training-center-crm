@@ -27,7 +27,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({ open, onOpenChange, pa
     setPaymentDate(payment?.paymentDate?.split('T')[0] ?? '')
     setNotes(payment?.notes ?? '')
     setErrors({})
-  }, [payment, open])
+  }, [payment])
 
 
   const validate = (): boolean => {
@@ -64,12 +64,12 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({ open, onOpenChange, pa
               ))}
             </SelectContent>
           </Select>
-          {errors.studentId && <p className="text-xs text-rose-600 mt-1">{errors.studentId}</p>}
+          {errors.studentId && <p className="text-xs text-error-dark mt-1">{errors.studentId}</p>}
         </div>
         <div>
           <label className="text-sm font-medium text-foreground mb-1.5 block">Amount (MAD) *</label>
           <Input value={amountMad} onChange={(e) => setAmountMad(e.target.value)} type="number" placeholder="5000" />
-          {errors.amountMad && <p className="text-xs text-rose-600 mt-1">{errors.amountMad}</p>}
+          {errors.amountMad && <p className="text-xs text-error-dark mt-1">{errors.amountMad}</p>}
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>

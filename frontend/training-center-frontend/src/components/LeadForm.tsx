@@ -37,7 +37,7 @@ export const LeadForm: React.FC<LeadFormProps> = ({ open, onOpenChange, lead, on
     setNotes(lead?.notes ?? '')
     setLostReason(lead?.lostReason ?? '')
     setErrors({})
-  }, [lead, open])
+  }, [lead])
 
 
   const validate = (): boolean => {
@@ -72,19 +72,19 @@ export const LeadForm: React.FC<LeadFormProps> = ({ open, onOpenChange, lead, on
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">First Name *</label>
             <Input value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="John" />
-            {errors.firstName && <p className="text-xs text-rose-600 mt-1">{errors.firstName}</p>}
+            {errors.firstName && <p className="text-xs text-error-dark mt-1">{errors.firstName}</p>}
           </div>
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">Last Name *</label>
             <Input value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="Doe" />
-            {errors.lastName && <p className="text-xs text-rose-600 mt-1">{errors.lastName}</p>}
+            {errors.lastName && <p className="text-xs text-error-dark mt-1">{errors.lastName}</p>}
           </div>
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">Email *</label>
             <Input value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder="john@example.com" />
-            {errors.email && <p className="text-xs text-rose-600 mt-1">{errors.email}</p>}
+            {errors.email && <p className="text-xs text-error-dark mt-1">{errors.email}</p>}
           </div>
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">Phone</label>
@@ -95,7 +95,7 @@ export const LeadForm: React.FC<LeadFormProps> = ({ open, onOpenChange, lead, on
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">Company *</label>
             <Input value={company} onChange={(e) => setCompany(e.target.value)} placeholder="Tech Solutions SARL" />
-            {errors.company && <p className="text-xs text-rose-600 mt-1">{errors.company}</p>}
+            {errors.company && <p className="text-xs text-error-dark mt-1">{errors.company}</p>}
           </div>
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">Position</label>

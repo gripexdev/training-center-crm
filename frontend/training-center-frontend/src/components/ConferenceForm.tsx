@@ -34,7 +34,7 @@ export const ConferenceForm: React.FC<ConferenceFormProps> = ({ open, onOpenChan
     setDurationMinutes(conference?.durationMinutes ? String(conference.durationMinutes) : '')
     setStatus(conference?.status ?? 'SCHEDULED')
     setErrors({})
-  }, [conference, open])
+  }, [conference])
 
   const validate = (): boolean => {
     const e: Record<string, string> = {}
@@ -71,7 +71,7 @@ export const ConferenceForm: React.FC<ConferenceFormProps> = ({ open, onOpenChan
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">Conference Title *</label>
             <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Weekly Live Session" />
-            {errors.title && <p className="text-xs text-rose-600 mt-1">{errors.title}</p>}
+            {errors.title && <p className="text-xs text-error-dark mt-1">{errors.title}</p>}
           </div>
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">Description</label>
@@ -80,7 +80,7 @@ export const ConferenceForm: React.FC<ConferenceFormProps> = ({ open, onOpenChan
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">Meeting ID</label>
             <Input value={meetingId} onChange={(e) => setMeetingId(e.target.value)} placeholder="weekly-session-101 (optional)" />
-            {errors.meetingId && <p className="text-xs text-rose-600 mt-1">{errors.meetingId}</p>}
+            {errors.meetingId && <p className="text-xs text-error-dark mt-1">{errors.meetingId}</p>}
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
@@ -100,7 +100,7 @@ export const ConferenceForm: React.FC<ConferenceFormProps> = ({ open, onOpenChan
             <div>
               <label className="text-sm font-medium text-foreground mb-1.5 block">Duration (minutes, optional)</label>
               <Input value={durationMinutes} onChange={(e) => setDurationMinutes(e.target.value)} type="number" placeholder="60" />
-              {errors.durationMinutes && <p className="text-xs text-rose-600 mt-1">{errors.durationMinutes}</p>}
+              {errors.durationMinutes && <p className="text-xs text-error-dark mt-1">{errors.durationMinutes}</p>}
             </div>
           </div>
           <div>

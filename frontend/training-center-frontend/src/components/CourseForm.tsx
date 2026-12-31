@@ -27,7 +27,7 @@ export const CourseForm: React.FC<CourseFormProps> = ({ open, onOpenChange, cour
     setStatus(course?.status ?? 'ACTIVE')
     setPrice(course?.priceMad !== undefined ? String(course.priceMad) : '')
     setErrors({})
-  }, [course, open])
+  }, [course])
 
 
   const validate = (): boolean => {
@@ -52,18 +52,18 @@ export const CourseForm: React.FC<CourseFormProps> = ({ open, onOpenChange, cour
         <div>
           <label className="text-sm font-medium text-foreground mb-1.5 block">Course Title *</label>
           <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Arabic Language 101" />
-          {errors.title && <p className="text-xs text-rose-600 mt-1">{errors.title}</p>}
+          {errors.title && <p className="text-xs text-error-dark mt-1">{errors.title}</p>}
         </div>
         <div>
           <label className="text-sm font-medium text-foreground mb-1.5 block">Description *</label>
           <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Learn Arabic from scratch..." />
-          {errors.description && <p className="text-xs text-rose-600 mt-1">{errors.description}</p>}
+          {errors.description && <p className="text-xs text-error-dark mt-1">{errors.description}</p>}
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">Price (MAD)</label>
             <Input value={price} onChange={(e) => setPrice(e.target.value)} type="number" placeholder="5000" />
-            {errors.price && <p className="text-xs text-rose-600 mt-1">{errors.price}</p>}
+            {errors.price && <p className="text-xs text-error-dark mt-1">{errors.price}</p>}
           </div>
           <div>
             <label className="text-sm font-medium text-foreground mb-1.5 block">Category</label>
