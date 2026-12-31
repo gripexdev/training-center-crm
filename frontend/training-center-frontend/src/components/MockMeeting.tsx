@@ -86,7 +86,7 @@ export const MockMeeting: React.FC = () => {
     return (
       <div className="min-h-screen bg-background text-foreground flex items-center justify-center">
         <Card className="p-6">
-          <p className="text-red-600">Meeting ID is required</p>
+          <p className="text-error">Meeting ID is required</p>
           <Button onClick={() => navigate('/')} className="mt-4">
             Go Back
           </Button>
@@ -100,7 +100,7 @@ export const MockMeeting: React.FC = () => {
       {/* Meeting Header */}
       <header className="fixed top-0 left-0 right-0 h-16 bg-white border-b border-border z-10 flex items-center justify-between px-6">
         <div className="flex items-center gap-3">
-          <Video className="w-6 h-6 text-blue-600" />
+          <Video className="w-6 h-6 text-info" />
           <div>
             <h1 className="text-lg font-semibold">Mock Meeting: {meetingId}</h1>
             <p className="text-xs text-secondary">Role: {role}</p>
@@ -128,12 +128,12 @@ export const MockMeeting: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {/* Presenter View (Current User) */}
             <Card className="relative aspect-video overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-br from-blue-100 to-blue-200 flex items-center justify-center">
+              <div className="absolute inset-0 bg-gradient-to-br from-info/20 to-accent/20 flex items-center justify-center">
                 <div className="text-center">
                   <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center mb-2">
-                    <User className="w-12 h-12 text-blue-600" />
+                    <User className="w-12 h-12 text-info" />
                   </div>
-                  <p className="font-semibold">{userName}</p>
+                  <p className="font-semibold text-foreground">{userName}</p>
                   <p className="text-xs text-secondary">You ({role})</p>
                 </div>
               </div>
@@ -150,12 +150,12 @@ export const MockMeeting: React.FC = () => {
             {/* Other Participants */}
             {state.participants.slice(1, 4).map((participant) => (
               <Card key={participant.id} className="relative aspect-video overflow-hidden">
-                <div className="absolute inset-0 bg-slate-200 flex items-center justify-center">
+                <div className="absolute inset-0 bg-background flex items-center justify-center">
                   <div className="text-center">
                     <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-1 mx-auto">
-                      <User className="w-8 h-8 text-slate-600" />
+                      <User className="w-8 h-8 text-secondary" />
                     </div>
-                    <p className="text-sm font-medium">{participant.name}</p>
+                    <p className="text-sm font-medium text-foreground">{participant.name}</p>
                     <p className="text-xs text-secondary">{participant.role}</p>
                   </div>
                 </div>
@@ -173,7 +173,7 @@ export const MockMeeting: React.FC = () => {
                   <div key={p.id} className="flex items-center gap-2 p-2 bg-border/30 rounded">
                     <User className="w-4 h-4" />
                     <span className="text-sm">{p.name}</span>
-                    {p.role === 'moderator' && <Settings className="w-3 h-3 text-blue-500" />}
+                    {p.role === 'moderator' && <Settings className="w-3 h-3 text-info" />}
                   </div>
                 ))}
               </div>
@@ -205,7 +205,7 @@ export const MockMeeting: React.FC = () => {
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewMessage(e.target.value)}
                 onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => e.key === 'Enter' && sendMessage()}
                 placeholder="Type a message..."
-                className="flex-1 px-3 py-2 border border-border rounded-lg bg-white text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                className="flex-1 px-3 py-2 border border-border rounded-lg bg-white text-sm outline-none focus:ring-2 focus:ring-accent"
               />
               <Button size="sm" onClick={sendMessage}>
                 Send
