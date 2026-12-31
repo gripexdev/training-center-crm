@@ -69,7 +69,7 @@ const SelectItem = React.forwardRef<
       "relative flex cursor-default select-none items-center rounded-lg py-2 px-3 text-sm font-medium text-foreground",
       "hover:bg-accent/10 focus:bg-accent/10 focus:outline-none",
       "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
-      "transition-colors duration-100 ease-out",
+      "transition-colors duration-100 ease-out apple-press",
       className
     )}
     ref={ref}
