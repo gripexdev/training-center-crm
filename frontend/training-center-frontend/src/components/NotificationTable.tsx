@@ -102,7 +102,8 @@ export const NotificationTable: React.FC = () => {
       <DataTable<Notification>
         columns={columns}
         data={data || []}
-        searchPlaceholder="Search by title, type..."
+        searchKeys={['title', 'type', 'message']}
+      searchPlaceholder="Search notifications..."
         actions={(notification) => (
           <>
             <ActionButton type="edit" onClick={() => handleEdit(notification)} />
