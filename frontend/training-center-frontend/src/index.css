@@ -216,10 +216,21 @@ body {
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 24px, black calc(100% - 24px), transparent 100%);
 }
 
-/* Button active scale */
+/* Button active scale - Apple-style tactile feedback */
+.apple-press {
+  transition: transform 100ms cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 100ms cubic-bezier(0.4, 0, 0.2, 1);
+  transform-origin: center;
+}
+
 .apple-press:active {
   transform: scale(0.97);
-  transition: transform 100ms ease-out;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.08);
+}
+
+.apple-press:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* Reduced motion */
