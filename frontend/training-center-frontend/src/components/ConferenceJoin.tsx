@@ -37,7 +37,14 @@ export const ConferenceJoin: React.FC<ConferenceJoinProps> = ({ open, onOpenChan
       }
       const data = await response.json()
       if (data.joinUrl) {
-        window.open(data.joinUrl, '_blank')
+        // Handle both absolute URLs (for real BBB) and relative URLs (for mock meetings)
+        if (data.joinUrl.startsWith('/')) {
+          // Relative URL - navigate within the app
+          window.location.href = data.joinUrl
+        } else {
+          // Absolute URL - open in new tab (for real BBB meetings)
+          window.open(data.joinUrl, '_blank')
+        }
         onOpenChange(false)
       } else {
         setError('No join URL received from server')

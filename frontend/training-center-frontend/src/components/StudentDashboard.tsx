@@ -404,7 +404,16 @@ export const StudentDashboard: React.FC = () => {
       })
       if (response.ok) {
         const data = await response.json()
-        window.open(data.joinUrl, '_blank')
+        // Handle both absolute URLs (for real BBB) and relative URLs (for mock meetings)
+        if (data.joinUrl) {
+          if (data.joinUrl.startsWith('/')) {
+            // Relative URL - navigate within the app
+            window.location.href = data.joinUrl
+          } else {
+            // Absolute URL - open in new tab (for real BBB meetings)
+            window.open(data.joinUrl, '_blank')
+          }
+        }
       }
     } catch (err) {
       console.error('Failed to join conference:', err)
@@ -611,6 +620,12 @@ export const StudentDashboard: React.FC = () => {
                     </div>
                     <StatusBadge status={conf.status} type="conference" />
                   </div>
+                  <Button
+                    onClick={() => joinConference(conf.id)}
+                    className="mt-3 w-full"
+                  >
+                    Join Conference
+                  </Button>
                 </div>
               ))}
             </div>

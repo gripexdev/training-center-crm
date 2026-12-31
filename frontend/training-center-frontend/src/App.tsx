@@ -19,6 +19,7 @@ import { LoginPage } from './components/LoginPage'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { AuthProvider } from './components/AuthContext'
 import { StudentDashboard } from './components/StudentDashboard'
+import { MockMeeting } from './components/MockMeeting'
 import './index.css'
 
 const SidebarItem = ({ to, icon: Icon, label, collapsed }: { to: string; icon: any; label: string; collapsed: boolean }) => {
@@ -82,18 +83,19 @@ function AdminLayout() {
       <main className={`pt-24 px-8 pb-12 transition-all duration-300 ${collapsed ? 'ml-20' : 'ml-64'}`}>
         <Routes>
           <Route path="/" element={<Dashboard />} />
-          <Route path="/students" element={<StudentTable />} />
-          <Route path="/leads" element={<LeadTable />} />
-          <Route path="/courses" element={<CourseTable />} />
-          <Route path="/attendance" element={<AttendanceTable />} />
-          <Route path="/payments" element={<PaymentTable />} />
-          <Route path="/groups" element={<GroupsTable />} />
-          <Route path="/reports" element={<ReportsTable />} />
-          <Route path="/tasks" element={<TaskTable />} />
-          <Route path="/conferences" element={<ConferenceTable />} />
-          <Route path="/trainers" element={<TrainerTable />} />
-          <Route path="/notifications" element={<NotificationTable />} />
-          <Route path="/enrollments" element={<EnrollmentTable />} />
+          <Route path="students" element={<StudentTable />} />
+          <Route path="leads" element={<LeadTable />} />
+          <Route path="courses" element={<CourseTable />} />
+          <Route path="attendance" element={<AttendanceTable />} />
+          <Route path="payments" element={<PaymentTable />} />
+          <Route path="groups" element={<GroupsTable />} />
+          <Route path="reports" element={<ReportsTable />} />
+          <Route path="tasks" element={<TaskTable />} />
+          <Route path="conferences" element={<ConferenceTable />} />
+          <Route path="trainers" element={<TrainerTable />} />
+          <Route path="notifications" element={<NotificationTable />} />
+          <Route path="enrollments" element={<EnrollmentTable />} />
+          <Route path="mock-meeting" element={<MockMeeting />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
@@ -135,6 +137,7 @@ function StudentLayout() {
         <Routes>
           <Route index element={<StudentDashboard />} />
           {isTrainer && <Route path="conferences" element={<ConferenceTable />} />}
+          <Route path="mock-meeting" element={<MockMeeting />} />
           <Route path="*" element={<Navigate to=".." replace />} />
         </Routes>
       </main>

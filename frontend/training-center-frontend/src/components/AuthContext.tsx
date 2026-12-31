@@ -22,10 +22,30 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     return null
   })
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false)
-  const [userRole, setUserRole] = useState<UserRole | null>(null)
-  const [userEmail, setUserEmail] = useState<string | null>(null)
-  const [displayName, setDisplayName] = useState<string | null>(null)
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('isAuthenticated') === 'true'
+    }
+    return false
+  })
+  const [userRole, setUserRole] = useState<UserRole | null>(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('userRole') as UserRole | null
+    }
+    return null
+  })
+  const [userEmail, setUserEmail] = useState<string | null>(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('userEmail')
+    }
+    return null
+  })
+  const [displayName, setDisplayName] = useState<string | null>(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('displayName')
+    }
+    return null
+  })
 
   useEffect(() => {
     const storedToken = localStorage.getItem('token')
@@ -67,6 +87,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUserEmail(data.email)
       setDisplayName(data.displayName || data.email)
       localStorage.setItem('token', data.token)
+      localStorage.setItem('isAuthenticated', 'true')
       localStorage.setItem('userRole', data.role)
       localStorage.setItem('userEmail', data.email)
       localStorage.setItem('displayName', data.displayName || data.email)
@@ -82,6 +103,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUserEmail(null)
     setDisplayName(null)
     localStorage.removeItem('token')
+    localStorage.removeItem('isAuthenticated')
     localStorage.removeItem('userRole')
     localStorage.removeItem('userEmail')
     localStorage.removeItem('displayName')
