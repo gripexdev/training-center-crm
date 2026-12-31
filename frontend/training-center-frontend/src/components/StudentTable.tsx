@@ -105,7 +105,7 @@ export const StudentTable: React.FC = () => {
         columns={columns}
         data={data || []}
         searchPlaceholder="Search by name, email..."
-        searchKeys={['firstName', 'lastName', 'email', 'phone', 'city', 'status']}
+        searchKeys={['id', 'firstName', 'lastName', 'email', 'phone', 'city', 'level', 'status', 'gender', 'address', 'country', 'registrationDate']}
         actions={(student) => (
           <>
             <ActionButton type="edit" onClick={() => handleEdit(student)} />

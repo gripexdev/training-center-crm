@@ -76,7 +76,8 @@ export const AttendanceTable: React.FC = () => {
       <DataTable<Attendance>
         columns={columns}
         data={data || []}
-        searchPlaceholder="Search by student, course..."
+        searchPlaceholder="Search by student ID, status..."
+        searchKeys={['id', 'status', 'createdAt']}
         pageSize={20}
         actions={(attendance) => (
           <>

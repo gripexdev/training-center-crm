@@ -298,7 +298,7 @@ export const ConferenceTable: React.FC = () => {
         columns={columns}
         data={data || []}
         searchPlaceholder="Search by conference title, meeting ID..."
-        searchKeys={['title', 'meetingId', 'status', 'scheduledDate', 'durationMinutes']}
+        searchKeys={['title', 'meetingId', 'status']}
         actions={(conference) => (
           <>
             {isTrainer && (
