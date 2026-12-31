@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useCallback } from 'react'
 import { DataTable, type Column } from './shared/DataTable'
 import { StatusBadge } from './shared/StatusBadge'
 import { ActionButton } from './shared/ActionButton'
@@ -10,6 +10,33 @@ import { Card } from './ui/card'
 import { useApi } from '../hooks/useApi'
 import type { Conference } from '../types'
 import { useAuth } from './AuthContext'
+
+// Helper function for proper date formatting with i18n support
+const formatDateTime = (dateString: string | undefined): string => {
+  if (!dateString) return '-'
+  try {
+    const date = new Date(dateString)
+    if (isNaN(date.getTime())) return '-'
+    return date.toLocaleString(undefined, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    })
+  } catch {
+    return '-'
+  }
+}
+
+// Helper function for duration formatting
+const formatDuration = (minutes: number | undefined): string => {
+  if (minutes === undefined || minutes === null) return '-'
+  if (minutes < 60) return `${minutes} min`
+  const hours = Math.floor(minutes / 60)
+  const mins = minutes % 60
+  return `${hours}h ${mins}m`
+}
 
 export const ConferenceTable: React.FC = () => {
   const { data, loading, error, refetch } = useApi<Conference[]>('/api/conferences')
@@ -36,36 +63,39 @@ export const ConferenceTable: React.FC = () => {
 
   const isTrainer = userRole === 'ADMIN' || userRole === 'MANAGER' || userRole === 'TRAINER'
 
-  const handleAdd = () => {
+  // Memoized handlers for better performance
+  const handleAdd = useCallback(() => {
     setSelectedConference(null)
     setFormOpen(true)
-  }
+  }, [])
 
-  const handleEdit = (conference: Conference) => {
+  const handleEdit = useCallback((conference: Conference) => {
     setSelectedConference(conference)
     setFormOpen(true)
-  }
+  }, [])
 
-  const handleDelete = async (conference: Conference) => {
+  const handleDelete = useCallback(async (conference: Conference) => {
     if (!token) return
-    if (window.confirm(`Are you sure you want to delete the conference "${conference.title}"?`)) {
-      try {
-        const response = await fetch(`/api/conferences/${conference.id}`, {
-          method: 'DELETE',
-          headers: { 'Authorization': `Bearer ${token}` }
-        })
-        if (!response.ok) throw new Error('Failed to delete conference')
-        refetch()
-      } catch (e) {
-        console.error('Error deleting conference:', e)
-      }
+    const confirmed = window.confirm(`Are you sure you want to delete the conference "${conference.title}"?\nThis action cannot be undone.`)
+    if (!confirmed) return
+    try {
+      const response = await fetch(`/api/conferences/${conference.id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` }
+      })
+      if (!response.ok) throw new Error('Failed to delete conference')
+      refetch()
+      alert('Conference deleted successfully!')
+    } catch (e) {
+      console.error('Error deleting conference:', e)
+      alert('Failed to delete conference. Please try again.')
     }
-  }
+  }, [token, refetch])
 
-  const handleJoin = (conference: Conference) => {
+  const handleJoin = useCallback((conference: Conference) => {
     setConferenceToJoin(conference)
     setJoinOpen(true)
-  }
+  }, [])
 
   const handleSubmit = async (conferenceData: Partial<Conference>) => {
     if (!token) return
@@ -83,18 +113,20 @@ export const ConferenceTable: React.FC = () => {
       })
 
       if (!response.ok) {
-        const error = await response.json().catch(() => ({ message: 'Failed to save conference' }))
-        throw new Error(error.message || 'Failed to save conference')
+        const errorData = await response.json().catch(() => ({ message: 'Failed to save conference' }))
+        throw new Error(errorData.message || 'Failed to save conference')
       }
       setFormOpen(false)
       setSelectedConference(null)
       refetch()
-    } catch (e) {
+    } catch (e: any) {
       console.error('Error saving conference:', e)
+      alert(e.message || 'Failed to save conference. Please try again.')
     }
   }
 
   const handleOpenRecordings = async (conference: Conference) => {
+    if (!token) return
     setRecordingsConference(conference)
     setRecordingsOpen(true)
     setRecordings([])
@@ -130,9 +162,10 @@ export const ConferenceTable: React.FC = () => {
       if (data?.released) {
         refetch()
       }
+      alert('Recording published successfully!')
     } catch (e: any) {
       console.error('Error publishing recording:', e)
-      alert(e.message || 'Failed to publish recording')
+      alert(e.message || 'Failed to publish recording. Please try again.')
     } finally {
       setPublishingId(null)
     }
@@ -140,7 +173,7 @@ export const ConferenceTable: React.FC = () => {
 
   const handleOpenEnd = (conference: Conference) => {
     setConferenceToEnd(conference)
-    setModeratorPin('2222')
+    setModeratorPin('')
     setEndError(null)
     setEndOpen(true)
   }
@@ -161,6 +194,7 @@ export const ConferenceTable: React.FC = () => {
       setEndOpen(false)
       setConferenceToEnd(null)
       refetch()
+      alert('Conference ended successfully!')
     } catch (e: any) {
       setEndError(e.message || 'Failed to end conference')
     } finally {
@@ -169,42 +203,80 @@ export const ConferenceTable: React.FC = () => {
   }
 
   const columns: Column<Conference>[] = [
-    { key: 'title', header: 'Conference Title', sortable: true },
-    { key: 'meetingId', header: 'Meeting ID', sortable: true },
+    { key: 'title', header: 'Conference Title', sortable: true, ariaLabel: 'Sort by title' },
+    { key: 'meetingId', header: 'Meeting ID', sortable: true, ariaLabel: 'Sort by meeting ID' },
     {
       key: 'scheduledDate',
       header: 'Scheduled Date',
       sortable: true,
-      render: (value) => value ? new Date(value).toLocaleString() : '-'
+      ariaLabel: 'Sort by scheduled date',
+      render: (value) => value ? formatDateTime(value) : '-'
     },
     {
       key: 'durationMinutes',
       header: 'Duration',
       sortable: true,
-      render: (value) => value ? `${value} min` : '-'
+      ariaLabel: 'Sort by duration',
+      render: (value) => formatDuration(value)
     },
     {
       key: 'status',
       header: 'Status',
       sortable: true,
+      ariaLabel: 'Sort by status',
       render: (value) => <StatusBadge status={value || 'SCHEDULED'} />
     },
     {
       key: 'recordingUrl',
       header: 'Recording',
       sortable: false,
-      render: (value) => value ? (
-        <a href={value} target="_blank" rel="noopener noreferrer" className="text-xs text-info hover:underline">View</a>
-      ) : <span className="text-xs text-secondary">-</span>
+      ariaLabel: 'Recording status',
+      render: (value, row) => (
+        <a
+          href={value || undefined}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-xs text-info hover:underline focus:outline-none focus:ring-2 focus:ring-info focus:ring-offset-1 rounded"
+          aria-label={value ? `View recording for ${row.title}` : 'No recording available'}
+        >
+          {value ? 'View' : '-'}
+        </a>
+      )
     },
   ]
 
   if (loading) {
-    return <div className="text-center py-8">Loading conferences...</div>
+    return (
+      <div className="text-center py-8 text-secondary" role="status" aria-live="polite">
+        <span className="spinner mr-2" aria-hidden="true">⟳</span>
+        Loading conferences...
+      </div>
+    )
   }
 
   if (error) {
-    return <div className="text-center py-8 text-error">Error: {error}</div>
+    return (
+      <div className="text-center py-8" role="alert">
+        <p className="text-error mb-2 font-medium">Failed to load conferences</p>
+        <p className="text-xs text-secondary mb-4">{error}</p>
+        <Button onClick={() => refetch()} variant="outline">
+          Try Again
+        </Button>
+      </div>
+    )
+  }
+
+  if (!data || data.length === 0) {
+    return (
+      <div className="text-center py-12" role="status" aria-live="polite">
+        <p className="text-secondary mb-4">No conferences scheduled yet.</p>
+        {isTrainer && (
+          <Button onClick={handleAdd} variant="outline">
+            Create First Conference
+          </Button>
+        )}
+      </div>
+    )
   }
 
   const getRecordingPlaybackUrl = (rec: any): string | null => {
