@@ -1,7 +1,6 @@
 import React from 'react'
 import { Search, Filter, ArrowLeft, ArrowRight, Plus, Check, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { useSearch } from '@/hooks/useSearch'
 
 export interface Column<T> {
   key: keyof T | string
@@ -63,6 +62,7 @@ export function DataTable<T extends Record<string, any>>({
   const [localPage, setLocalPage] = React.useState(1)
   const [sortConfig, setSortConfig] = React.useState<{ key: string; direction: SortDirection }>({ key: '', direction: null })
   const [localSelectedIds, setLocalSelectedIds] = React.useState<(string | number)[]>(selectedIds)
+  const [searchTerm, setSearchTerm] = React.useState('')
 
   // Sync local selection with external prop
   React.useEffect(() => {
@@ -103,30 +103,7 @@ export function DataTable<T extends Record<string, any>>({
     })
   }
 
-  // Professional search hook with case-insensitive substring matching and multi-key support
-  const { searchTerm, setSearchTerm, filteredData: searchFilteredData, clearSearch } = useSearch<T>({
-    data,
-    searchKeys: searchKeysProp,
-    debounceMs: 150,
-    caseSensitive: false
-  })
-
-  // Apply sorting to filtered data
-  const sortedData = React.useMemo(() => {
-    if (!sortConfig.key || !sortConfig.direction) return searchFilteredData
-    return [...searchFilteredData].sort((a: any, b: any) => {
-      const aVal = a[sortConfig.key]
-      const bVal = b[sortConfig.key]
-
-      if (aVal === bVal) return 0
-
-      const comparison = aVal < bVal ? -1 : 1
-      return sortConfig.direction === 'desc' ? -comparison : comparison
-    })
-  }, [searchFilteredData, sortConfig])
-
   // Use server-side pagination if provided, otherwise client-side
-  // Check if server-side pagination data is provided
   const isServerSidePagination = !disableClientPagination && serverTotalPages !== undefined
 
   // Calculate values based on pagination mode
@@ -135,19 +112,45 @@ export function DataTable<T extends Record<string, any>>({
   const effectiveTotalElements = isServerSidePagination ? (serverTotalElements ?? 0) : data.length
   const effectivePageSize = isServerSidePagination ? (pageSizeProp ?? pageSize) : pageSize
 
+  // For client-side pagination, apply sorting and search locally
+  const sortedAndFilteredData = React.useMemo(() => {
+    let result = data
+
+    // Client-side search (only when NOT server-side pagination)
+    if (!isServerSidePagination && searchTerm && searchKeysProp?.length) {
+      const searchLower = searchTerm.toLowerCase()
+      result = result.filter(row => {
+        return searchKeysProp.some(key => {
+          const value = row[key as keyof T]
+          if (value === null || value === undefined) return false
+          return String(value).toLowerCase().includes(searchLower)
+        })
+      })
+    }
+
+    // Client-side sorting (only when NOT server-side pagination)
+    if (!isServerSidePagination && sortConfig.key && sortConfig.direction) {
+      result = [...result].sort((a: any, b: any) => {
+        const aVal = a[sortConfig.key]
+        const bVal = b[sortConfig.key]
+        if (aVal === bVal) return 0
+        const comparison = aVal < bVal ? -1 : 1
+        return sortConfig.direction === 'desc' ? -comparison : comparison
+      })
+    }
+
+    return result
+  }, [data, searchTerm, searchKeysProp, sortConfig, isServerSidePagination])
+
   // For client-side pagination (original behavior)
-  const totalPages = isServerSidePagination ? effectiveTotalPages : Math.ceil(sortedData.length / pageSize)
+  const totalPages = isServerSidePagination ? effectiveTotalPages : Math.ceil(sortedAndFilteredData.length / pageSize)
   const paginatedData = React.useMemo(() => {
-    // Use searchFilteredData for both modes - it contains filtered results from useSearch hook
-    // For server-side pagination, the backend handles search, but useSearch still runs client-side
-    // and we need to use its filtered output for consistent display
-    const sourceData = searchFilteredData
     if (isServerSidePagination) {
-      return sourceData
+      return data
     }
     const start = (localPage - 1) * pageSize
-    return sourceData.slice(start, start + pageSize)
-  }, [searchFilteredData, localPage, pageSize, isServerSidePagination])
+    return sortedAndFilteredData.slice(start, start + pageSize)
+  }, [sortedAndFilteredData, localPage, pageSize, isServerSidePagination, data])
 
   const handlePageChange = (page: number) => {
     if (isServerSidePagination && onPageChange) {
@@ -166,6 +169,8 @@ export function DataTable<T extends Record<string, any>>({
 
   // Get current row IDs for selection
   const currentRowIds = paginatedData.map(row => (row.id ?? row._id ?? row.index) as string | number)
+
+  const clearSearch = () => setSearchTerm('')
 
   return (
     <div className="space-y-6">
@@ -223,7 +228,7 @@ export function DataTable<T extends Record<string, any>>({
         </div>
 
         {/* Empty State */}
-        {searchFilteredData.length === 0 && (
+        {sortedAndFilteredData.length === 0 && (
           <div className="text-center py-12 px-4">
             <div className="w-16 h-16 rounded-full bg-material/50 flex items-center justify-center mx-auto mb-4">
               <Search className="w-8 h-8 text-secondary opacity-50" />
@@ -241,7 +246,7 @@ export function DataTable<T extends Record<string, any>>({
         )}
 
         {/* Table */}
-        {searchFilteredData.length > 0 && (
+        {sortedAndFilteredData.length > 0 && (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
@@ -356,7 +361,7 @@ export function DataTable<T extends Record<string, any>>({
                 {Math.min(effectiveCurrentPage * effectivePageSize, effectiveTotalElements)} of {effectiveTotalElements} entries</>
               ) : (
                 <>Showing {((localPage - 1) * pageSize) + 1} to{' '}
-                {Math.min(localPage * pageSize, sortedData.length)} of {sortedData.length} entries</>
+                {Math.min(localPage * pageSize, sortedAndFilteredData.length)} of {sortedAndFilteredData.length} entries</>
               )}
             </span>
             <div className="flex items-center gap-2">
