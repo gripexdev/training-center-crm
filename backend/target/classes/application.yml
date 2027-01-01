@@ -1,0 +1,77 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: training-center-crm
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    serialization:
+      indent_output: false
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: none
+      use-new-id-generator-mappings: false
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        physical_naming_strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+
+  flyway:
+    enabled: ${SPRING_FLYWAY_ENABLED}
+    locations: classpath:db/migration
+    user: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    schemas: public
+    baseline-on-migrate: false
+    validate-on-migrate: true
+
+  messages:
+    basename: messages
+
+  mvc:
+    locale: fr
+    contentnegotiation:
+      favor-parameter: true
+      parameter-name: locale
+
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 100MB
+      max-request-size: 100MB
+
+# OpenAPI / Swagger
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui
+
+# JWT Authentication
+jwt:
+  secret: training-center-crm-secret-key-2026-min-256-bit
+  expiration: 86400000
+
+supported_locales: fr,ar
+messageEncoding: UTF-8
+
+# BigBlueButton Configuration
+# For real BBB, set BBB_URL and BBB_SECRET via environment or .env file
+# BBB_URL: Internal URL the backend uses to call BBB API (e.g., http://bbb-server:80)
+# BBB_PUBLIC_URL: External URL users access (e.g., https://bbb.yourdomain.com)
+# BBB_SECRET: API secret from your BBB server (find in /etc/bigbluebutton/ or via bbb-conf)
+bbb:
+  url: ${BBB_URL}
+  public-url: ${BBB_PUBLIC_URL:${BBB_URL}}
+  secret: ${BBB_SECRET}

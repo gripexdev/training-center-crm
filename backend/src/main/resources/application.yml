@@ -67,7 +67,11 @@ supported_locales: fr,ar
 messageEncoding: UTF-8
 
 # BigBlueButton Configuration
+# For real BBB, set BBB_URL and BBB_SECRET via environment or .env file
+# BBB_URL: Internal URL the backend uses to call BBB API (e.g., http://bbb-server:80)
+# BBB_PUBLIC_URL: External URL users access (e.g., https://bbb.yourdomain.com)
+# BBB_SECRET: API secret from your BBB server (find in /etc/bigbluebutton/ or via bbb-conf)
 bbb:
-  url: ${BBB_URL:http://localhost:8081}
-  public-url: ${BBB_PUBLIC_URL:${BBB_URL:http://localhost:8081}}
-  secret: ${BBB_SECRET:8cd4ef46e7a5cc80078c5f9b1d3e2f4a6b5c7d9e0f1a2b3c4d5e6f7a8b9c0d1e}
+  url: ${BBB_URL}
+  public-url: ${BBB_PUBLIC_URL:${BBB_URL}}
+  secret: ${BBB_SECRET}

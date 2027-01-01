@@ -1,27 +1,28 @@
-import React, { useState } from 'react'
+import React, { useState, useCallback } from 'react'
 import { DataTable, type Column } from './shared/DataTable'
 import { StatusBadge } from './shared/StatusBadge'
 import { ActionButton } from './shared/ActionButton'
+import { usePaginatedApi } from '../hooks/usePaginatedApi'
 import { CourseForm } from './CourseForm'
 import type { Course } from '../types'
-import { useApi } from '../hooks/useApi'
 import { useAuth } from './AuthContext'
+import { Button } from './ui/button'
 
 export const CourseTable: React.FC = () => {
-  const { data, loading, error, refetch } = useApi<Course[]>('/api/courses')
+  const { data, loading, error, totalElements, totalPages, currentPage, pageSize, fetchData, refetch } = usePaginatedApi<Course>('/api/courses')
   const { token } = useAuth()
   const [formOpen, setFormOpen] = useState(false)
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null)
 
-  const handleAdd = () => {
+  const handleAdd = useCallback(() => {
     setSelectedCourse(null)
     setFormOpen(true)
-  }
+  }, [])
 
-  const handleEdit = (course: Course) => {
+  const handleEdit = useCallback((course: Course) => {
     setSelectedCourse(course)
     setFormOpen(true)
-  }
+  }, [])
 
   const handleDelete = async (course: Course) => {
     if (!token) return
@@ -66,6 +67,35 @@ export const CourseTable: React.FC = () => {
     }
   }
 
+  const handlePageChange = useCallback((page: number) => {
+    fetchData({ page, size: pageSize, search: '' })
+  }, [fetchData, pageSize])
+
+  const handleSearch = useCallback((query: string) => {
+    fetchData({ page: 0, size: pageSize, search: query })
+  }, [fetchData, pageSize])
+
+  if (loading) {
+    return (
+      <div className="text-center py-8 text-secondary" role="status" aria-live="polite">
+        <span className="spinner mr-2" aria-hidden="true">⟳</span>
+        Loading courses...
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="text-center py-8" role="alert">
+        <p className="text-error mb-2 font-medium">Failed to load courses</p>
+        <p className="text-xs text-secondary mb-4">{error}</p>
+        <Button onClick={() => refetch()} variant="outline">
+          Try Again
+        </Button>
+      </div>
+    )
+  }
+
   const columns: Column<Course>[] = [
     { key: 'title', header: 'Course', sortable: true },
     { key: 'category', header: 'Category', sortable: true },
@@ -90,20 +120,19 @@ export const CourseTable: React.FC = () => {
     },
   ]
 
-  if (loading) {
-    return <div className="text-center py-8">Loading courses...</div>
-  }
-
-  if (error) {
-    return <div className="text-center py-8 text-error">Error: {error}</div>
-  }
-
   return (
     <>
       <DataTable<Course>
         columns={columns}
         data={data || []}
-        searchPlaceholder="Search by course title..."
+        totalElements={totalElements}
+        totalPages={totalPages}
+        currentPage={currentPage}
+        pageSizeProp={pageSize}
+        onPageChange={handlePageChange}
+        onSearch={handleSearch}
+        searchPlaceholder="Search by course, category..."
+        searchKeys={['title', 'category', 'level', 'status', 'priceMad', 'currentEnrollment', 'capacity']}
         actions={(course) => (
           <>
             <ActionButton type="edit" onClick={() => handleEdit(course)} />

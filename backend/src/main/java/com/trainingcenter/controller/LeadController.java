@@ -1,18 +1,22 @@
 package com.trainingcenter.controller;
 
 import com.trainingcenter.dto.LeadDTO;
+import com.trainingcenter.dto.PaginatedResponse;
 import com.trainingcenter.entity.Lead;
 import com.trainingcenter.entity.LeadStatus;
 import com.trainingcenter.repository.LeadRepository;
 import com.trainingcenter.util.EnumUtils;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.Optional;
 
 @RestController
@@ -24,8 +28,21 @@ public class LeadController {
 
     @GetMapping("")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'LEAD')")
-    public ResponseEntity<List<Lead>> getAllLeads() {
-        return ResponseEntity.ok(leadRepository.findAll());
+    public ResponseEntity<PaginatedResponse<Lead>> getAllLeads(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "createdAt") String sort,
+            @RequestParam(defaultValue = "desc") String direction,
+            @RequestParam(required = false) String search) {
+        Sort.Direction dir = direction.equalsIgnoreCase("asc") ? Sort.Direction.ASC : Sort.Direction.DESC;
+        Pageable pageable = PageRequest.of(page, size, Sort.by(dir, sort));
+        Page<Lead> leads;
+        if (search != null && !search.isEmpty()) {
+            leads = leadRepository.search(search, pageable);
+        } else {
+            leads = leadRepository.findAll(pageable);
+        }
+        return ResponseEntity.ok(PaginatedResponse.from(leads));
     }
 
     @GetMapping("/{id}")

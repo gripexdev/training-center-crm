@@ -53,7 +53,8 @@ export const ReportsTable: React.FC = () => {
       <DataTable<Report>
         columns={columns}
         data={data || []}
-        searchPlaceholder="Search by report title, category..."
+        searchKeys={['title', 'category', 'format']}
+        searchPlaceholder="Search by report title, category, format..."
         actions={(report) => (
           <>
             <ActionButton type="edit" onClick={() => console.log('Edit report', report.id)} />

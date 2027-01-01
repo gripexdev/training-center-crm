@@ -63,7 +63,7 @@ public class SecurityConfig {
             CorsConfiguration config = new CorsConfiguration();
             // Allow specific origins for Docker deployment - frontend is served by Nginx on port 80, backend on port 8080
             // Also allow Vite dev server and other origins
-            config.setAllowedOrigins(List.of("http://localhost:80", "http://localhost:5173", "http://localhost:3000", "http://localhost:8080"));
+            config.setAllowedOrigins(List.of("http://localhost:80", "http://localhost:5173", "http://localhost:5174", "http://localhost:3000", "http://localhost:8080"));
             config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
             config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
             config.setAllowCredentials(true);

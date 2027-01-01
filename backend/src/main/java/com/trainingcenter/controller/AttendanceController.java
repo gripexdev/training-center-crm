@@ -1,18 +1,22 @@
 package com.trainingcenter.controller;
 
 import com.trainingcenter.dto.AttendanceDTO;
+import com.trainingcenter.dto.PaginatedResponse;
 import com.trainingcenter.entity.Attendance;
 import com.trainingcenter.entity.AttendanceStatus;
 import com.trainingcenter.repository.AttendanceRepository;
 import com.trainingcenter.util.EnumUtils;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.Optional;
 
 @RestController
@@ -24,14 +28,35 @@ public class AttendanceController {
 
     @GetMapping("")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
-    public ResponseEntity<List<Attendance>> getAllAttendance() {
-        return ResponseEntity.ok(attendanceRepository.findAll());
+    public ResponseEntity<PaginatedResponse<Attendance>> getAllAttendance(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "sessionDate") String sort,
+            @RequestParam(defaultValue = "desc") String direction,
+            @RequestParam(required = false) String search) {
+        Sort.Direction dir = direction.equalsIgnoreCase("asc") ? Sort.Direction.ASC : Sort.Direction.DESC;
+        Pageable pageable = PageRequest.of(page, size, Sort.by(dir, sort));
+        Page<Attendance> attendance;
+        if (search != null && !search.isEmpty()) {
+            attendance = attendanceRepository.search(search, pageable);
+        } else {
+            attendance = attendanceRepository.findAll(pageable);
+        }
+        return ResponseEntity.ok(PaginatedResponse.from(attendance));
     }
 
     @GetMapping("/student/{studentId}")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'STUDENT')")
-    public ResponseEntity<List<Attendance>> getAttendanceByStudentId(@PathVariable Long studentId) {
-        return ResponseEntity.ok(attendanceRepository.findByStudentId(studentId));
+    public ResponseEntity<PaginatedResponse<Attendance>> getAttendanceByStudentId(
+            @PathVariable Long studentId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "sessionDate") String sort,
+            @RequestParam(defaultValue = "desc") String direction) {
+        Sort.Direction dir = direction.equalsIgnoreCase("asc") ? Sort.Direction.ASC : Sort.Direction.DESC;
+        Pageable pageable = PageRequest.of(page, size, Sort.by(dir, sort));
+        Page<Attendance> attendance = attendanceRepository.findByStudentId(studentId, pageable);
+        return ResponseEntity.ok(PaginatedResponse.from(attendance));
     }
 
     @GetMapping("/{id}")

@@ -10,6 +10,8 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    networks:
+      - app-network
     restart: unless-stopped
 
   mock-bbb:
@@ -20,8 +22,9 @@ services:
     ports:
       - "8081:8081"
     environment:
-      - MOCK_BBB_PORT=8081
-      - MOCK_BBB_SECRET=8cd4ef46e7a5cc80078c5f9b1d3e2f4a6b5c7d9e0f1a2b3c4d5e6f7a8b9c0d1e
+      - MOCK_BBB_SECRET=${BBB_SECRET}
+    networks:
+      - app-network
     restart: unless-stopped
 
   backend:
@@ -29,30 +32,25 @@ services:
       context: ../
       dockerfile: backend/Dockerfile
     container_name: training-center-backend
-    develop:
-      watch:
-        - action: rebuild
-          path: ../backend/src
-          target: /app/src
-        - action: rebuild
-          path: ../backend/pom.xml
-          target: /app/pom.xml
     depends_on:
       - db
       - mock-bbb
     ports:
       - "8080:8080"
+    env_file:
+      - .env
     environment:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://training-center-db:5432/training_center_db
       - SPRING_DATASOURCE_USERNAME=admin
       - SPRING_DATASOURCE_PASSWORD=admin_password
       - SPRING_FLYWAY_ENABLED=true
       - BBB_URL=http://mock-bbb:8081
-      - BBB_PUBLIC_URL=http://localhost:8081
-      - BBB_SECRET=8cd4ef46e7a5cc80078c5f9b1d3e2f4a6b5c7d9e0f1a2b3c4d5e6f7a8b9c0d1e
+      - BBB_PUBLIC_URL=http://mock-bbb:8081
     volumes:
       - maven_repo:/root/.m2
       - uploads:/app/uploads
+    networks:
+      - app-network
     restart: unless-stopped
 
   frontend:
@@ -60,21 +58,14 @@ services:
       context: ../frontend/training-center-frontend
       dockerfile: Dockerfile
     container_name: training-center-frontend
-    develop:
-      watch:
-        - action: rebuild
-          path: ../frontend/training-center-frontend/src
-          target: /app/src
-        - action: rebuild
-          path: ../frontend/training-center-frontend/vite.config.ts
-          target: /app/vite.config.ts
-        - action: rebuild
-          path: ../frontend/training-center-frontend/package.json
-          target: /app/package.json
     depends_on:
       - backend
     ports:
-      - "80:80"
+      - "3000:80"
+    environment:
+      - VITE_ABILITY_API_KEY=
+    networks:
+      - app-network
     restart: unless-stopped
 
 volumes:
@@ -83,6 +74,5 @@ volumes:
   uploads:
 
 networks:
-  default:
-    external: true
-    name: docker_app-network
+  app-network:
+    driver: bridge

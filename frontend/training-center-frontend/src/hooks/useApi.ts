@@ -1,6 +1,17 @@
 import { useAuth } from '../components/AuthContext'
 import { useState, useEffect, useCallback, useRef } from 'react'
 
+export interface PaginatedResponse<T> {
+  content: T[]
+  totalElements: number
+  totalPages: number
+  number: number
+  size: number
+  first: boolean
+  last: boolean
+  empty: boolean
+}
+
 export interface UseApiResult<T> {
   data: T | null
   loading: boolean

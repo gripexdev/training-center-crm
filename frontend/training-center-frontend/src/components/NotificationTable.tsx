@@ -1,27 +1,28 @@
-import React, { useState } from 'react'
+import React, { useState, useCallback } from 'react'
 import { DataTable, type Column } from './shared/DataTable'
 import { StatusBadge } from './shared/StatusBadge'
 import { ActionButton } from './shared/ActionButton'
 import { NotificationForm } from './NotificationForm'
+import { usePaginatedApi } from '../hooks/usePaginatedApi'
 import type { Notification } from '../types'
-import { useApi } from '../hooks/useApi'
 import { useAuth } from './AuthContext'
+import { Button } from './ui/button'
 
 export const NotificationTable: React.FC = () => {
-  const { data, loading, error, refetch } = useApi<Notification[]>('/api/notifications')
+  const { data, loading, error, totalElements, totalPages, currentPage, pageSize, fetchData, refetch } = usePaginatedApi<Notification>('/api/notifications')
   const { token } = useAuth()
   const [formOpen, setFormOpen] = useState(false)
   const [selectedNotification, setSelectedNotification] = useState<Notification | null>(null)
 
-  const handleAdd = () => {
+  const handleAdd = useCallback(() => {
     setSelectedNotification(null)
     setFormOpen(true)
-  }
+  }, [])
 
-  const handleEdit = (notification: Notification) => {
+  const handleEdit = useCallback((notification: Notification) => {
     setSelectedNotification(notification)
     setFormOpen(true)
-  }
+  }, [])
 
   const handleDelete = async (notification: Notification) => {
     if (!token) return
@@ -66,6 +67,14 @@ export const NotificationTable: React.FC = () => {
     }
   }
 
+  const handlePageChange = useCallback((page: number) => {
+    fetchData({ page, size: pageSize, search: '' })
+  }, [fetchData, pageSize])
+
+  const handleSearch = useCallback((query: string) => {
+    fetchData({ page: 0, size: pageSize, search: query })
+  }, [fetchData, pageSize])
+
   const columns: Column<Notification>[] = [
     { key: 'id', header: 'ID', sortable: true },
     { key: 'type', header: 'Type', sortable: true, render: (_, row) => <StatusBadge status={row.type || 'info'} type="pending" /> },
@@ -90,11 +99,24 @@ export const NotificationTable: React.FC = () => {
   ]
 
   if (loading) {
-    return <div className="text-center py-8">Loading notifications...</div>
+    return (
+      <div className="text-center py-8 text-secondary" role="status" aria-live="polite">
+        <span className="spinner mr-2" aria-hidden="true">⟳</span>
+        Loading notifications...
+      </div>
+    )
   }
 
   if (error) {
-    return <div className="text-center py-8 text-error">Error: {error}</div>
+    return (
+      <div className="text-center py-8" role="alert">
+        <p className="text-error mb-2 font-medium">Failed to load notifications</p>
+        <p className="text-xs text-secondary mb-4">{error}</p>
+        <Button onClick={() => refetch()} variant="outline">
+          Try Again
+        </Button>
+      </div>
+    )
   }
 
   return (
@@ -102,8 +124,14 @@ export const NotificationTable: React.FC = () => {
       <DataTable<Notification>
         columns={columns}
         data={data || []}
-        searchKeys={['title', 'type', 'message']}
-      searchPlaceholder="Search notifications..."
+        totalElements={totalElements}
+        totalPages={totalPages}
+        currentPage={currentPage}
+        pageSizeProp={pageSize}
+        onPageChange={handlePageChange}
+        onSearch={handleSearch}
+        searchPlaceholder="Search notifications..."
+        searchKeys={['id', 'type', 'title', 'message']}
         actions={(notification) => (
           <>
             <ActionButton type="edit" onClick={() => handleEdit(notification)} />

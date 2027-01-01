@@ -28,6 +28,14 @@ export interface DataTableProps<T> {
   selectable?: boolean
   selectedIds?: (string | number)[]
   onSelectionChange?: (ids: (string | number)[]) => void
+  // Server-side pagination props
+  totalElements?: number
+  totalPages?: number
+  currentPage?: number
+  pageSizeProp?: number
+  onPageChange?: (page: number) => void
+  onSearch?: (search: string) => void
+  disableClientPagination?: boolean
 }
 
 export function DataTable<T extends Record<string, any>>({
@@ -44,8 +52,15 @@ export function DataTable<T extends Record<string, any>>({
   selectable = false,
   selectedIds = [],
   onSelectionChange,
+  totalElements: serverTotalElements,
+  totalPages: serverTotalPages,
+  currentPage: serverCurrentPage,
+  pageSizeProp = pageSize,
+  onPageChange,
+  onSearch,
+  disableClientPagination = false,
 }: DataTableProps<T>) {
-  const [currentPage, setCurrentPage] = React.useState(1)
+  const [localPage, setLocalPage] = React.useState(1)
   const [sortConfig, setSortConfig] = React.useState<{ key: string; direction: SortDirection }>({ key: '', direction: null })
   const [localSelectedIds, setLocalSelectedIds] = React.useState<(string | number)[]>(selectedIds)
 
@@ -88,12 +103,12 @@ export function DataTable<T extends Record<string, any>>({
     })
   }
 
-  // Professional search hook with fuzzy matching and multi-key support
+  // Professional search hook with case-insensitive substring matching and multi-key support
   const { searchTerm, setSearchTerm, filteredData: searchFilteredData, clearSearch } = useSearch<T>({
     data,
     searchKeys: searchKeysProp,
     debounceMs: 150,
-    fuzzy: true
+    caseSensitive: false
   })
 
   // Apply sorting to filtered data
@@ -110,16 +125,44 @@ export function DataTable<T extends Record<string, any>>({
     })
   }, [searchFilteredData, sortConfig])
 
-  // Pagination
-  const totalPages = Math.ceil(sortedData.length / pageSize)
+  // Use server-side pagination if provided, otherwise client-side
+  // Check if server-side pagination data is provided
+  const isServerSidePagination = !disableClientPagination && serverTotalPages !== undefined
+
+  // Calculate values based on pagination mode
+  const effectiveCurrentPage = isServerSidePagination ? (serverCurrentPage ?? 0) + 1 : (localPage - 1) + 1
+  const effectiveTotalPages = isServerSidePagination ? (serverTotalPages ?? 0) : 0
+  const effectiveTotalElements = isServerSidePagination ? (serverTotalElements ?? 0) : data.length
+  const effectivePageSize = isServerSidePagination ? (pageSizeProp ?? pageSize) : pageSize
+
+  // For client-side pagination (original behavior)
+  const totalPages = isServerSidePagination ? effectiveTotalPages : Math.ceil(sortedData.length / pageSize)
   const paginatedData = React.useMemo(() => {
-    const start = (currentPage - 1) * pageSize
-    return sortedData.slice(start, start + pageSize)
-  }, [sortedData, currentPage, pageSize])
+    // Use searchFilteredData for both modes - it contains filtered results from useSearch hook
+    // For server-side pagination, the backend handles search, but useSearch still runs client-side
+    // and we need to use its filtered output for consistent display
+    const sourceData = searchFilteredData
+    if (isServerSidePagination) {
+      return sourceData
+    }
+    const start = (localPage - 1) * pageSize
+    return sourceData.slice(start, start + pageSize)
+  }, [searchFilteredData, localPage, pageSize, isServerSidePagination])
 
   const handlePageChange = (page: number) => {
-    setCurrentPage(Math.max(1, Math.min(totalPages, page)))
+    if (isServerSidePagination && onPageChange) {
+      onPageChange(page - 1) // Convert to 0-indexed
+    } else {
+      setLocalPage(Math.max(1, Math.min(totalPages, page)))
+    }
   }
+
+  // Handle search input changes for server-side search
+  React.useEffect(() => {
+    if (isServerSidePagination && onSearch) {
+      onSearch(searchTerm)
+    }
+  }, [searchTerm, isServerSidePagination, onSearch])
 
   // Get current row IDs for selection
   const currentRowIds = paginatedData.map(row => (row.id ?? row._id ?? row.index) as string | number)
@@ -148,22 +191,24 @@ export function DataTable<T extends Record<string, any>>({
       <div className="bg-material-strong backdrop-blur-md rounded-3xl p-6 border border-material-border shadow-material">
         {/* Controls / Filter Bar */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
-          <div className="relative w-full sm:w-80">
-            <Search className="absolute left-4 top-4 w-4 h-4 text-secondary" />
+          <div className="relative w-full sm:w-80 flex items-center">
+            <Search className="absolute left-3.5 w-4 h-4 text-secondary pointer-events-none" />
             <input
               type="text"
               placeholder={searchPlaceholder}
               value={searchTerm}
               onChange={(e) => {
                 setSearchTerm(e.target.value)
-                setCurrentPage(1)
+                if (!isServerSidePagination) {
+                  setLocalPage(1)
+                }
               }}
-              className="w-full pl-10 pr-10 py-2 rounded-xl border border-material-border bg-material/50 text-xs text-foreground outline-none focus:border-accent transition-colors"
+              className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-material-border bg-material/50 text-xs text-foreground outline-none focus:border-accent transition-colors"
             />
             {searchTerm && (
               <button
                 onClick={clearSearch}
-                className="absolute right-3 top-4 w-4 h-4 text-secondary hover:text-foreground transition-colors"
+                className="absolute right-3.5 w-4 h-4 text-secondary hover:text-foreground transition-colors flex items-center justify-center"
                 aria-label="Clear search"
               >
                 <X size={16} />
@@ -303,26 +348,31 @@ export function DataTable<T extends Record<string, any>>({
         )}
 
         {/* Pagination */}
-        {totalPages > 1 && (
+        {(totalPages > 1 || isServerSidePagination) && (
           <div className="flex items-center justify-between pt-4 mt-4 border-t border-material-border text-xs text-secondary">
             <span>
-              Showing {((currentPage - 1) * pageSize) + 1} to{' '}
-              {Math.min(currentPage * pageSize, sortedData.length)} of {sortedData.length} entries
+              {isServerSidePagination ? (
+                <>Showing {effectiveCurrentPage * effectivePageSize - effectivePageSize + 1} to{' '}
+                {Math.min(effectiveCurrentPage * effectivePageSize, effectiveTotalElements)} of {effectiveTotalElements} entries</>
+              ) : (
+                <>Showing {((localPage - 1) * pageSize) + 1} to{' '}
+                {Math.min(localPage * pageSize, sortedData.length)} of {sortedData.length} entries</>
+              )}
             </span>
             <div className="flex items-center gap-2">
               <button
-                onClick={() => handlePageChange(currentPage - 1)}
-                disabled={currentPage === 1}
+                onClick={() => handlePageChange(effectiveCurrentPage - 1)}
+                disabled={effectiveCurrentPage === 1}
                 className="px-3 py-2 rounded-xl border border-material-border bg-material/50 text-secondary disabled:opacity-50 disabled:cursor-not-allowed hover:bg-foreground/10 apple-press disabled:hover:bg-material/50 transition-all"
               >
                 <ArrowLeft size={14} />
               </button>
               <span className="text-secondary mx-2">
-                Page {currentPage} of {totalPages}
+                Page {effectiveCurrentPage} of {totalPages}
               </span>
               <button
-                onClick={() => handlePageChange(currentPage + 1)}
-                disabled={currentPage === totalPages}
+                onClick={() => handlePageChange(effectiveCurrentPage + 1)}
+                disabled={isServerSidePagination ? (serverCurrentPage ?? 0) >= (serverTotalPages ?? 0) - 1 : effectiveCurrentPage === totalPages}
                 className="px-3 py-2 rounded-xl border border-material-border bg-material/50 text-secondary disabled:opacity-50 disabled:cursor-not-allowed hover:bg-foreground/10 apple-press disabled:hover:bg-material/50 transition-all"
               >
                 <ArrowRight size={14} />

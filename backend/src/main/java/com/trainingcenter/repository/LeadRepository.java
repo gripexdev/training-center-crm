@@ -2,6 +2,8 @@ package com.trainingcenter.repository;
 
 import com.trainingcenter.entity.Lead;
 import com.trainingcenter.entity.LeadStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -14,21 +16,20 @@ import java.util.Optional;
 @Repository
 public interface LeadRepository extends JpaRepository<Lead, Long> {
 
-    @Query("SELECT l FROM Lead l WHERE l.status = :status")
-    List<Lead> findByStatus(@Param("status") LeadStatus status);
+    Page<Lead> findAll(Pageable pageable);
 
-    @Query("SELECT l FROM Lead l WHERE l.firstName LIKE :name OR l.lastName LIKE :name")
-    List<Lead> searchByName(@Param("name") String name);
+    Page<Lead> findByStatus(@Param("status") LeadStatus status, Pageable pageable);
+
+    @Query("SELECT l FROM Lead l WHERE LOWER(CONCAT(l.firstName, ' ', l.lastName)) LIKE LOWER(CONCAT('%', :name, '%')) OR LOWER(l.firstName) LIKE LOWER(CONCAT('%', :name, '%')) OR LOWER(l.lastName) LIKE LOWER(CONCAT('%', :name, '%')) OR LOWER(l.email) LIKE LOWER(CONCAT('%', :name, '%'))")
+    Page<Lead> search(@Param("name") String name, Pageable pageable);
 
     @Query("SELECT l FROM Lead l WHERE l.email = :email")
     Optional<Lead> findByEmail(@Param("email") String email);
 
-    @Query("SELECT l FROM Lead l WHERE l.source = :source")
-    List<Lead> findBySource(@Param("source") String source);
+    Page<Lead> findBySource(@Param("source") String source, Pageable pageable);
 
-    @Query("SELECT l FROM Lead l WHERE l.assignedTo = :userId")
-    List<Lead> findByAssignedTo(@Param("userId") Long userId);
+    Page<Lead> findByAssignedTo(@Param("userId") Long userId, Pageable pageable);
 
     @Query("SELECT l FROM Lead l WHERE l.followUpDate <= :date AND l.status != :status")
-    List<Lead> findOverdueFollowUps(@Param("date") LocalDate date, @Param("status") LeadStatus status);
+    Page<Lead> findOverdueFollowUps(@Param("date") LocalDate date, @Param("status") LeadStatus status, Pageable pageable);
 }

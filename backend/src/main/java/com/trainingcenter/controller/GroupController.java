@@ -1,6 +1,7 @@
 package com.trainingcenter.controller;
 
 import com.trainingcenter.dto.GroupDTO;
+import com.trainingcenter.dto.PaginatedResponse;
 import com.trainingcenter.entity.Group;
 import com.trainingcenter.entity.GroupStatus;
 import com.trainingcenter.entity.Trainer;
@@ -9,6 +10,10 @@ import com.trainingcenter.repository.TrainerRepository;
 import com.trainingcenter.util.EnumUtils;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -29,8 +34,22 @@ public class GroupController {
 
     @GetMapping("")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'TRAINER', 'STUDENT')")
-    public ResponseEntity<List<Group>> getAllGroups() {
-        return ResponseEntity.ok(groupRepository.findAll());
+    public ResponseEntity<PaginatedResponse<Group>> getAllGroups(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sort,
+            @RequestParam(defaultValue = "asc") String direction,
+            @RequestParam(required = false) String search) {
+
+        Sort.Direction dir = direction.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
+        Pageable pageable = PageRequest.of(page, size, Sort.by(dir, sort));
+        Page<Group> groupPage;
+        if (search != null && !search.isEmpty()) {
+            groupPage = groupRepository.search(search, pageable);
+        } else {
+            groupPage = groupRepository.findAll(pageable);
+        }
+        return ResponseEntity.ok(PaginatedResponse.from(groupPage));
     }
 
     @GetMapping("/{id}")

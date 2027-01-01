@@ -4,7 +4,7 @@ export interface SearchOptions<T> {
   data: T[]
   searchKeys?: (keyof T)[]
   debounceMs?: number
-  fuzzy?: boolean
+  caseSensitive?: boolean
 }
 
 export interface SearchResult<T> {
@@ -15,14 +15,19 @@ export interface SearchResult<T> {
   isSearching: boolean
 }
 
+export interface ServerSearchFunctions {
+  setSearch: (endpoint: string, query: string, loadPage: (params?: { page?: number; size?: number; search?: string }) => void) => void
+  clearSearch: () => void
+}
+
 /**
- * Professional search hook with fuzzy matching, debouncing, and multi-key support
+ * Client-side search hook with case-insensitive substring matching, debouncing, and multi-key support
  */
 export function useSearch<T extends Record<string, any>>({
   data,
   searchKeys,
   debounceMs = 150,
-  fuzzy = true
+  caseSensitive = false
 }: SearchOptions<T>): SearchResult<T> {
   const [searchTerm, setSearchTerm] = useState('')
   const [debouncedTerm, setDebouncedTerm] = useState('')
@@ -55,51 +60,27 @@ export function useSearch<T extends Record<string, any>>({
       return data
     }
 
-    const lowerSearchTerm = debouncedTerm.toLowerCase()
-
     return data.filter((row: T) => {
-      // Check all searchable fields
+      // Check all searchable fields for case-insensitive substring match
       for (const key of terms) {
         const value = row[key]
 
         if (value === null || value === undefined) continue
 
         // Convert to string for comparison
-        const stringValue = String(value).toLowerCase()
+        const stringValue = String(value)
+        const searchString = caseSensitive ? debouncedTerm : debouncedTerm.toLowerCase()
+        const valueToTest = caseSensitive ? stringValue : stringValue.toLowerCase()
 
-        if (fuzzy) {
-          // Fuzzy match: check if search term appears anywhere in the value
-          if (stringValue.includes(lowerSearchTerm)) {
-            return true
-          }
-
-          // For fuzzy matching, also check for partial matches
-          // e.g., searching "john" should match "john@example.com"
-          const wordChars = lowerSearchTerm.replace(/[^a-z0-9]/g, '')
-          const valueChars = stringValue.replace(/[^a-z0-9]/g, '')
-
-          if (wordChars.length > 0) {
-            let charIndex = 0
-            for (const char of valueChars) {
-              if (char === wordChars[charIndex]) {
-                charIndex++
-                if (charIndex === wordChars.length) {
-                  return true
-                }
-              }
-            }
-          }
-        } else {
-          // Exact match
-          if (stringValue.includes(lowerSearchTerm)) {
-            return true
-          }
+        // Case-insensitive substring match
+        if (valueToTest.includes(searchString)) {
+          return true
         }
       }
 
       return false
     })
-  }, [data, debouncedTerm, getSearchKeys, fuzzy])
+  }, [data, debouncedTerm, getSearchKeys, caseSensitive])
 
   const clearSearch = useCallback(() => {
     setSearchTerm('')
@@ -111,6 +92,60 @@ export function useSearch<T extends Record<string, any>>({
     filteredData,
     clearSearch,
     isSearching
+  }
+}
+
+/**
+ * Hook for server-side search functionality - simpler version without searchEndpointRef
+ */
+export function useServerSearch(): ServerSearchFunctions {
+  const clearSearch = useCallback(() => {
+    // Clear is handled via setSearch calling loadPage with empty search
+  }, [])
+
+  const setSearch = useCallback((
+    _endpoint: string,
+    query: string,
+    loadPage: (params?: { page?: number; size?: number; search?: string }) => void
+  ) => {
+    loadPage({ page: 0, search: query })
+  }, [])
+
+  return {
+    setSearch,
+    clearSearch
+  }
+}
+
+/**
+ * Simple hook for server-side search state management
+ */
+export function useSearchState(): {
+  searchTerm: string
+  setSearchTerm: (term: string) => void
+  setSearch: (endpoint: string, query: string, loadPage: (params?: { page?: number; size?: number; search?: string }) => void) => void
+  clearSearch: () => void
+} {
+  const [searchTerm, setSearchTerm] = useState('')
+
+  const setSearch = useCallback((
+    _endpoint: string,
+    query: string,
+    loadPage: (params?: { page?: number; size?: number; search?: string }) => void
+  ) => {
+    setSearchTerm(query)
+    loadPage({ page: 0, search: query })
+  }, [])
+
+  const clearSearch = useCallback(() => {
+    setSearchTerm('')
+  }, [])
+
+  return {
+    searchTerm,
+    setSearchTerm,
+    setSearch,
+    clearSearch
   }
 }
 

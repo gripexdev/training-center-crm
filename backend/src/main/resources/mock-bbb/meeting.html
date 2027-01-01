@@ -201,8 +201,8 @@
         function getUrlParams() {
             const params = new URLSearchParams(window.location.search);
             return {
-                meetingId: params.get('meetingID') || params.get('meetingID'),
-                username: params.get('userName') || 'User',
+                meetingId: params.get('meetingId') || params.get('meetingID') || 'unknown',
+                username: params.get('fullName') || params.get('userName') || 'User',
                 role: params.get('role') || 'attendee',
                 checksum: params.get('checksum') || ''
             };

@@ -1,6 +1,7 @@
 package com.trainingcenter.controller;
 
 import com.trainingcenter.dto.TaskDTO;
+import com.trainingcenter.dto.PaginatedResponse;
 import com.trainingcenter.entity.Priority;
 import com.trainingcenter.entity.Task;
 import com.trainingcenter.entity.TaskStatus;
@@ -8,12 +9,15 @@ import com.trainingcenter.repository.TaskRepository;
 import com.trainingcenter.util.EnumUtils;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.stream.Collectors;
 
 @RestController
@@ -25,9 +29,23 @@ public class TaskController {
 
     @GetMapping("")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'TRAINER', 'STUDENT')")
-    public ResponseEntity<List<Task>> getAllTasks() {
-        return ResponseEntity.ok(taskRepository.findAll());
+    public ResponseEntity<PaginatedResponse<Task>> getAllTasks(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "dueDate") String sort,
+            @RequestParam(defaultValue = "asc") String direction,
+            @RequestParam(required = false) String search) {
+        Sort.Direction dir = direction.equalsIgnoreCase("asc") ? Sort.Direction.ASC : Sort.Direction.DESC;
+        Pageable pageable = PageRequest.of(page, size, Sort.by(dir, sort));
+        Page<Task> tasks;
+        if (search != null && !search.isEmpty()) {
+            tasks = taskRepository.search(search, pageable);
+        } else {
+            tasks = taskRepository.findAll(pageable);
+        }
+        return ResponseEntity.ok(PaginatedResponse.from(tasks));
     }
+
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'TRAINER', 'STUDENT')")

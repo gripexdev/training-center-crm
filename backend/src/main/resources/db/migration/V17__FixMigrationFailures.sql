@@ -1,0 +1,155 @@
+-- Migration V17: Fix V16 failures and ensure at least 25 records per table
+-- V16 had issues with duplicate trainers, duplicate user usernames, and FK violations in notifications
+
+-- 1. Add remaining trainers (we have 6, need 19 more to reach 25)
+INSERT INTO trainers (first_name, last_name, email, phone, specialization, bio, hire_date, status, salary_mad) VALUES
+('Miriam', 'Ait Said', 'miriam.ait-said@test.com', '+212 6 1111 8888', 'UX Design', 'Senior UX designer with 5 years of experience', '2023-02-15', 'ACTIVE', 40000.00),
+('Yamina', 'Tazi', 'yamina.tazi@test.com', '+212 6 2222 9999', 'Copywriting', 'Content specialist for marketing courses', '2023-03-01', 'ACTIVE', 36000.00),
+('Oum', 'Wafaa', 'oum.wafaa@test.com', '+212 6 3333 1111', 'Cloud Architecture', 'AWS certified Solutions Architect', '2022-08-10', 'ACTIVE', 48000.00),
+('Soufiane', 'Ramdani', 'soufiane.ramdani@test.com', '+212 6 4444 2222', 'Cybersecurity', 'CISSP certified security analyst', '2021-11-20', 'ACTIVE', 43000.00),
+('Leila', 'Ghassemi', 'leila.ghassemi@test.com', '+212 6 5555 3333', 'Tableau', 'Data visualization expert', '2022-05-15', 'ACTIVE', 39000.00),
+('Karim', 'Essadki', 'karim.essadki@test.com', '+212 6 6666 4444', 'Mobile DevOps', 'Flutter and CI/CD specialist', '2023-01-10', 'ACTIVE', 41000.00),
+('Noura', 'Berrada', 'noura.berrada@test.com', '+212 6 7777 5555', 'Financial Modeling', 'CFA Level II candidate', '2023-06-01', 'ACTIVE', 37000.00),
+('Redouane', 'Amghar', 'redouane.amghar@test.com', '+212 6 8888 6666', 'Agile Coaching', 'Scrum Master at Scale certified', '2022-09-15', 'ACTIVE', 38000.00),
+('Chaimaa', 'El Alaoui', 'chaimaa.alaoui@test.com', '+212 6 9999 7777', 'Data Science', 'Machine learning researcher', '2023-04-01', 'ACTIVE', 42000.00),
+('Hicham', 'Fassi', 'hicham.fassi@test.com', '+212 6 1010 8888', 'Digital Marketing', 'Google Ads certified', '2023-05-20', 'ACTIVE', 35000.00),
+('Abdelilah', 'Refaat', 'abdelilah.refaat@test.com', '+212 6 1111 9999', 'DevOps', 'Kubernetes expert', '2022-01-15', 'ACTIVE', 45000.00),
+('Samira', 'Hernandez', 'samira.hernandez@test.com', '+212 6 2222 1111', 'Python', 'Senior Python developer', '2023-01-20', 'ACTIVE', 41000.00),
+('Walid', 'Bennani', 'walid.bennani@test.com', '+212 6 1111 2222', 'Frontend', 'React specialist', '2023-04-01', 'ACTIVE', 38000.00),
+('Nour', 'El Amrani', 'nour.elamrani@test.com', '+212 6 3333 4444', 'Backend', 'Node.js expert', '2023-02-15', 'ACTIVE', 40000.00),
+('Yamina', 'Refaat', 'yamina.refaat@test.com', '+212 6 5555 6666', 'AI/ML', 'Machine learning researcher', '2023-01-20', 'ACTIVE', 42000.00),
+('Hassan', 'Ghassemi', 'hassan.ghassemi@test.com', '+212 6 7777 8888', 'Blockchain', 'Smart contracts developer', '2023-03-10', 'ACTIVE', 41000.00),
+('Anas', 'Bakkali', 'anas.bakkali@test.com', '+212 6 1122 3344', 'Mobile Apps', 'Expert mobile developer', '2022-10-05', 'ACTIVE', 40000.00),
+('Imane', 'Tazi', 'imane.tazi.trainer@test.com', '+212 6 2233 4455', 'Data Science', 'Data analyst and mentor', '2023-05-12', 'ACTIVE', 39000.00),
+('Zineb', 'Alami', 'zineb.alami@test.com', '+212 6 3344 5566', 'Web Design', 'UI/UX specialist', '2022-12-01', 'ACTIVE', 38000.00)
+ON CONFLICT (email) DO NOTHING;
+
+-- Update courses to assign new trainers
+UPDATE courses SET trainer_id = (SELECT id FROM trainers WHERE email = 'miriam.ait-said@test.com') WHERE title LIKE '%UX/UI%';
+UPDATE courses SET trainer_id = (SELECT id FROM trainers WHERE email = 'oum.wafaa@test.com') WHERE title LIKE '%Cloud%';
+UPDATE courses SET trainer_id = (SELECT id FROM trainers WHERE email = 'soufiane.ramdani@test.com') WHERE title LIKE '%Cybersecurity%';
+
+-- 2. Add Enrollments (we have 5, need 20 more)
+INSERT INTO enrollments (student_id, course_id, group_id, enrollment_date, status, paid_fees_mad, remaining_fees_mad, installment_plan) VALUES
+((SELECT id FROM students WHERE email = 'imane.benya@email.com'), (SELECT id FROM courses WHERE title = 'Digital Marketing'), (SELECT id FROM groups WHERE name = 'Marketing Pro 2026' LIMIT 1), '2026-02-12', 'ACTIVE', 2500.00, 0.00, 'full'),
+((SELECT id FROM students WHERE email = 'younes.fariq@email.com'), (SELECT id FROM courses WHERE title = 'Accounting Fundamentals'), (SELECT id FROM groups WHERE name = 'Accounting Basics - Group A' LIMIT 1), '2026-02-14', 'ACTIVE', 2000.00, 0.00, 'full'),
+((SELECT id FROM students WHERE email = 'ayoub.mansouri@email.com'), (SELECT id FROM courses WHERE title = 'Java Programming'), (SELECT id FROM groups WHERE name = 'Java Beginners - Group A' LIMIT 1), '2026-02-15', 'ACTIVE', 3500.00, 0.00, 'full'),
+((SELECT id FROM students WHERE email = 'salma.tahiri@email.com'), (SELECT id FROM courses WHERE title = 'Web Development'), (SELECT id FROM groups WHERE name = 'Web Dev Bootcamp' LIMIT 1), '2026-02-17', 'ACTIVE', 3000.00, 1000.00, 'bi-weekly'),
+((SELECT id FROM students WHERE email = 'omar.haddad@email.com'), (SELECT id FROM courses WHERE title = 'Python for Data Science'), (SELECT id FROM groups WHERE name = 'Python for Data Science - Cohort 1' LIMIT 1), '2026-02-18', 'ACTIVE', 4000.00, 0.00, 'full'),
+((SELECT id FROM students WHERE email = 'dina.bouachr@email.com'), (SELECT id FROM courses WHERE title = 'Java Programming'), (SELECT id FROM groups WHERE name = 'Java Beginners - Group B' LIMIT 1), '2026-02-20', 'ACTIVE', 3500.00, 500.00, 'monthly'),
+((SELECT id FROM students WHERE email = 'walid.elamrani@email.com'), (SELECT id FROM courses WHERE title = 'Digital Marketing'), (SELECT id FROM groups WHERE name = 'Marketing Pro 2026' LIMIT 1), '2026-02-22', 'ACTIVE', 2500.00, 0.00, 'full'),
+((SELECT id FROM students WHERE email = 'malak.ghrab@email.com'), (SELECT id FROM courses WHERE title = 'Accounting Fundamentals'), (SELECT id FROM groups WHERE name = 'Accounting Basics - Group B' LIMIT 1), '2026-02-24', 'ACTIVE', 2000.00, 500.00, 'monthly'),
+((SELECT id FROM students WHERE email = 'radouane.lachgar@email.com'), (SELECT id FROM courses WHERE title = 'Web Development'), (SELECT id FROM groups WHERE name = 'Web Dev Bootcamp' LIMIT 1), '2026-02-26', 'ACTIVE', 3000.00, 0.00, 'full'),
+((SELECT id FROM students WHERE email = 'yasmin.zahra@email.com'), (SELECT id FROM courses WHERE title = 'Java Programming'), (SELECT id FROM groups WHERE name = 'Java Beginners - Group A' LIMIT 1), '2026-02-28', 'ACTIVE', 3500.00, 1000.00, 'monthly'),
+((SELECT id FROM students WHERE email = 'fahim.belhaj@email.com'), (SELECT id FROM courses WHERE title = 'Python for Data Science'), (SELECT id FROM groups WHERE name = 'Python for Data Science - Cohort 1' LIMIT 1), '2026-03-01', 'ACTIVE', 4000.00, 0.00, 'full'),
+((SELECT id FROM students WHERE email = 'khadija.rguibi@email.com'), (SELECT id FROM courses WHERE title = 'Java Programming'), (SELECT id FROM groups WHERE name = 'Java Beginners - Group B' LIMIT 1), '2026-03-03', 'ACTIVE', 3500.00, 0.00, 'full'),
+((SELECT id FROM students WHERE email = 'saad.hernandez@email.com'), (SELECT id FROM courses WHERE title = 'Web Development'), (SELECT id FROM groups WHERE name = 'Web Dev Bootcamp' LIMIT 1), '2026-03-05', 'ACTIVE', 3000.00, 500.00, 'monthly'),
+((SELECT id FROM students WHERE email = 'noura.tazi.2@email.com'), (SELECT id FROM courses WHERE title = 'Java Programming'), (SELECT id FROM groups WHERE name = 'Java Beginners - Group A' LIMIT 1), '2026-03-07', 'ACTIVE', 3500.00, 0.00, 'full'),
+((SELECT id FROM students WHERE email = 'brahim.daoudi@email.com'), (SELECT id FROM courses WHERE title = 'Digital Marketing'), (SELECT id FROM groups WHERE name = 'Marketing Pro 2026' LIMIT 1), '2026-03-09', 'ACTIVE', 2500.00, 500.00, 'monthly'),
+((SELECT id FROM students WHERE email = 'amira.benkhaled@email.com'), (SELECT id FROM courses WHERE title = 'Python for Data Science'), (SELECT id FROM groups WHERE name = 'Python for Data Science - Cohort 1' LIMIT 1), '2026-03-11', 'ACTIVE', 4000.00, 0.00, 'full'),
+((SELECT id FROM students WHERE email = 'tarik.cherkaoui@email.com'), (SELECT id FROM courses WHERE title = 'Java Programming'), (SELECT id FROM groups WHERE name = 'Java Beginners - Group A' LIMIT 1), '2026-03-13', 'ACTIVE', 3500.00, 1000.00, 'bi-weekly'),
+((SELECT id FROM students WHERE email = 'lina.elmalki@email.com'), (SELECT id FROM courses WHERE title = 'Digital Marketing'), (SELECT id FROM groups WHERE name = 'Marketing Pro 2026' LIMIT 1), '2026-03-15', 'ACTIVE', 2500.00, 0.00, 'full'),
+((SELECT id FROM students WHERE email = 'youssef.bennajma.2@email.com'), (SELECT id FROM courses WHERE title = 'Web Development'), (SELECT id FROM groups WHERE name = 'Web Dev Bootcamp' LIMIT 1), '2026-03-17', 'ACTIVE', 3000.00, 500.00, 'monthly'),
+((SELECT id FROM students WHERE email = 'amira.benkhaled@email.com'), (SELECT id FROM courses WHERE title = 'Cybersecurity Basics'), (SELECT id FROM groups WHERE name = 'Cybersecurity - Group A' LIMIT 1), '2026-03-19', 'ACTIVE', 2000.00, 1200.00, 'monthly');
+
+-- 3. Add Attendance (we have 7, need 18 more)
+INSERT INTO attendance (student_id, group_id, session_date, status, notes, recorded_by) VALUES
+((SELECT id FROM students WHERE email = 'lamia.fassi@email.com'), (SELECT id FROM groups WHERE name = 'Java Beginners - Group A' LIMIT 1), '2026-02-18', 'PRESENT', 'On time', NULL),
+((SELECT id FROM students WHERE email = 'nour.elhachimi@email.com'), (SELECT id FROM groups WHERE name = 'Python for Data Science - Cohort 1' LIMIT 1), '2026-02-18', 'PRESENT', NULL, NULL),
+((SELECT id FROM students WHERE email = 'rachid.daoudi@email.com'), (SELECT id FROM groups WHERE name = 'Java Beginners - Group B' LIMIT 1), '2026-02-18', 'PRESENT', 'Late by 10 min', NULL),
+((SELECT id FROM students WHERE email = 'imane.benya@email.com'), (SELECT id FROM groups WHERE name = 'Marketing Pro 2026' LIMIT 1), '2026-02-22', 'PRESENT', NULL, NULL),
+((SELECT id FROM students WHERE email = 'younes.fariq@email.com'), (SELECT id FROM groups WHERE name = 'Accounting Basics - Group A' LIMIT 1), '2026-02-16', 'PRESENT', NULL, NULL),
+((SELECT id FROM students WHERE email = 'ayoub.mansouri@email.com'), (SELECT id FROM groups WHERE name = 'Java Beginners - Group A' LIMIT 1), '2026-02-20', 'PRESENT', NULL, NULL),
+((SELECT id FROM students WHERE email = 'salma.tahiri@email.com'), (SELECT id FROM groups WHERE name = 'Web Dev Bootcamp' LIMIT 1), '2026-02-21', 'PRESENT', 'Excused absence', NULL),
+((SELECT id FROM students WHERE email = 'omar.haddad@email.com'), (SELECT id FROM groups WHERE name = 'Python for Data Science - Cohort 1' LIMIT 1), '2026-02-22', 'PRESENT', NULL, NULL),
+((SELECT id FROM students WHERE email = 'dina.bouachr@email.com'), (SELECT id FROM groups WHERE name = 'Java Beginners - Group B' LIMIT 1), '2026-02-22', 'ABSENT', 'Student request', NULL),
+((SELECT id FROM students WHERE email = 'walid.elamrani@email.com'), (SELECT id FROM groups WHERE name = 'Marketing Pro 2026' LIMIT 1), '2026-02-24', 'PRESENT', NULL, NULL),
+((SELECT id FROM students WHERE email = 'malak.ghrab@email.com'), (SELECT id FROM groups WHERE name = 'Accounting Basics - Group B' LIMIT 1), '2026-02-26', 'PRESENT', 'Late by 5 min', NULL),
+((SELECT id FROM students WHERE email = 'radouane.lachgar@email.com'), (SELECT id FROM groups WHERE name = 'Web Dev Bootcamp' LIMIT 1), '2026-02-28', 'PRESENT', NULL, NULL),
+((SELECT id FROM students WHERE email = 'yasmin.zahra@email.com'), (SELECT id FROM groups WHERE name = 'Java Beginners - Group A' LIMIT 1), '2026-03-01', 'PRESENT', NULL, NULL),
+((SELECT id FROM students WHERE email = 'fahim.belhaj@email.com'), (SELECT id FROM groups WHERE name = 'Python for Data Science - Cohort 1' LIMIT 1), '2026-03-03', 'PRESENT', NULL, NULL),
+((SELECT id FROM students WHERE email = 'khadija.rguibi@email.com'), (SELECT id FROM groups WHERE name = 'Java Beginners - Group B' LIMIT 1), '2026-03-05', 'PRESENT', NULL, NULL),
+((SELECT id FROM students WHERE email = 'saad.hernandez@email.com'), (SELECT id FROM groups WHERE name = 'Web Dev Bootcamp' LIMIT 1), '2026-03-07', 'PRESENT', NULL, NULL),
+((SELECT id FROM students WHERE email = 'brahim.daoudi@email.com'), (SELECT id FROM groups WHERE name = 'Marketing Pro 2026' LIMIT 1), '2026-03-09', 'PRESENT', 'Excused', NULL),
+((SELECT id FROM students WHERE email = 'amira.benkhaled@email.com'), (SELECT id FROM groups WHERE name = 'Python for Data Science - Cohort 1' LIMIT 1), '2026-03-11', 'ABSENT', 'Sick leave', NULL);
+
+-- 4. Add Tasks (we have 4, need 21 more)
+INSERT INTO tasks (title, description, assigned_to, priority, status, due_date, entity_type, entity_id, created_by) VALUES
+('Process enrollment for Yasmin Zahra', 'Student enrolled in Python course, verify documents', NULL, 'HIGH', 'OPEN', '2026-03-20', 'student', (SELECT id FROM students WHERE email = 'yasmin.zahra@email.com' LIMIT 1), NULL),
+('Update course materials for Web Dev', 'Add new React hooks content', NULL, 'MEDIUM', 'OPEN', '2026-03-18', 'course', (SELECT id FROM courses WHERE title = 'Web Development' LIMIT 1), NULL),
+('Follow up with lead Mohamed Safi', 'Schedule demo for Java course', NULL, 'HIGH', 'OPEN', '2026-03-15', 'lead', (SELECT id FROM leads WHERE email = 'mohamed.safi@email.com' LIMIT 1), NULL),
+('Send payment reminder to Fahim Belhaj', 'Student has pending fees', NULL, 'MEDIUM', 'OPEN', '2026-03-16', 'student', (SELECT id FROM students WHERE email = 'fahim.belhaj@email.com' LIMIT 1), NULL),
+('Prepare attendance report for February', 'Generate monthly attendance summary', NULL, 'LOW', 'OPEN', '2026-03-31', 'group', (SELECT id FROM groups WHERE name = 'Java Beginners - Group A' LIMIT 1), NULL),
+('Schedule conference for Python Week 3', 'Book BigBlueButton session', NULL, 'HIGH', 'OPEN', '2026-03-22', 'course', (SELECT id FROM courses WHERE title = 'Python for Data Science' LIMIT 1), NULL),
+('Send welcome email to new enrollees', 'Batch welcome 10 new students', NULL, 'MEDIUM', 'OPEN', '2026-03-25', 'student', NULL, NULL),
+('Update trainer profiles', 'Add new certifications to profile', NULL, 'LOW', 'OPEN', '2026-04-01', 'trainer', (SELECT id FROM trainers WHERE email = 'miriam.ait-said@test.com' LIMIT 1), NULL),
+('Process lead referral from Younes Zian', 'New lead referral follow-up', NULL, 'MEDIUM', 'OPEN', '2026-03-18', 'lead', (SELECT id FROM leads WHERE email = 'younes.zian@protonmail.com' LIMIT 1), NULL),
+('Schedule group session for Web Dev', 'Create conference for Day 10', NULL, 'HIGH', 'OPEN', '2026-03-14', 'group', (SELECT id FROM groups WHERE name = 'Web Dev Bootcamp' LIMIT 1), NULL),
+('Review salary adjustments', 'Process trainer salary reviews', NULL, 'MEDIUM', 'OPEN', '2026-03-28', 'trainer', NULL, NULL),
+('Send payment confirmation to receipts', 'Email all completed payment confirmations', NULL, 'LOW', 'OPEN', '2026-03-20', 'payment', NULL, NULL),
+('Update course capacity counts', 'Refresh statistics in database', NULL, 'LOW', 'OPEN', '2026-03-22', 'course', NULL, NULL),
+('Generate enrollment report Q1', 'Export enrollment data for Q1', NULL, 'MEDIUM', 'OPEN', '2026-03-30', 'course', (SELECT id FROM courses WHERE title = 'Java Programming' LIMIT 1), NULL),
+('Send feedback survey to graduates', 'Email completed students', NULL, 'LOW', 'OPEN', '2026-04-15', 'student', NULL, NULL),
+('Update notification templates', 'Refresh email content', NULL, 'LOW', 'OPEN', '2026-03-25', 'notification', NULL, NULL),
+('Process pending refunds', 'Handle partial refund requests', NULL, 'HIGH', 'OPEN', '2026-03-18', 'payment', NULL, NULL),
+('Schedule conference for Marketing Pro', 'Week 4 - Advanced Strategies', NULL, 'HIGH', 'OPEN', '2026-04-05', 'group', (SELECT id FROM groups WHERE name = 'Marketing Pro 2026' LIMIT 1), NULL),
+('Create course completion certificates', 'Generate certificates for graduates', NULL, 'MEDIUM', 'OPEN', '2026-03-28', 'enrollment', NULL, NULL),
+('Update frontend dashboard stats', 'Refresh statistics for admin view', NULL, 'LOW', 'OPEN', '2026-03-20', 'course', NULL, NULL),
+('Schedule conference for Java Week 4', 'OOP Advanced Concepts', NULL, 'HIGH', 'OPEN', '2026-03-24', 'group', (SELECT id FROM groups WHERE name = 'Java Beginners - Group A' LIMIT 1), NULL);
+
+-- 5. Add Conferences (we have 5, need 20 more)
+INSERT INTO conferences (title, description, meeting_id, bbb_meeting_url, bbb_attendee_url, bbb_moderator_url, group_id, trainer_id, scheduled_date, duration_minutes, status) VALUES
+('Java Programming - Week 4 Session', 'Java Advanced Topics', 'conf-java-week4-001', 'http://bbb.example.com/moderator/java-week4', 'http://bbb.example.com/attendee/java-week4', 'http://bbb.example.com/attendee/java-week4-attend', (SELECT id FROM groups WHERE name = 'Java Beginners - Group A' LIMIT 1), (SELECT id FROM trainers WHERE email = 'ahmed.benali@test.com' LIMIT 1), '2026-03-24 10:00:00', 90, 'SCHEDULED'),
+('Java Programming - Week 4 Session - Group B', 'Java Advanced Topics (Evening)', 'conf-java-week4-b-001', 'http://bbb.example.com/moderator/java-week4-b', 'http://bbb.example.com/attendee/java-week4-b', 'http://bbb.example.com/attendee/java-week4-b-attend', (SELECT id FROM groups WHERE name = 'Java Beginners - Group B' LIMIT 1), (SELECT id FROM trainers WHERE email = 'ahmed.benali@test.com' LIMIT 1), '2026-03-24 18:00:00', 90, 'SCHEDULED'),
+('Python Data Science - Week 3', 'Advanced Pandas and Visualization', 'conf-python-week3-001', 'http://bbb.example.com/moderator/python-week3', 'http://bbb.example.com/attendee/python-week3', 'http://bbb.example.com/attendee/python-week3-attend', (SELECT id FROM groups WHERE name = 'Python for Data Science - Cohort 1' LIMIT 1), (SELECT id FROM trainers WHERE email = 'fatima.zahra@test.com' LIMIT 1), '2026-03-23 09:00:00', 120, 'SCHEDULED'),
+('Python Data Science - Week 3 Evening', 'Advanced Pandas and Visualization', 'conf-python-week3-e-001', 'http://bbb.example.com/moderator/python-week3-e', 'http://bbb.example.com/attendee/python-week3-e', 'http://bbb.example.com/attendee/python-week3-e-attend', (SELECT id FROM groups WHERE name = 'Python for Data Science - Cohort 1' LIMIT 1), (SELECT id FROM trainers WHERE email = 'fatima.zahra@test.com' LIMIT 1), '2026-03-23 14:00:00', 120, 'SCHEDULED'),
+('Web Dev Bootcamp - Day 10', 'Advanced React Patterns', 'conf-webdev-day10-001', 'http://bbb.example.com/moderator/webdev-day10', 'http://bbb.example.com/attendee/webdev-day10', 'http://bbb.example.com/attendee/webdev-day10-attend', (SELECT id FROM groups WHERE name = 'Web Dev Bootcamp' LIMIT 1), (SELECT id FROM trainers WHERE email = 'omar.khalil@test.com' LIMIT 1), '2026-03-12 14:00:00', 180, 'ENDED'),
+('Web Dev Bootcamp - Day 9', 'Node.js Backend Development', 'conf-webdev-day9-001', 'http://bbb.example.com/moderator/webdev-day9', 'http://bbb.example.com/attendee/webdev-day9', 'http://bbb.example.com/attendee/webdev-day9-attend', (SELECT id FROM groups WHERE name = 'Web Dev Bootcamp' LIMIT 1), (SELECT id FROM trainers WHERE email = 'omar.khalil@test.com' LIMIT 1), '2026-03-10 14:00:00', 180, 'ENDED'),
+('Marketing Pro 2026 - Workshop 2', 'Digital Advertising Strategies', 'conf-marketing-wk2-001', 'http://bbb.example.com/moderator/marketing-wk2', 'http://bbb.example.com/attendee/marketing-wk2', 'http://bbb.example.com/attendee/marketing-wk2-attend', (SELECT id FROM groups WHERE name = 'Marketing Pro 2026' LIMIT 1), (SELECT id FROM trainers WHERE email = 'sara.mezghiche@test.com' LIMIT 1), '2026-03-26 14:00:00', 120, 'SCHEDULED'),
+('Accounting Fundamentals - Week 4', 'Financial Statements', 'conf-accounting-wk4-001', 'http://bbb.example.com/moderator/accounting-wk4', 'http://bbb.example.com/attendee/accounting-wk4', 'http://bbb.example.com/attendee/accounting-wk4-attend', (SELECT id FROM groups WHERE name = 'Accounting Basics - Group A' LIMIT 1), (SELECT id FROM trainers WHERE email = 'youssef.bennajma@test.com' LIMIT 1), '2026-03-18 10:00:00', 90, 'SCHEDULED'),
+('Cloud Computing - Week 2', 'AWS EC2 and S3', 'conf-cloud-wk2-001', 'http://bbb.example.com/moderator/cloud-wk2', 'http://bbb.example.com/attendee/cloud-wk2', 'http://bbb.example.com/attendee/cloud-wk2-attend', (SELECT id FROM groups WHERE name = 'Cloud Computing - Cohort 1' LIMIT 1), (SELECT id FROM trainers WHERE email = 'oum.wafaa@test.com' LIMIT 1), '2026-03-25 10:00:00', 90, 'SCHEDULED'),
+('Java Programming - Week 2 Advanced', 'Java OOP Advanced', 'conf-java-adv-wk2-001', 'http://bbb.example.com/moderator/java-adv-wk2', 'http://bbb.example.com/attendee/java-adv-wk2', 'http://bbb.example.com/attendee/java-adv-wk2-attend', (SELECT id FROM groups WHERE name = 'Java Beginners - Group B' LIMIT 1), (SELECT id FROM trainers WHERE email = 'ahmed.benali@test.com' LIMIT 1), '2026-03-26 18:00:00', 90, 'SCHEDULED'),
+('Python for Data Science - Week 1 Review', 'Week 1 Review and Q&A', 'conf-python-review-001', 'http://bbb.example.com/moderator/python-review', 'http://bbb.example.com/attendee/python-review', 'http://bbb.example.com/attendee/python-review-attend', (SELECT id FROM groups WHERE name = 'Python for Data Science - Cohort 1' LIMIT 1), (SELECT id FROM trainers WHERE email = 'fatima.zahra@test.com' LIMIT 1), '2026-03-17 09:00:00', 60, 'SCHEDULED'),
+('Digital Marketing - Week 3', 'SEO and Content Strategy', 'conf-marketing-wk3-001', 'http://bbb.example.com/moderator/marketing-wk3', 'http://bbb.example.com/attendee/marketing-wk3', 'http://bbb.example.com/attendee/marketing-wk3-attend', (SELECT id FROM groups WHERE name = 'Marketing Pro 2026' LIMIT 1), (SELECT id FROM trainers WHERE email = 'sara.mezghiche@test.com' LIMIT 1), '2026-03-21 14:00:00', 90, 'SCHEDULED'),
+('Web Development - Week 4', 'CSS Grid and Flexbox Deep Dive', 'conf-webdev-wk4-001', 'http://bbb.example.com/moderator/webdev-wk4', 'http://bbb.example.com/attendee/webdev-wk4', 'http://bbb.example.com/attendee/webdev-wk4-attend', (SELECT id FROM groups WHERE name = 'Web Dev Bootcamp' LIMIT 1), (SELECT id FROM trainers WHERE email = 'omar.khalil@test.com' LIMIT 1), '2026-03-16 14:00:00', 90, 'SCHEDULED'),
+('Java Programming - Week 3 Review', 'Week 3 Review and Q&A', 'conf-java-review-001', 'http://bbb.example.com/moderator/java-review', 'http://bbb.example.com/attendee/java-review', 'http://bbb.example.com/attendee/java-review-attend', (SELECT id FROM groups WHERE name = 'Java Beginners - Group A' LIMIT 1), (SELECT id FROM trainers WHERE email = 'ahmed.benali@test.com' LIMIT 1), '2026-03-17 10:00:00', 60, 'SCHEDULED'),
+('Marketing Pro 2026 - Analytics', 'Google Analytics Workshop', 'conf-marketing-analytics-001', 'http://bbb.example.com/moderator/marketing-analytics', 'http://bbb.example.com/attendee/marketing-analytics', 'http://bbb.example.com/attendee/marketing-analytics-attend', (SELECT id FROM groups WHERE name = 'Marketing Pro 2026' LIMIT 1), (SELECT id FROM trainers WHERE email = 'sara.mezghiche@test.com' LIMIT 1), '2026-03-27 14:00:00', 90, 'SCHEDULED'),
+('Project Management - Intro Session', 'Agile Fundamentals', 'conf-pm-intro-001', 'http://bbb.example.com/moderator/pm-intro', 'http://bbb.example.com/attendee/pm-intro', 'http://bbb.example.com/attendee/pm-intro-attend', (SELECT id FROM groups WHERE name = 'Project Management - Group A' LIMIT 1), (SELECT id FROM trainers WHERE email = 'redouane.amghar@test.com' LIMIT 1), '2026-03-19 10:00:00', 60, 'SCHEDULED'),
+('UX/UI Design - Workshop 1', 'Figma Design Principles', 'conf-ux-wk1-001', 'http://bbb.example.com/moderator/ux-wk1', 'http://bbb.example.com/attendee/ux-wk1', 'http://bbb.example.com/attendee/ux-wk1-attend', (SELECT id FROM groups WHERE name = 'UX/UI Design - Cohort 1' LIMIT 1), (SELECT id FROM trainers WHERE email = 'miriam.ait-said@test.com' LIMIT 1), '2026-03-20 14:00:00', 120, 'SCHEDULED'),
+('Machine Learning - Python Week 1', 'Introduction to ML', 'conf-ml-wk1-001', 'http://bbb.example.com/moderator/ml-wk1', 'http://bbb.example.com/attendee/ml-wk1', 'http://bbb.example.com/attendee/ml-wk1-attend', (SELECT id FROM groups WHERE name = 'ML with Python - Cohort 1' LIMIT 1), (SELECT id FROM trainers WHERE email = 'fatima.zahra@test.com' LIMIT 1), '2026-03-01 09:00:00', 120, 'SCHEDULED'),
+('Cybersecurity - Threat Analysis', 'Modern security threats', 'conf-cyber-wk2-001', 'http://bbb.example.com/moderator/cyber-wk2', 'http://bbb.example.com/attendee/cyber-wk2', 'http://bbb.example.com/attendee/cyber-wk2-attend', (SELECT id FROM groups WHERE name = 'Cybersecurity - Group A' LIMIT 1), (SELECT id FROM trainers WHERE email = 'soufiane.ramdani@test.com' LIMIT 1), '2026-03-15 10:00:00', 90, 'SCHEDULED'),
+('DevOps - CI/CD Pipeline', 'Building automated pipelines', 'conf-devops-wk3-001', 'http://bbb.example.com/moderator/devops-wk3', 'http://bbb.example.com/attendee/devops-wk3', 'http://bbb.example.com/attendee/devops-wk3-attend', (SELECT id FROM groups WHERE name = 'DevOps Masterclass - Group A' LIMIT 1), (SELECT id FROM trainers WHERE email = 'karim.essadki@test.com' LIMIT 1), '2026-03-22 14:00:00', 120, 'SCHEDULED');
+
+-- 6. Add Notifications (we have 2, need 23 more)
+INSERT INTO notifications (user_id, type, title, message, related_entity_type, related_entity_id, is_read, created_at) VALUES
+((SELECT id FROM users WHERE email = 'admin@test.com' LIMIT 1), 'ENROLLMENT', 'New Enrollment Alert', 'Student Yasmin Zahra enrolled in Python course', 'student', (SELECT id FROM students WHERE email = 'yasmin.zahra@email.com' LIMIT 1), false, '2026-03-20 10:00:00'),
+((SELECT id FROM users WHERE email = 'admin@test.com' LIMIT 1), 'PAYMENT', 'Payment Received', 'REC-015 completed for Salma Tahiri', 'student', (SELECT id FROM students WHERE email = 'salma.tahiri@email.com' LIMIT 1), false, '2026-02-20 14:30:00'),
+((SELECT id FROM users WHERE email = 'ahmed.benali@test.com' LIMIT 1), 'ATTENDANCE', 'Attendance Alert', '3 students marked absent today', 'group', (SELECT id FROM groups WHERE name = 'Java Beginners - Group A' LIMIT 1), true, '2026-03-18 09:00:00'),
+((SELECT id FROM users WHERE email = 'fatima.zahra@test.com' LIMIT 1), 'EVENT', 'Conference Scheduled', 'New session: Python Week 3', 'course', (SELECT id FROM courses WHERE title = 'Python for Data Science' LIMIT 1), true, '2026-03-15 08:00:00'),
+((SELECT id FROM users WHERE email = 'admin@test.com' LIMIT 1), 'REMINDER', 'Task Due Soon', 'Welcome emails due today', 'task', NULL, false, '2026-03-25 00:00:00'),
+((SELECT id FROM users WHERE email = 'admin@test.com' LIMIT 1), 'LEAD_UPDATE', 'Lead Status Update', 'Lead Mohamed Safi changed to CONTACTED', 'lead', (SELECT id FROM leads WHERE email = 'mohamed.safi@email.com' LIMIT 1), true, '2026-03-18 11:00:00'),
+((SELECT id FROM users WHERE email = 'admin@test.com' LIMIT 1), 'COURSE_UPDATE', 'Course Capacity Alert', 'Java Programming 80% full', 'course', (SELECT id FROM courses WHERE title = 'Java Programming' LIMIT 1), true, '2026-03-19 09:00:00'),
+((SELECT id FROM users WHERE email = 'admin@test.com' LIMIT 1), 'ENROLLMENT', 'Enrollment Completed', 'Yasmin Zahra fully paid', 'enrollment', NULL, true, '2026-03-20 16:00:00'),
+((SELECT id FROM users WHERE email = 'admin@test.com' LIMIT 1), 'REMINDER', 'Payment Reminder', 'Overdue balance: Fahim Belhaj', 'student', (SELECT id FROM students WHERE email = 'fahim.belhaj@email.com' LIMIT 1), false, '2026-03-18 08:00:00'),
+((SELECT id FROM users WHERE email = 'yasmin.zahra@email.com' LIMIT 1), 'SYSTEM', 'New Student Registration', 'Welcome to training center system!', 'student', (SELECT id FROM students WHERE email = 'tarik.cherkaoui@email.com' LIMIT 1), true, '2026-03-15 09:00:00'),
+((SELECT id FROM users WHERE email = 'yasmin.zahra@email.com' LIMIT 1), 'EVENT', 'Conference Ended', 'Session recorded and available', 'conference', (SELECT id FROM conferences WHERE title = 'Web Dev Bootcamp - Day 9' LIMIT 1), true, '2026-03-10 18:00:00'),
+((SELECT id FROM users WHERE email = 'yasmin.zahra@email.com' LIMIT 1), 'COURSE_UPDATE', 'Group Session Ready', 'New materials uploaded', 'group', (SELECT id FROM groups WHERE name = 'Python for Data Science - Cohort 1' LIMIT 1), true, '2026-03-22 10:00:00'),
+((SELECT id FROM users WHERE email = 'admin@test.com' LIMIT 1), 'COURSE_UPDATE', 'Trainer Assignment', 'New trainer: Miriam Ait Said for UX Design', 'trainer', (SELECT id FROM trainers WHERE email = 'miriam.ait-said@test.com' LIMIT 1), true, '2026-03-10 14:00:00'),
+((SELECT id FROM users WHERE email = 'admin@test.com' LIMIT 1), 'SYSTEM', 'System Maintenance', 'Scheduled downtime: 2 hours tomorrow', NULL, NULL, true, '2026-03-26 00:00:00'),
+((SELECT id FROM users WHERE email = 'yasmin.zahra@email.com' LIMIT 1), 'SYSTEM', 'New Feature Available', 'Student dashboard updated', NULL, NULL, true, '2026-03-20 12:00:00'),
+((SELECT id FROM users WHERE email = 'admin@test.com' LIMIT 1), 'REPORT', 'Quarterly Report Ready', 'Q1 enrollment statistics available', 'course', NULL, true, '2026-03-31 08:00:00'),
+((SELECT id FROM users WHERE email = 'yasmin.zahra@email.com' LIMIT 1), 'REMINDER', 'Feedback Request', 'Rate your Java course experience', 'student', (SELECT id FROM students WHERE email = 'samir.benbouzid@email.com' LIMIT 1), false, '2026-03-25 10:00:00'),
+((SELECT id FROM users WHERE email = 'yasmin.zahra@email.com' LIMIT 1), 'DOCUMENT', 'Certificate Available', 'Download your course completion', 'enrollment', NULL, false, '2026-03-28 09:00:00'),
+((SELECT id FROM users WHERE email = 'yasmin.zahra@email.com' LIMIT 1), 'GROUP_UPDATE', 'Group Changes', 'Marketing Pro schedule updated', 'group', (SELECT id FROM groups WHERE name = 'Marketing Pro 2026' LIMIT 1), true, '2026-03-22 08:00:00'),
+((SELECT id FROM users WHERE email = 'yasmin.zahra@email.com' LIMIT 1), 'SYSTEM', 'Security Notice', 'Password reset required', 'student', (SELECT id FROM students WHERE email = 'khadija.rguibi@email.com' LIMIT 1), false, '2026-03-19 08:00:00'),
+((SELECT id FROM users WHERE email = 'sara.mezghiche@test.com' LIMIT 1), 'COURSE_UPDATE', 'New Course Available', 'Machine Learning with Python now open', 'course', (SELECT id FROM courses WHERE title = 'Machine Learning with Python' LIMIT 1), true, '2026-03-01 00:00:00'),
+((SELECT id FROM users WHERE email = 'ahmed.benali@test.com' LIMIT 1), 'REMINDER', 'Trainer Feedback', 'Rate your instructor experience', 'trainer', (SELECT id FROM trainers WHERE email = 'ahmed.benali@test.com' LIMIT 1), false, '2026-03-30 10:00:00'),
+((SELECT id FROM users WHERE email = 'admin@test.com' LIMIT 1), 'REMINDER', 'Payment Plan Due', 'Installment due next week', 'enrollment', NULL, false, '2026-03-26 08:00:00');
+
+-- 7. Add Payments (we have 24, need 1 more)
+INSERT INTO payments (student_id, lead_id, related_entity_type, related_entity_id, amount_mad, payment_method, payment_date, due_date, status, receipt_number) VALUES
+((SELECT id FROM students WHERE email = 'imane.benya@email.com' LIMIT 1), NULL, 'enrollment', (SELECT id FROM enrollments WHERE student_id = (SELECT id FROM students WHERE email = 'imane.benya@email.com' LIMIT 1) LIMIT 1), 1250.00, 'Card', '2026-03-19', '2026-03-19', 'COMPLETED', 'REC-029');
+
+-- Update all counts
+UPDATE courses SET current_enrollment = (SELECT COUNT(*) FROM enrollments WHERE course_id = courses.id AND status = 'ACTIVE');
+UPDATE groups SET current_students = (SELECT COUNT(*) FROM enrollments WHERE group_id = groups.id AND status = 'ACTIVE');

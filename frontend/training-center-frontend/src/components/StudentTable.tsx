@@ -1,14 +1,15 @@
-import React, { useState } from 'react'
+import React, { useState, useCallback } from 'react'
 import { DataTable, type Column } from './shared/DataTable'
 import { StatusBadge } from './shared/StatusBadge'
 import { ActionButton } from './shared/ActionButton'
-import { useApi } from '../hooks/useApi'
+import { usePaginatedApi } from '../hooks/usePaginatedApi'
 import { useAuth } from './AuthContext'
 import { StudentForm } from './StudentForm'
 import type { Student } from '../types'
+import { Button } from './ui/button'
 
 export const StudentTable: React.FC = () => {
-  const { data, loading, error, refetch } = useApi<Student[]>('/api/students')
+  const { data, loading, error, totalElements, totalPages, currentPage, pageSize, fetchData, refetch } = usePaginatedApi<Student>('/api/students')
   const { token } = useAuth()
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<Student | null>(null)
@@ -36,15 +37,15 @@ export const StudentTable: React.FC = () => {
     },
   ]
 
-  const handleAdd = () => {
+  const handleAdd = useCallback(() => {
     setEditing(null)
     setFormOpen(true)
-  }
+  }, [])
 
-  const handleEdit = (student: Student) => {
+  const handleEdit = useCallback((student: Student) => {
     setEditing(student)
     setFormOpen(true)
-  }
+  }, [])
 
   const handleDelete = async (student: Student) => {
     if (window.confirm(`Are you sure you want to delete "${student.firstName} ${student.lastName}"?`)) {
@@ -91,12 +92,33 @@ export const StudentTable: React.FC = () => {
     }
   }
 
+  const handlePageChange = useCallback((page: number) => {
+    fetchData({ page, size: pageSize, search: '' })
+  }, [fetchData, pageSize])
+
+  const handleSearch = useCallback((query: string) => {
+    fetchData({ page: 0, size: pageSize, search: query })
+  }, [fetchData, pageSize])
+
   if (loading) {
-    return <div className="text-center py-8">Loading students...</div>
+    return (
+      <div className="text-center py-8 text-secondary" role="status" aria-live="polite">
+        <span className="spinner mr-2" aria-hidden="true">⟳</span>
+        Loading students...
+      </div>
+    )
   }
 
   if (error) {
-    return <div className="text-center py-8 text-error">Error: {error}</div>
+    return (
+      <div className="text-center py-8" role="alert">
+        <p className="text-error mb-2 font-medium">Failed to load students</p>
+        <p className="text-xs text-secondary mb-4">{error}</p>
+        <Button onClick={() => refetch()} variant="outline">
+          Try Again
+        </Button>
+      </div>
+    )
   }
 
   return (
@@ -104,6 +126,12 @@ export const StudentTable: React.FC = () => {
       <DataTable<Student>
         columns={columns}
         data={data || []}
+        totalElements={totalElements}
+        totalPages={totalPages}
+        currentPage={currentPage}
+        pageSizeProp={pageSize}
+        onPageChange={handlePageChange}
+        onSearch={handleSearch}
         searchPlaceholder="Search by name, email..."
         searchKeys={['id', 'firstName', 'lastName', 'email', 'phone', 'city', 'level', 'status', 'gender', 'address', 'country', 'registrationDate']}
         actions={(student) => (

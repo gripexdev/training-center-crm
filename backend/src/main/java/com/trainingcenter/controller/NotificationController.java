@@ -1,16 +1,19 @@
 package com.trainingcenter.controller;
 
 import com.trainingcenter.dto.NotificationDTO;
+import com.trainingcenter.dto.PaginatedResponse;
 import com.trainingcenter.entity.Notification;
 import com.trainingcenter.repository.NotificationRepository;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/notifications")
@@ -21,8 +24,21 @@ public class NotificationController {
 
     @GetMapping("")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'STUDENT', 'TRAINER')")
-    public ResponseEntity<List<Notification>> getAllNotifications() {
-        return ResponseEntity.ok(notificationRepository.findAll());
+    public ResponseEntity<PaginatedResponse<Notification>> getAllNotifications(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "createdAt") String sort,
+            @RequestParam(defaultValue = "desc") String direction,
+            @RequestParam(required = false) String search) {
+        Sort.Direction dir = direction.equalsIgnoreCase("asc") ? Sort.Direction.ASC : Sort.Direction.DESC;
+        Pageable pageable = PageRequest.of(page, size, Sort.by(dir, sort));
+        Page<Notification> notifications;
+        if (search != null && !search.isEmpty()) {
+            notifications = notificationRepository.search(search, pageable);
+        } else {
+            notifications = notificationRepository.findAll(pageable);
+        }
+        return ResponseEntity.ok(PaginatedResponse.from(notifications));
     }
 
     @GetMapping("/{id}")

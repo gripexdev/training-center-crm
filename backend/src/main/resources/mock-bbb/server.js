@@ -24,122 +24,188 @@ function generateChecksum(params, secret) {
 }
 
 // Build query string from params (sorted alphabetically as per BBB API requirements)
+// Matches backend's URLEncoder encoding + post-processing
 function buildQueryString(params, excludeChecksum = true) {
     const keys = Object.keys(params)
         .filter(k => k !== 'checksum' && (!excludeChecksum || k !== 'checksum'))
         .sort();
     return keys
-        .map(key => `${key}=${encodeURIComponent(params[key])}`)
+        .map(key => {
+            // Use encodeURIComponent but apply the same replacements as Java's URLEncoder
+            // Note: encodeURIComponent encodes spaces as %20, URLEncoder encodes as +
+            // We need to match what the backend produces
+            const encodedValue = encodeURIComponent(params[key])
+                .replace(/\+/g, '%20')
+                .replace(/%21/g, '!')
+                .replace(/%23/g, '#')
+                .replace(/%24/g, '$')
+                .replace(/%26/g, '&')
+                .replace(/%27/g, "'")
+                .replace(/%28/g, '(')
+                .replace(/%29/g, ')')
+                .replace(/%2A/g, '*');
+            return `${key}=${encodedValue}`;
+        })
         .join('&');
 }
 
-// Verify checksum
-function verifyChecksum(queryString, checksum, secret) {
-    const expected = generateChecksum(queryString, secret);
+// Verify checksum - must match Java backend's calculation
+// Java: checksum = SHA1(apiEndpoint + queryString + secret)
+function verifyChecksum(queryString, checksum, secret, apiEndpoint = '') {
+    const expected = generateChecksum(apiEndpoint + queryString, secret);
     return expected === checksum;
+}
+
+// Helper to send XML response
+function sendXml(res, xml) {
+    res.setHeader('Content-Type', 'text/xml; charset=utf-8');
+    res.send(xml);
 }
 
 // Config endpoint
 app.get('/api/config', (req, res) => {
-    res.json({
-        checksum: generateChecksum('', SECRET),
-        version: {
-            full: '2.4.0',
-            major: 2,
-            minor: 4,
-            patch: 0
-        }
-    });
+    sendXml(res, `<?xml version="1.0" encoding="UTF-8"?>
+<response>
+    <returncode>SUCCESS</returncode>
+    <version>
+        <full>2.4.0</full>
+        <major>2</major>
+        <minor>4</minor>
+        <patch>0</patch>
+    </version>
+</response>`);
 });
 
-// Create meeting endpoint
+// Create meeting endpoint - returns XML like real BBB
 app.get('/api/create', (req, res) => {
     const params = req.query;
     const queryString = buildQueryString(params);
 
-    if (!verifyChecksum(queryString, params.checksum, SECRET)) {
-        return res.status(403).json({
-            returncode: '0',
-            message: 'Checksum parameter does not match'
-        });
+    if (!verifyChecksum(queryString, params.checksum, SECRET, 'create')) {
+        return sendXml(res, `<?xml version="1.0" encoding="UTF-8"?>
+<response>
+    <returncode>FAILED</returncode>
+    <message>Checksum parameter does not match</message>
+</response>`);
     }
 
     const meetingId = params.meetingID;
-    const attendeePin = params.attendeePin;
-    const moderatorPin = params.moderatorPin;
+    const attendeePin = params.attendeePin || '1111';
+    const moderatorPin = params.moderatorPin || '2222';
+    const duration = params.duration || '60';
 
-    res.json({
-        returncode: '1',
-        message: 'Meeting created successfully',
-        meeting: {
-            meetingID: meetingId,
-            name: params.name,
-            attendee: {
-                external: false,
-                pin: attendeePin || '1111'
-            },
-            moderator: {
-                external: false,
-                pin: moderatorPin || '2222'
-            },
-            duration: parseInt(params.duration) || 60
-        },
-        checksum: params.checksum
-    });
+    const joinUrl = `http://localhost:${PORT}/html5client?meetingId=${meetingId}&role=moderator&fullName=${encodeURIComponent(params.name || 'Moderator')}`;
+    const attendeePw = attendeePin;
+    const moderatorPw = moderatorPin;
+    const voiceBridge = '1';
+    const dialNumber = '';
+
+    sendXml(res, `<?xml version="1.0" encoding="UTF-8"?>
+<response>
+    <returncode>SUCCESS</returncode>
+    <message>Meeting created successfully</message>
+    <meetingID>${meetingId}</meetingID>
+    <meetingName>${params.name || 'Meeting'}</meetingName>
+    <attendeePW>${attendeePw}</attendeePW>
+    <moderatorPW>${moderatorPw}</moderatorPW>
+    <attendeeUrl>${joinUrl.replace('role=moderator', 'role=attendee')}</attendeeUrl>
+    <moderatorUrl>${joinUrl}</moderatorUrl>
+    <voiceBridge>${voiceBridge}</voiceBridge>
+    <dialNumber>${dialNumber}</dialNumber>
+    <hasBeenForciblyEnded>false</hasBeenForciblyEnded>
+    <endTime></endTime>
+    <participantCount>0</participantCount>
+    <attendeeCount>0</attendeeCount>
+    <moderatorCount>0</moderatorCount>
+    <createTime></createTime>
+    <duration>${duration}</duration>
+</response>`);
 });
 
-// Get meeting info endpoint
+// Get meeting info endpoint - returns XML
 app.get('/api/getMeetingInfo', (req, res) => {
     const params = req.query;
     const queryString = buildQueryString(params);
 
-    if (!verifyChecksum(queryString, params.checksum, SECRET)) {
-        return res.status(403).json({
-            returncode: '0',
-            message: 'Checksum parameter does not match'
-        });
+    if (!verifyChecksum(queryString, params.checksum, SECRET, 'getMeetingInfo')) {
+        return sendXml(res, `<?xml version="1.0" encoding="UTF-8"?>
+<response>
+    <returncode>FAILED</returncode>
+    <message>Checksum parameter does not match</message>
+</response>`);
     }
 
-    res.json({
-        returncode: '1',
-        meeting: {
-            running: true,
-            attendees: 1,
-            moderators: 1,
-            duration: params.duration || '60',
-            meetingId: params.meetingID
-        }
-    });
+    sendXml(res, `<?xml version="1.0" encoding="UTF-8"?>
+<response>
+    <returncode>SUCCESS</returncode>
+    <meeting>
+        <running>true</running>
+        <attendees>1</attendees>
+        <moderators>1</moderators>
+        <duration>${params.duration || '60'}</duration>
+        <meetingID>${params.meetingID}</meetingID>
+        <hasBeenForciblyEnded>false</hasBeenForciblyEnded>
+        <endTime></endTime>
+    </meeting>
+</response>`);
 });
 
-// Join endpoint - redirects to the mock meeting page
-// In real BBB, this returns a redirect to the HTML5 client
+// Join endpoint - returns XML with join URL (like real BBB API)
+// The real BBB API returns XML with a joinUrl element
 app.get('/api/join', (req, res) => {
     const params = req.query;
     const queryString = buildQueryString(params);
 
-    if (!verifyChecksum(queryString, params.checksum, SECRET)) {
-        return res.status(403).json({
-            returncode: '0',
-            message: 'Checksum parameter does not match'
-        });
+    if (!verifyChecksum(queryString, params.checksum, SECRET, 'join')) {
+        return sendXml(res, `<?xml version="1.0" encoding="UTF-8"?>
+<response>
+    <returncode>FAILED</returncode>
+    <message>Checksum parameter does not match</message>
+</response>`);
     }
 
-    // Instead of returning JSON, redirect to the HTML5 client (mock meeting page)
-    // This simulates what a real BBB server would do
-    const role = params.role || 'Attendee';
     const meetingId = params.meetingID || 'unknown';
+    const role = params.role || 'Attendee';
+    const fullName = params.fullName || 'User';
 
-    // Redirect to the HTML5 client with the meeting parameters
-    const redirectUrl = `/html5client?meetingId=${meetingId}&role=${role}&userName=${encodeURIComponent(params.username || 'User')}`;
-    res.redirect(302, redirectUrl);
+    // Build the HTML5 client URL
+    const html5BaseUrl = `http://localhost:${PORT}`;
+    const joinUrl = `${html5BaseUrl}/html5client?meetingId=${encodeURIComponent(meetingId)}&fullName=${encodeURIComponent(fullName)}&role=${encodeURIComponent(role)}`;
+
+    sendXml(res, `<?xml version="1.0" encoding="UTF-8"?>
+<response>
+    <returncode>SUCCESS</returncode>
+    <joinUrl>${joinUrl}</joinUrl>
+</response>`);
+});
+
+// End meeting endpoint - returns XML
+app.get('/api/end', (req, res) => {
+    const params = req.query;
+    const queryString = buildQueryString(params);
+
+    if (!verifyChecksum(queryString, params.checksum, SECRET, 'end')) {
+        return sendXml(res, `<?xml version="1.0" encoding="UTF-8"?>
+<response>
+    <returncode>FAILED</returncode>
+    <message>Checksum parameter does not match</message>
+</response>`);
+    }
+
+    sendXml(res, `<?xml version="1.0" encoding="UTF-8"?>
+<response>
+    <returncode>SUCCESS</returncode>
+    <message>Meeting ended</message>
+    <turnOffTerminals>true</turnOffTerminals>
+    <shutdown>true</shutdown>
+    <end>true</end>
+</response>`);
 });
 
 // HTML5 client endpoint - serves the mock meeting page
 app.get('/html5client', (req, res) => {
     // Set headers to prevent being shown as API response
     res.setHeader('Content-Type', 'text/html');
-    res.setHeader('X-BBB-Meeting-Info', 'mock-session-active');
 
     // Read and serve the meeting.html file
     const meetingHtmlPath = path.join(__dirname, 'meeting.html');
@@ -151,10 +217,9 @@ app.get('/html5client', (req, res) => {
     });
 });
 
-// Alternative join endpoint for direct HTML5 client access
-// This handles URLs like /bigbluebutton/sessions/join/...
-app.get('/bigbluebutton/sessions/join/:sessionId', (req, res) => {
-    res.redirect(302, '/html5client');
+// Health check endpoint (no checksum required)
+app.get('/health', (req, res) => {
+    res.json({ status: 'ok', service: 'mock-bbb' });
 });
 
 // Root endpoint - serves the meeting page for any path
@@ -165,14 +230,9 @@ app.get('/', (req, res) => {
 // Serve static files for the meeting client
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Health check endpoint
-app.get('/health', (req, res) => {
-    res.json({ status: 'ok', service: 'mock-bbb' });
-});
-
 console.log(`Mock BBB Server running on port ${PORT}`);
 
 app.listen(PORT, '0.0.0.0', () => {
     console.log(`Mock BBB server listening on port ${PORT}`);
-    console.log(`Test with: http://localhost:${PORT}/html5client?meetingId=test-meeting&userName=TestUser&role=Attendee`);
+    console.log(`Test with: http://localhost:${PORT}/html5client?meetingId=test-meeting&fullName=TestUser&role=Attendee`);
 });

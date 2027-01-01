@@ -1,6 +1,7 @@
 package com.trainingcenter.controller;
 
 import com.trainingcenter.dto.PaymentDTO;
+import com.trainingcenter.dto.PaginatedResponse;
 import com.trainingcenter.entity.Payment;
 import com.trainingcenter.entity.PaymentMethod;
 import com.trainingcenter.entity.PaymentStatus;
@@ -8,12 +9,14 @@ import com.trainingcenter.repository.PaymentRepository;
 import com.trainingcenter.util.EnumUtils;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/payments")
@@ -24,14 +27,35 @@ public class PaymentController {
 
     @GetMapping("")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
-    public ResponseEntity<List<Payment>> getAllPayments() {
-        return ResponseEntity.ok(paymentRepository.findAll());
+    public ResponseEntity<PaginatedResponse<Payment>> getAllPayments(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "paymentDate") String sort,
+            @RequestParam(defaultValue = "desc") String direction,
+            @RequestParam(required = false) String search) {
+        Sort.Direction dir = direction.equalsIgnoreCase("asc") ? Sort.Direction.ASC : Sort.Direction.DESC;
+        Pageable pageable = PageRequest.of(page, size, Sort.by(dir, sort));
+        Page<Payment> payments;
+        if (search != null && !search.isEmpty()) {
+            payments = paymentRepository.search(search, pageable);
+        } else {
+            payments = paymentRepository.findAll(pageable);
+        }
+        return ResponseEntity.ok(PaginatedResponse.from(payments));
     }
 
     @GetMapping("/student/{studentId}")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'STUDENT')")
-    public ResponseEntity<List<Payment>> getPaymentsByStudentId(@PathVariable Long studentId) {
-        return ResponseEntity.ok(paymentRepository.findByStudentId(studentId));
+    public ResponseEntity<PaginatedResponse<Payment>> getPaymentsByStudentId(
+            @PathVariable Long studentId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "paymentDate") String sort,
+            @RequestParam(defaultValue = "desc") String direction) {
+        Sort.Direction dir = direction.equalsIgnoreCase("asc") ? Sort.Direction.ASC : Sort.Direction.DESC;
+        Pageable pageable = PageRequest.of(page, size, Sort.by(dir, sort));
+        Page<Payment> payments = paymentRepository.findByStudentId(studentId, pageable);
+        return ResponseEntity.ok(PaginatedResponse.from(payments));
     }
 
     @GetMapping("/{id}")

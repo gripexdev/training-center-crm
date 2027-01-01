@@ -1,6 +1,7 @@
 package com.trainingcenter.controller;
 
 import com.trainingcenter.dto.CourseDTO;
+import com.trainingcenter.dto.PaginatedResponse;
 import com.trainingcenter.entity.Course;
 import com.trainingcenter.entity.Trainer;
 import com.trainingcenter.repository.CourseRepository;
@@ -8,6 +9,10 @@ import com.trainingcenter.repository.TrainerRepository;
 import com.trainingcenter.util.EnumUtils;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -27,9 +32,24 @@ public class CourseController {
 
     @GetMapping("")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'TRAINER', 'STUDENT')")
-    public ResponseEntity<List<Course>> getAllCourses() {
-        return ResponseEntity.ok(courseRepository.findAll());
+    public ResponseEntity<PaginatedResponse<Course>> getAllCourses(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sort,
+            @RequestParam(defaultValue = "asc") String direction,
+            @RequestParam(required = false) String search) {
+
+        Sort.Direction dir = direction.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
+        Pageable pageable = PageRequest.of(page, size, Sort.by(dir, sort));
+        Page<Course> coursePage;
+        if (search != null && !search.isEmpty()) {
+            coursePage = courseRepository.search(search, pageable);
+        } else {
+            coursePage = courseRepository.findAll(pageable);
+        }
+        return ResponseEntity.ok(PaginatedResponse.from(coursePage));
     }
+
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'TRAINER', 'STUDENT')")

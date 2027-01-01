@@ -1,28 +1,30 @@
-import React, { useState } from 'react'
+import React, { useState, useCallback } from 'react'
 import { DataTable, type Column } from './shared/DataTable'
 import { StatusBadge } from './shared/StatusBadge'
 import { ActionButton } from './shared/ActionButton'
 import { PaymentForm } from './PaymentForm'
+import { usePaginatedApi } from '../hooks/usePaginatedApi'
 import { useApi } from '../hooks/useApi'
 import type { Payment, Student } from '../types'
 import { useAuth } from './AuthContext'
+import { Button } from './ui/button'
 
 export const PaymentTable: React.FC = () => {
-  const { data, loading, error, refetch } = useApi<Payment[]>('/api/payments')
-  const { data: studentsData } = useApi<Student[]>('/api/students')
+  const { data, loading, error, totalElements, totalPages, currentPage, pageSize, fetchData, refetch } = usePaginatedApi<Payment>('/api/payments')
+  const { data: students } = useApi<Student[]>('/api/students')
   const { token } = useAuth()
   const [formOpen, setFormOpen] = useState(false)
   const [selectedPayment, setSelectedPayment] = useState<Payment | null>(null)
 
-  const handleAdd = () => {
+  const handleAdd = useCallback(() => {
     setSelectedPayment(null)
     setFormOpen(true)
-  }
+  }, [])
 
-  const handleEdit = (payment: Payment) => {
+  const handleEdit = useCallback((payment: Payment) => {
     setSelectedPayment(payment)
     setFormOpen(true)
-  }
+  }, [])
 
   const handleSubmit = async (paymentData: Partial<Payment>) => {
     if (!token) return
@@ -51,6 +53,35 @@ export const PaymentTable: React.FC = () => {
     }
   }
 
+  const handlePageChange = useCallback((page: number) => {
+    fetchData({ page, size: pageSize, search: '' })
+  }, [fetchData, pageSize])
+
+  const handleSearch = useCallback((query: string) => {
+    fetchData({ page: 0, size: pageSize, search: query })
+  }, [fetchData, pageSize])
+
+  if (loading) {
+    return (
+      <div className="text-center py-8 text-secondary" role="status" aria-live="polite">
+        <span className="spinner mr-2" aria-hidden="true">⟳</span>
+        Loading payments...
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="text-center py-8" role="alert">
+        <p className="text-error mb-2 font-medium">Failed to load payments</p>
+        <p className="text-xs text-secondary mb-4">{error}</p>
+        <Button onClick={() => refetch()} variant="outline">
+          Try Again
+        </Button>
+      </div>
+    )
+  }
+
   const columns: Column<Payment>[] = [
     { key: 'id', header: 'Payment ID', sortable: true },
     {
@@ -68,20 +99,19 @@ export const PaymentTable: React.FC = () => {
     { key: 'createdAt', header: 'Date', sortable: true },
   ]
 
-  if (loading) {
-    return <div className="text-center py-8">Loading payments...</div>
-  }
-
-  if (error) {
-    return <div className="text-center py-8 text-error">Error: {error}</div>
-  }
-
   return (
     <>
       <DataTable<Payment>
         columns={columns}
         data={data || []}
-        searchPlaceholder="Search by student, transaction..."
+        totalElements={totalElements}
+        totalPages={totalPages}
+        currentPage={currentPage}
+        pageSizeProp={pageSize}
+        onPageChange={handlePageChange}
+        onSearch={handleSearch}
+        searchPlaceholder="Search by payment ID, status..."
+        searchKeys={['id', 'status', 'transactionId', 'amountMad']}
         actions={(payment) => (
           <>
             <ActionButton type="edit" onClick={() => handleEdit(payment)} />
@@ -97,7 +127,7 @@ export const PaymentTable: React.FC = () => {
         open={formOpen}
         onOpenChange={setFormOpen}
         payment={selectedPayment}
-        students={studentsData || []}
+        students={students || []}
         onSubmit={handleSubmit}
       />
     </>

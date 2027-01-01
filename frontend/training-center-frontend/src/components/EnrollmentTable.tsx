@@ -1,11 +1,13 @@
-import React, { useState } from 'react'
+import React, { useState, useCallback } from 'react'
 import { DataTable, type Column } from './shared/DataTable'
 import { StatusBadge } from './shared/StatusBadge'
 import { ActionButton } from './shared/ActionButton'
 import { EnrollmentForm } from './EnrollmentForm'
+import { usePaginatedApi } from '../hooks/usePaginatedApi'
 import { useApi } from '../hooks/useApi'
 import type { Enrollment, Student } from '../types'
 import { useAuth } from './AuthContext'
+import { Button } from './ui/button'
 
 interface CourseSimple {
   id: number
@@ -18,23 +20,23 @@ interface GroupSimple {
 }
 
 export const EnrollmentTable: React.FC = () => {
-  const { data, loading, error, refetch } = useApi<Enrollment[]>('/api/enrollments')
-  const { data: studentsData } = useApi<Student[]>('/api/students')
-  const { data: coursesData } = useApi<CourseSimple[]>('/api/courses')
-  const { data: groupsData } = useApi<GroupSimple[]>('/api/groups')
+  const { data, loading, error, totalElements, totalPages, currentPage, pageSize, fetchData, refetch } = usePaginatedApi<Enrollment>('/api/enrollments')
+  const { data: students } = useApi<Student[]>('/api/students')
+  const { data: courses } = useApi<CourseSimple[]>('/api/courses')
+  const { data: groups } = useApi<GroupSimple[]>('/api/groups')
   const { token } = useAuth()
   const [formOpen, setFormOpen] = useState(false)
   const [selectedEnrollment, setSelectedEnrollment] = useState<Enrollment | null>(null)
 
-  const handleAdd = () => {
+  const handleAdd = useCallback(() => {
     setSelectedEnrollment(null)
     setFormOpen(true)
-  }
+  }, [])
 
-  const handleEdit = (enrollment: Enrollment) => {
+  const handleEdit = useCallback((enrollment: Enrollment) => {
     setSelectedEnrollment(enrollment)
     setFormOpen(true)
-  }
+  }, [])
 
   const handleDelete = async (enrollment: Enrollment) => {
     if (!token) return
@@ -79,6 +81,35 @@ export const EnrollmentTable: React.FC = () => {
     }
   }
 
+  const handlePageChange = useCallback((page: number) => {
+    fetchData({ page, size: pageSize, search: '' })
+  }, [fetchData, pageSize])
+
+  const handleSearch = useCallback((query: string) => {
+    fetchData({ page: 0, size: pageSize, search: query })
+  }, [fetchData, pageSize])
+
+  if (loading) {
+    return (
+      <div className="text-center py-8 text-secondary" role="status" aria-live="polite">
+        <span className="spinner mr-2" aria-hidden="true">⟳</span>
+        Loading enrollments...
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="text-center py-8" role="alert">
+        <p className="text-error mb-2 font-medium">Failed to load enrollments</p>
+        <p className="text-xs text-secondary mb-4">{error}</p>
+        <Button onClick={() => refetch()} variant="outline">
+          Try Again
+        </Button>
+      </div>
+    )
+  }
+
   const columns: Column<Enrollment>[] = [
     { key: 'id', header: 'Enrollment ID', sortable: true },
     {
@@ -102,20 +133,19 @@ export const EnrollmentTable: React.FC = () => {
     { key: 'enrollmentDate', header: 'Enrolled', sortable: true },
   ]
 
-  if (loading) {
-    return <div className="text-center py-8">Loading enrollments...</div>
-  }
-
-  if (error) {
-    return <div className="text-center py-8 text-error">Error: {error}</div>
-  }
-
   return (
     <>
       <DataTable<Enrollment>
         columns={columns}
         data={data || []}
-        searchPlaceholder="Search by student, course..."
+        totalElements={totalElements}
+        totalPages={totalPages}
+        currentPage={currentPage}
+        pageSizeProp={pageSize}
+        onPageChange={handlePageChange}
+        onSearch={handleSearch}
+        searchPlaceholder="Search by enrollment ID, status..."
+        searchKeys={['id', 'status', 'enrollmentDate', 'paidFeesMad', 'remainingFeesMad']}
         actions={(enrollment) => (
           <>
             <ActionButton type="edit" onClick={() => handleEdit(enrollment)} />
@@ -131,9 +161,9 @@ export const EnrollmentTable: React.FC = () => {
         open={formOpen}
         onOpenChange={setFormOpen}
         enrollment={selectedEnrollment}
-        students={studentsData || []}
-        courses={coursesData || []}
-        groups={groupsData || []}
+        students={students || []}
+        courses={courses || []}
+        groups={groups || []}
         onSubmit={handleSubmit}
       />
     </>

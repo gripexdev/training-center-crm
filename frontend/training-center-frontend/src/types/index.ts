@@ -1,6 +1,22 @@
 // Shared types for the application
 // These interfaces map to the backend JPA entities and DTOs
 
+export interface PaginatedResponse<T> {
+  content: T[]
+  totalElements: number
+  totalPages: number
+  number: number
+  size: number
+  first: boolean
+  last: boolean
+  empty: boolean
+  sort?: {
+    sorted: boolean
+    unsorted: boolean
+    ascending: boolean
+  }
+}
+
 export interface Course {
   id?: number
   title: string

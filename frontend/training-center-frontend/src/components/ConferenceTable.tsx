@@ -2,12 +2,12 @@ import React, { useState, useCallback } from 'react'
 import { DataTable, type Column } from './shared/DataTable'
 import { StatusBadge } from './shared/StatusBadge'
 import { ActionButton } from './shared/ActionButton'
+import { usePaginatedApi } from '../hooks/usePaginatedApi'
 import { ConferenceForm } from './ConferenceForm'
 import { ConferenceJoin } from './ConferenceJoin'
 import { Button } from './ui/button'
 import { Dialog, DialogFooter } from './ui/dialog'
 import { Card } from './ui/card'
-import { useApi } from '../hooks/useApi'
 import type { Conference } from '../types'
 import { useAuth } from './AuthContext'
 
@@ -39,7 +39,7 @@ const formatDuration = (minutes: number | undefined): string => {
 }
 
 export const ConferenceTable: React.FC = () => {
-  const { data, loading, error, refetch } = useApi<Conference[]>('/api/conferences')
+  const { data, loading, error, totalElements, totalPages, currentPage, pageSize, fetchData, refetch } = usePaginatedApi<Conference>('/api/conferences')
   const { token, userRole } = useAuth()
   const [formOpen, setFormOpen] = useState(false)
   const [selectedConference, setSelectedConference] = useState<Conference | null>(null)
@@ -245,6 +245,27 @@ export const ConferenceTable: React.FC = () => {
     },
   ]
 
+  const handleSearch = useCallback((search: string) => {
+    fetchData({ page: 0, size: pageSize, search })
+  }, [fetchData, pageSize])
+
+  const onPageChange = useCallback((page: number) => {
+    fetchData({ page, size: pageSize, search: '' })
+  }, [fetchData, pageSize])
+
+  const getRecordingPlaybackUrl = (rec: any): string | null => {
+    const playback = rec?.playback
+    if (Array.isArray(playback) && playback.length > 0) {
+      return playback[0]?.url || null
+    }
+    if (typeof playback === 'string') return playback
+    return rec?.url || rec?.download || null
+  }
+
+  const getRecordingDownloadUrl = (rec: any): string | null => {
+    return rec?.download || rec?.url || null
+  }
+
   if (loading) {
     return (
       <div className="text-center py-8 text-secondary" role="status" aria-live="polite">
@@ -279,24 +300,17 @@ export const ConferenceTable: React.FC = () => {
     )
   }
 
-  const getRecordingPlaybackUrl = (rec: any): string | null => {
-    const playback = rec?.playback
-    if (Array.isArray(playback) && playback.length > 0) {
-      return playback[0]?.url || null
-    }
-    if (typeof playback === 'string') return playback
-    return rec?.url || rec?.download || null
-  }
-
-  const getRecordingDownloadUrl = (rec: any): string | null => {
-    return rec?.download || rec?.url || null
-  }
-
   return (
     <>
       <DataTable<Conference>
         columns={columns}
         data={data || []}
+        totalElements={totalElements}
+        totalPages={totalPages}
+        currentPage={currentPage}
+        pageSizeProp={pageSize}
+        onPageChange={onPageChange}
+        onSearch={handleSearch}
         searchPlaceholder="Search by conference title, meeting ID..."
         searchKeys={['title', 'meetingId', 'status']}
         actions={(conference) => (

@@ -1,28 +1,30 @@
-import React, { useState } from 'react'
+import React, { useState, useCallback } from 'react'
 import { DataTable, type Column } from './shared/DataTable'
 import { StatusBadge } from './shared/StatusBadge'
 import { ActionButton } from './shared/ActionButton'
+import { usePaginatedApi } from '../hooks/usePaginatedApi'
 import { GroupForm } from './GroupForm'
-import { useApi } from '../hooks/useApi'
 import type { Group } from '../types'
+import { useApi } from '../hooks/useApi'
 import { useAuth } from './AuthContext'
+import { Button } from './ui/button'
 
 export const GroupsTable: React.FC = () => {
-  const { data, loading, error, refetch } = useApi<Group[]>('/api/groups')
+  const { data, loading, error, totalElements, totalPages, currentPage, pageSize, fetchData, refetch } = usePaginatedApi<Group>('/api/groups')
   const { data: trainersData } = useApi<{id: number; firstName: string; lastName: string; email?: string}[]>('/api/trainers')
   const { token } = useAuth()
   const [formOpen, setFormOpen] = useState(false)
   const [selectedGroup, setSelectedGroup] = useState<Group | null>(null)
 
-  const handleAdd = () => {
+  const handleAdd = useCallback(() => {
     setSelectedGroup(null)
     setFormOpen(true)
-  }
+  }, [])
 
-  const handleEdit = (group: Group) => {
+  const handleEdit = useCallback((group: Group) => {
     setSelectedGroup(group)
     setFormOpen(true)
-  }
+  }, [])
 
   const handleDelete = async (group: Group) => {
     if (!token) return
@@ -67,6 +69,35 @@ export const GroupsTable: React.FC = () => {
     }
   }
 
+  const handlePageChange = useCallback((page: number) => {
+    fetchData({ page, size: pageSize, search: '' })
+  }, [fetchData, pageSize])
+
+  const handleSearch = useCallback((query: string) => {
+    fetchData({ page: 0, size: pageSize, search: query })
+  }, [fetchData, pageSize])
+
+  if (loading) {
+    return (
+      <div className="text-center py-8 text-secondary" role="status" aria-live="polite">
+        <span className="spinner mr-2" aria-hidden="true">⟳</span>
+        Loading groups...
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="text-center py-8" role="alert">
+        <p className="text-error mb-2 font-medium">Failed to load groups</p>
+        <p className="text-xs text-secondary mb-4">{error}</p>
+        <Button onClick={() => refetch()} variant="outline">
+          Try Again
+        </Button>
+      </div>
+    )
+  }
+
   const columns: Column<Group>[] = [
     { key: 'name', header: 'Group Name', sortable: true },
     {
@@ -83,20 +114,19 @@ export const GroupsTable: React.FC = () => {
     },
   ]
 
-  if (loading) {
-    return <div className="text-center py-8">Loading groups...</div>
-  }
-
-  if (error) {
-    return <div className="text-center py-8 text-error">Error: {error}</div>
-  }
-
   return (
     <>
       <DataTable<Group>
         columns={columns}
         data={data || []}
-        searchPlaceholder="Search by group name, trainer..."
+        totalElements={totalElements}
+        totalPages={totalPages}
+        currentPage={currentPage}
+        pageSizeProp={pageSize}
+        onPageChange={handlePageChange}
+        onSearch={handleSearch}
+        searchPlaceholder="Search by group name, status..."
+        searchKeys={['name', 'status', 'classroom', 'capacity']}
         actions={(group) => (
           <>
             <ActionButton type="edit" onClick={() => handleEdit(group)} />

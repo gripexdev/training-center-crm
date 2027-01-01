@@ -1,11 +1,16 @@
 package com.trainingcenter.controller;
 
+import com.trainingcenter.dto.PaginatedResponse;
 import com.trainingcenter.dto.StudentDTO;
 import com.trainingcenter.entity.Student;
 import com.trainingcenter.repository.StudentRepository;
 import com.trainingcenter.util.EnumUtils;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -21,9 +26,24 @@ public class StudentController {
 
     @GetMapping("")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'STUDENT')")
-    public ResponseEntity<List<Student>> getAllStudents() {
-        return ResponseEntity.ok(studentRepository.findAll());
+    public ResponseEntity<PaginatedResponse<Student>> getAllStudents(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sort,
+            @RequestParam(defaultValue = "asc") String direction,
+            @RequestParam(required = false) String search) {
+
+        Sort.Direction dir = direction.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
+        Pageable pageable = PageRequest.of(page, size, Sort.by(dir, sort));
+        Page<Student> studentPage;
+        if (search != null && !search.isEmpty()) {
+            studentPage = studentRepository.search(search, pageable);
+        } else {
+            studentPage = studentRepository.findAll(pageable);
+        }
+        return ResponseEntity.ok(PaginatedResponse.from(studentPage));
     }
+
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'STUDENT')")

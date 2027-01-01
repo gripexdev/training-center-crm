@@ -1,29 +1,31 @@
-import React, { useState } from 'react'
+import React, { useState, useCallback } from 'react'
 import { DataTable, type Column } from './shared/DataTable'
 import { StatusBadge } from './shared/StatusBadge'
 import { ActionButton } from './shared/ActionButton'
+import { usePaginatedApi } from '../hooks/usePaginatedApi'
 import { AttendanceForm } from './AttendanceForm'
-import { useApi } from '../hooks/useApi'
 import type { Attendance, Student, Group } from '../types'
+import { useApi } from '../hooks/useApi'
 import { useAuth } from './AuthContext'
+import { Button } from './ui/button'
 
 export const AttendanceTable: React.FC = () => {
-  const { data, loading, error, refetch } = useApi<Attendance[]>('/api/attendance')
+  const { data, loading, error, totalElements, totalPages, currentPage, pageSize, fetchData, refetch } = usePaginatedApi<Attendance>('/api/attendance', 20)
   const { data: studentsData } = useApi<Student[]>('/api/students')
   const { data: groupsData } = useApi<Group[]>('/api/groups')
   const { token } = useAuth()
   const [formOpen, setFormOpen] = useState(false)
   const [selectedAttendance, setSelectedAttendance] = useState<Attendance | null>(null)
 
-  const handleAdd = () => {
+  const handleAdd = useCallback(() => {
     setSelectedAttendance(null)
     setFormOpen(true)
-  }
+  }, [])
 
-  const handleEdit = (attendance: Attendance) => {
+  const handleEdit = useCallback((attendance: Attendance) => {
     setSelectedAttendance(attendance)
     setFormOpen(true)
-  }
+  }, [])
 
   const handleSubmit = async (attendanceData: Partial<Attendance>) => {
     if (!token) return
@@ -52,6 +54,35 @@ export const AttendanceTable: React.FC = () => {
     }
   }
 
+  const handlePageChange = useCallback((page: number) => {
+    fetchData({ page, size: pageSize, search: '' })
+  }, [fetchData, pageSize])
+
+  const handleSearch = useCallback((query: string) => {
+    fetchData({ page: 0, size: pageSize, search: query })
+  }, [fetchData, pageSize])
+
+  if (loading) {
+    return (
+      <div className="text-center py-8 text-secondary" role="status" aria-live="polite">
+        <span className="spinner mr-2" aria-hidden="true">⟳</span>
+        Loading attendance records...
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="text-center py-8" role="alert">
+        <p className="text-error mb-2 font-medium">Failed to load attendance records</p>
+        <p className="text-xs text-secondary mb-4">{error}</p>
+        <Button onClick={() => refetch()} variant="outline">
+          Try Again
+        </Button>
+      </div>
+    )
+  }
+
   const columns: Column<Attendance>[] = [
     { key: 'id', header: 'ID', sortable: true },
     {
@@ -63,22 +94,19 @@ export const AttendanceTable: React.FC = () => {
     { key: 'createdAt', header: 'Date Recorded', sortable: true },
   ]
 
-  if (loading) {
-    return <div className="text-center py-8">Loading attendance records...</div>
-  }
-
-  if (error) {
-    return <div className="text-center py-8 text-error">Error: {error}</div>
-  }
-
   return (
     <>
       <DataTable<Attendance>
         columns={columns}
         data={data || []}
+        totalElements={totalElements}
+        totalPages={totalPages}
+        currentPage={currentPage}
+        pageSizeProp={pageSize}
+        onPageChange={handlePageChange}
+        onSearch={handleSearch}
         searchPlaceholder="Search by student ID, status..."
         searchKeys={['id', 'status', 'createdAt']}
-        pageSize={20}
         actions={(attendance) => (
           <>
             <ActionButton type="edit" onClick={() => handleEdit(attendance)} />

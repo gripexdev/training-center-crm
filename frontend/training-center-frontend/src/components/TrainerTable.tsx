@@ -1,27 +1,28 @@
-import React, { useState } from 'react'
+import React, { useState, useCallback } from 'react'
 import { DataTable, type Column } from './shared/DataTable'
 import { StatusBadge } from './shared/StatusBadge'
 import { ActionButton } from './shared/ActionButton'
+import { usePaginatedApi } from '../hooks/usePaginatedApi'
 import { TrainerForm } from './TrainerForm'
 import type { Trainer } from '../types'
-import { useApi } from '../hooks/useApi'
 import { useAuth } from './AuthContext'
+import { Button } from './ui/button'
 
 export const TrainerTable: React.FC = () => {
-  const { data, loading, error, refetch } = useApi<Trainer[]>('/api/trainers')
+  const { data, loading, error, totalElements, totalPages, currentPage, pageSize, fetchData, refetch } = usePaginatedApi<Trainer>('/api/trainers')
   const { token } = useAuth()
   const [formOpen, setFormOpen] = useState(false)
   const [selectedTrainer, setSelectedTrainer] = useState<Trainer | null>(null)
 
-  const handleAdd = () => {
+  const handleAdd = useCallback(() => {
     setSelectedTrainer(null)
     setFormOpen(true)
-  }
+  }, [])
 
-  const handleEdit = (trainer: Trainer) => {
+  const handleEdit = useCallback((trainer: Trainer) => {
     setSelectedTrainer(trainer)
     setFormOpen(true)
-  }
+  }, [])
 
   const handleDelete = async (trainer: Trainer) => {
     if (!token) return
@@ -66,6 +67,35 @@ export const TrainerTable: React.FC = () => {
     }
   }
 
+  const handlePageChange = useCallback((page: number) => {
+    fetchData({ page, size: pageSize, search: '' })
+  }, [fetchData, pageSize])
+
+  const handleSearch = useCallback((query: string) => {
+    fetchData({ page: 0, size: pageSize, search: query })
+  }, [fetchData, pageSize])
+
+  if (loading) {
+    return (
+      <div className="text-center py-8 text-secondary" role="status" aria-live="polite">
+        <span className="spinner mr-2" aria-hidden="true">⟳</span>
+        Loading trainers...
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="text-center py-8" role="alert">
+        <p className="text-error mb-2 font-medium">Failed to load trainers</p>
+        <p className="text-xs text-secondary mb-4">{error}</p>
+        <Button onClick={() => refetch()} variant="outline">
+          Try Again
+        </Button>
+      </div>
+    )
+  }
+
   const columns: Column<Trainer>[] = [
     {
       key: 'id',
@@ -88,20 +118,19 @@ export const TrainerTable: React.FC = () => {
     },
   ]
 
-  if (loading) {
-    return <div className="text-center py-8">Loading trainers...</div>
-  }
-
-  if (error) {
-    return <div className="text-center py-8 text-error">Error: {error}</div>
-  }
-
   return (
     <>
       <DataTable<Trainer>
         columns={columns}
         data={data || []}
-        searchPlaceholder="Search by name, email..."
+        totalElements={totalElements}
+        totalPages={totalPages}
+        currentPage={currentPage}
+        pageSizeProp={pageSize}
+        onPageChange={handlePageChange}
+        onSearch={handleSearch}
+        searchPlaceholder="Search by name, email, specialization..."
+        searchKeys={['id', 'firstName', 'lastName', 'email', 'phone', 'specialization', 'status']}
         actions={(trainer) => (
           <>
             <ActionButton type="edit" onClick={() => handleEdit(trainer)} />

@@ -1,30 +1,31 @@
-import React, { useState } from 'react'
+import React, { useState, useCallback } from 'react'
 import { DataTable, type Column } from './shared/DataTable'
 import { StatusBadge } from './shared/StatusBadge'
 import { ActionButton } from './shared/ActionButton'
+import { usePaginatedApi } from '../hooks/usePaginatedApi'
 import { TaskForm } from './TaskForm'
-import { useApi } from '../hooks/useApi'
 import type { Task, Student } from '../types'
+import { useApi } from '../hooks/useApi'
 import { useAuth } from './AuthContext'
 
 export const TaskTable: React.FC = () => {
-  const { data, loading, error, refetch } = useApi<Task[]>('/api/tasks')
+  const { data, loading, error, totalElements, totalPages, currentPage, pageSize, fetchData, refetch } = usePaginatedApi<Task>('/api/tasks')
   const { data: studentsData } = useApi<Student[]>('/api/students')
   const { token } = useAuth()
   const [formOpen, setFormOpen] = useState(false)
   const [selectedTask, setSelectedTask] = useState<Task | null>(null)
 
-  const handleAdd = () => {
+  const handleAdd = useCallback(() => {
     setSelectedTask(null)
     setFormOpen(true)
-  }
+  }, [])
 
-  const handleEdit = (task: Task) => {
+  const handleEdit = useCallback((task: Task) => {
     setSelectedTask(task)
     setFormOpen(true)
-  }
+  }, [])
 
-  const handleDelete = async (task: Task) => {
+  const handleDelete = useCallback(async (task: Task) => {
     if (!token) return
     if (window.confirm(`Are you sure you want to delete "${task.title}"?`)) {
       try {
@@ -38,7 +39,7 @@ export const TaskTable: React.FC = () => {
         console.error('Error deleting task:', e)
       }
     }
-  }
+  }, [token, refetch])
 
   const handleSubmit = async (taskData: Partial<Task>) => {
     if (!token) return
@@ -67,6 +68,32 @@ export const TaskTable: React.FC = () => {
     }
   }
 
+  const handlePageChange = useCallback((page: number) => {
+    fetchData({ page, size: pageSize, search: '' })
+  }, [fetchData, pageSize])
+
+  const handleSearch = useCallback((search: string) => {
+    fetchData({ page: 0, size: pageSize, search })
+  }, [fetchData, pageSize])
+
+  if (loading) {
+    return (
+      <div className="text-center py-8 text-secondary" role="status" aria-live="polite">
+        <span className="spinner mr-2" aria-hidden="true">⟳</span>
+        Loading tasks...
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="text-center py-8" role="alert">
+        <p className="text-error mb-2 font-medium">Failed to load tasks</p>
+        <p className="text-xs text-secondary mb-4">{error}</p>
+      </div>
+    )
+  }
+
   const columns: Column<Task>[] = [
     { key: 'id', header: 'ID', sortable: true },
     { key: 'title', header: 'Task', sortable: true },
@@ -85,19 +112,17 @@ export const TaskTable: React.FC = () => {
     { key: 'dueDate', header: 'Due Date', sortable: true },
   ]
 
-  if (loading) {
-    return <div className="text-center py-8">Loading tasks...</div>
-  }
-
-  if (error) {
-    return <div className="text-center py-8 text-error">Error: {error}</div>
-  }
-
   return (
     <>
       <DataTable<Task>
         columns={columns}
         data={data || []}
+        totalElements={totalElements}
+        totalPages={totalPages}
+        currentPage={currentPage}
+        pageSizeProp={pageSize}
+        onPageChange={handlePageChange}
+        onSearch={handleSearch}
         searchPlaceholder="Search by task, assignee..."
         searchKeys={['title', 'description', 'status', 'priority']}
         actions={(task) => (

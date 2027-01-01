@@ -6,18 +6,16 @@ import com.trainingcenter.entity.ConferenceStatus;
 import com.trainingcenter.repository.ConferenceRepository;
 import com.trainingcenter.util.EnumUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.net.URLEncoder;
 
 @Service
 @Transactional
@@ -29,8 +27,16 @@ public class ConferenceService {
     @Autowired
     private BigBlueButtonService bbbService;
 
-    public List<Conference> getAllConferences() {
-        return conferenceRepository.findAll();
+    public Page<Conference> getAllConferences(Pageable pageable) {
+        return conferenceRepository.findAll(pageable);
+    }
+
+    public Page<Conference> searchConferences(String search, Pageable pageable) {
+        return conferenceRepository.search(search, pageable);
+    }
+
+    public Page<Conference> searchConferencesByGroupIds(String search, List<Long> groupIds, Pageable pageable) {
+        return conferenceRepository.searchByGroupIds(search, groupIds, pageable);
     }
 
     public Optional<Conference> getConferenceById(Long id) {
@@ -86,13 +92,10 @@ public class ConferenceService {
                 conference.setBbbModeratorUrl((String) bbbResponse.get("moderatorUrl"));
             }
         } catch (Exception e) {
-            // BBB not available - generate mock join URLs with checksum for development
-            System.err.println("BBB not available, using mock URLs for development: " + e.getMessage());
-            String mockAttendeeUrl = generateMockJoinUrl(conference.getMeetingId(), "Attendee", conference.getTitle());
-            String mockModeratorUrl = generateMockJoinUrl(conference.getMeetingId(), "Moderator", conference.getTitle());
-            conference.setBbbMeetingUrl(mockModeratorUrl);
-            conference.setBbbAttendeeUrl(mockAttendeeUrl);
-            conference.setBbbModeratorUrl(mockModeratorUrl);
+            // BigBlueButton not available — propagate the error so the caller knows the conference
+            // could not be created on the real BBB server. No mock fallback URLs.
+            System.err.println("BigBlueButton meeting creation failed: " + e.getMessage());
+            throw new IllegalStateException("Failed to create meeting in BigBlueButton: " + e.getMessage(), e);
         }
 
         return conferenceRepository.save(conference);
@@ -135,12 +138,12 @@ public class ConferenceService {
         return conferenceRepository.findByTrainerId(trainerId);
     }
 
-    public List<Conference> getConferencesByGroup(Long groupId) {
-        return conferenceRepository.findByGroupId(groupId);
+    public Page<Conference> getConferencesByGroup(Long groupId, Pageable pageable) {
+        return conferenceRepository.findByGroupId(groupId, pageable);
     }
 
-    public List<Conference> getConferencesByGroups(List<Long> groupIds) {
-        return conferenceRepository.findByGroupIdIn(groupIds);
+    public Page<Conference> getConferencesByGroups(List<Long> groupIds, Pageable pageable) {
+        return conferenceRepository.findByGroupIdIn(groupIds, pageable);
     }
 
     /**
@@ -158,44 +161,17 @@ public class ConferenceService {
         // Use displayName if provided, otherwise fall back to username
         String name = (displayName != null && !displayName.isBlank()) ? displayName : username;
 
-        try {
-            // generateJoinUrl builds the signed URL locally — it does not require the BBB
-            // server to be reachable, so this works even when only a mock BBB is available.
-            String userId = "user_" + conferenceId + "_" + System.currentTimeMillis();
-            return bbbService.getJoinUrl(conference.getMeetingId(), name, role, userId);
-        } catch (Exception e) {
-            // BBB is misconfigured - fall back to a frontend-friendly mock join URL
-            System.err.println("Failed to generate BBB join URL, using mock fallback: " + e.getMessage());
-            return generateMockJoinUrl(conference.getMeetingId(), name, role);
-        }
-    }
-
-    /**
-     * Generates a mock join URL for development when BBB is unavailable.
-     * Returns a frontend-relative URL that the app can handle.
-     */
-    private String generateMockJoinUrl(String meetingId, String username, String role) {
-        String roleParam = "attendee".equalsIgnoreCase(role) ? "attendee" : "moderator";
-        return "/mock-meeting?meetingId=" + URLEncoder.encode(meetingId, StandardCharsets.UTF_8) +
-               "&userName=" + URLEncoder.encode(username, StandardCharsets.UTF_8) +
-               "&role=" + roleParam;
+        // Always generate a fresh, signed BigBlueButton join URL via the real BBB API.
+        // No mock fallback: users must enter the real conference with their own name.
+        String userId = "user_" + conferenceId + "_" + System.currentTimeMillis();
+        return bbbService.getJoinUrl(conference.getMeetingId(), name, role, userId);
     }
 
     public Map<String, Object> endConference(Long conferenceId, String moderatorPin) {
         Conference conference = conferenceRepository.findById(conferenceId)
             .orElseThrow(() -> new IllegalArgumentException("Conference not found with id: " + conferenceId));
 
-        Map<String, Object> result;
-        try {
-            result = bbbService.endMeeting(conference.getMeetingId(), moderatorPin);
-        } catch (Exception e) {
-            // BBB not available - return fake result
-            result = new HashMap<>();
-            result.put("turnOffTerminals", true);
-            result.put("shutdown", true);
-            result.put("end", true);
-            result.put("event", "end");
-        }
+        Map<String, Object> result = bbbService.endMeeting(conference.getMeetingId(), moderatorPin);
         conference.setStatus(ConferenceStatus.ENDED);
         conferenceRepository.save(conference);
         return result;
@@ -205,18 +181,7 @@ public class ConferenceService {
         Conference conference = conferenceRepository.findById(conferenceId)
             .orElseThrow(() -> new IllegalArgumentException("Conference not found with id: " + conferenceId));
 
-        try {
-            return bbbService.getMeetingInfo(conference.getMeetingId());
-        } catch (Exception e) {
-            // BBB not available - return placeholder info
-            Map<String, Object> fakeInfo = new HashMap<>();
-            fakeInfo.put("running", conference.getStatus() == ConferenceStatus.RUNNING);
-            fakeInfo.put("attendees", 0);
-            fakeInfo.put("moderators", 0);
-            fakeInfo.put("duration", conference.getDurationMinutes());
-            fakeInfo.put("meetingId", conference.getMeetingId());
-            return fakeInfo;
-        }
+        return bbbService.getMeetingInfo(conference.getMeetingId());
     }
 
     public boolean isBbbServerReachable() {

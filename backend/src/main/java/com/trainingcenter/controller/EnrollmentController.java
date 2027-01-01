@@ -1,18 +1,22 @@
 package com.trainingcenter.controller;
 
 import com.trainingcenter.dto.EnrollmentDTO;
+import com.trainingcenter.dto.PaginatedResponse;
 import com.trainingcenter.entity.Enrollment;
 import com.trainingcenter.entity.EnrollmentStatus;
 import com.trainingcenter.repository.EnrollmentRepository;
 import com.trainingcenter.util.EnumUtils;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.Optional;
 
 @RestController
@@ -24,20 +28,49 @@ public class EnrollmentController {
 
     @GetMapping("")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
-    public ResponseEntity<List<Enrollment>> getAllEnrollments() {
-        return ResponseEntity.ok(enrollmentRepository.findAll());
+    public ResponseEntity<PaginatedResponse<Enrollment>> getAllEnrollments(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "enrollmentDate") String sort,
+            @RequestParam(defaultValue = "desc") String direction,
+            @RequestParam(required = false) String search) {
+        Sort.Direction dir = direction.equalsIgnoreCase("asc") ? Sort.Direction.ASC : Sort.Direction.DESC;
+        Pageable pageable = PageRequest.of(page, size, Sort.by(dir, sort));
+        Page<Enrollment> enrollments;
+        if (search != null && !search.isEmpty()) {
+            enrollments = enrollmentRepository.search(search, pageable);
+        } else {
+            enrollments = enrollmentRepository.findAll(pageable);
+        }
+        return ResponseEntity.ok(PaginatedResponse.from(enrollments));
     }
 
     @GetMapping("/student/{studentId}")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'STUDENT')")
-    public ResponseEntity<List<Enrollment>> getEnrollmentsByStudentId(@PathVariable Long studentId) {
-        return ResponseEntity.ok(enrollmentRepository.findByStudentId(studentId));
+    public ResponseEntity<PaginatedResponse<Enrollment>> getEnrollmentsByStudentId(
+            @PathVariable Long studentId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "enrollmentDate") String sort,
+            @RequestParam(defaultValue = "desc") String direction) {
+        Sort.Direction dir = direction.equalsIgnoreCase("asc") ? Sort.Direction.ASC : Sort.Direction.DESC;
+        Pageable pageable = PageRequest.of(page, size, Sort.by(dir, sort));
+        Page<Enrollment> enrollments = enrollmentRepository.findByStudentId(studentId, pageable);
+        return ResponseEntity.ok(PaginatedResponse.from(enrollments));
     }
 
     @GetMapping("/course/{courseId}")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'TRAINER')")
-    public ResponseEntity<List<Enrollment>> getEnrollmentsByCourseId(@PathVariable Long courseId) {
-        return ResponseEntity.ok(enrollmentRepository.findByCourseId(courseId));
+    public ResponseEntity<PaginatedResponse<Enrollment>> getEnrollmentsByCourseId(
+            @PathVariable Long courseId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "enrollmentDate") String sort,
+            @RequestParam(defaultValue = "desc") String direction) {
+        Sort.Direction dir = direction.equalsIgnoreCase("asc") ? Sort.Direction.ASC : Sort.Direction.DESC;
+        Pageable pageable = PageRequest.of(page, size, Sort.by(dir, sort));
+        Page<Enrollment> enrollments = enrollmentRepository.findByCourseId(courseId, pageable);
+        return ResponseEntity.ok(PaginatedResponse.from(enrollments));
     }
 
     @GetMapping("/{id}")
